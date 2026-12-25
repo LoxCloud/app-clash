@@ -1,0 +1,4 @@
+concord_dir: concord
+core_bundle_id: com.loxcloud.clash.core
+product_name: LoxCloud
+helper_dir: services/helper
