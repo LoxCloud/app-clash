@@ -67,10 +67,7 @@ void main() {
     test('is a no-op that leaves the state idle', () async {
       final action = container.read(updateActionProvider.notifier);
 
-      expect(
-        await action.checkUpdate(user: true),
-        UpdateCheckOutcome.settled,
-      );
+      expect(await action.checkUpdate(user: true), UpdateCheckOutcome.settled);
       expect(container.read(appUpdateStateProvider), isA<UpdateIdle>());
     });
 

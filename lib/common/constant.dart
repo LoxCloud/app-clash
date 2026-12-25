@@ -153,7 +153,15 @@ const systemDnsRecordKey = 'system_dns_record';
 const bootRecordKey = 'boot_record';
 const sharedStateKey = 'sharedState';
 const hostCredentialKey = 'host_credential';
-const repository = 'concord-net/FlClash';
+
+/// The upstream project this fork derives from.
+///
+/// Only two things read it: the GPL-3.0 attribution links on the About page,
+/// and the release-download helpers in `request.dart`, which no build reaches
+/// while [loxUpdateChecker] is the disabled one. It is deliberately not the
+/// LoxCloud repository: this fork ships no public releases, so pointing an
+/// updater here would download upstream FlClash over a LoxCloud install.
+const upstreamRepository = 'concord-net/FlClash';
 const maxMobileWidth = 600;
 const maxLaptopWidth = 840;
 const defaultTestUrl = 'https://www.gstatic.com/generate_204';

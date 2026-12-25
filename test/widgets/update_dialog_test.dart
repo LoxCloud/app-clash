@@ -171,7 +171,26 @@ Future<void> tapCancel(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// Stands in for the checker a future backend will supply: it reports that an
+/// update source exists, so the upstream GitHub flow under test runs. The flow
+/// itself still reaches GitHub through `request.releaseDio`, which each test
+/// replaces with its own adapter.
+final class _EnabledChecker implements LoxUpdateChecker {
+  const _EnabledChecker();
+
+  @override
+  bool get isEnabled => true;
+
+  @override
+  Future<LoxUpdate> check() async => const LoxUpdateCurrent();
+}
+
 void main() {
+  // These tests exercise the update machinery itself, so they opt back into a
+  // checker that answers. The shipped build binds DisabledLoxUpdateChecker,
+  // which is a no-op; test/providers/lox_update_disabled_test.dart covers that.
+  late LoxUpdateChecker shippedChecker;
+
   setUpAll(() {
     globalState.packageInfo = PackageInfo(
       appName: 'FlClash',
@@ -180,6 +199,13 @@ void main() {
       buildNumber: '1',
     );
   });
+
+  setUp(() {
+    shippedChecker = loxUpdateChecker;
+    loxUpdateChecker = const _EnabledChecker();
+  });
+
+  tearDown(() => loxUpdateChecker = shippedChecker);
 
   testWidgets('renders the grouped notes carried by the release', (
     tester,
@@ -508,7 +534,9 @@ void main() {
 
       expect(container.read(appUpdateStateProvider), isA<UpdateIdle>());
       expect(launched, [
-        Uri.parse('https://github.com/$repository/releases/tag/v0.8.96'),
+        Uri.parse(
+          'https://github.com/$upstreamRepository/releases/tag/v0.8.96',
+        ),
       ]);
       expect(
         printed,

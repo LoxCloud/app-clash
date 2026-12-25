@@ -64,8 +64,8 @@ class AboutView extends ConsumerWidget {
         _buildLinkItem(
           leading: buildLeading(AppGlyphs.code),
           title: appLocalizations.project,
-          url: 'https://github.com/$repository',
-          label: 'github.com/$repository',
+          url: 'https://github.com/$upstreamRepository',
+          label: 'github.com/$upstreamRepository',
         ),
         _buildLinkItem(
           leading: buildLeading(AppGlyphs.cpu),
@@ -148,63 +148,77 @@ class AboutView extends ConsumerWidget {
             },
           ),
           const SizedBox(height: 8),
-          generateSection(
-            title: appLocalizations.update,
-            items: [
-              ConfigToggleItem(
-                leading: buildLeading(AppGlyphs.autoCheckUpdate),
-                minHeight: badgeRowHeight,
-                title: (l) => l.autoCheckUpdate,
-                selector: appSettingProvider.select(
-                  (state) => state.autoCheckUpdate,
-                ),
-                onChanged: (ref, value) => ref
-                    .read(appSettingProvider.notifier)
-                    .update((state) => state.copyWith(autoCheckUpdate: value)),
-              ),
-              ConfigOptionsItem<UpdateChannel>(
-                leading: buildLeading(AppGlyphs.updateChannel),
-                minHeight: badgeRowHeight,
-                title: (l) => l.updateChannel,
-                options: UpdateChannel.values,
-                textBuilder: (channel) => channel.label,
-                selector: appSettingProvider.select(
-                  (state) => state.updateChannel,
-                ),
-                onChanged: (ref, value) => ref
-                    .read(appSettingProvider.notifier)
-                    .update((state) => state.copyWith(updateChannel: value)),
-              ),
-            ],
-          ),
+          if (loxUpdateChecker.isEnabled)
+            _buildUpdateSection(context, buildLeading, badgeRowHeight),
           _buildMoreSection(context, buildLeading),
-          generateSection(
-            title: appLocalizations.otherContributors,
-            items: [
-              for (final contributor in _contributors)
-                ListItem(
-                  leading: Container(
-                    width: 40,
-                    height: 40,
-                    foregroundDecoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      image: DecorationImage(
-                        image: AssetImage(contributor.avatar),
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: context.colorScheme.primaryContainer,
-                    ),
-                  ),
-                  title: Text(contributor.name),
-                  subtitle: Text(appLocalizations.appIconDesign),
-                ),
-            ],
-          ),
+          _buildContributorsSection(context),
         ],
       ),
+    );
+  }
+
+  /// Both settings drive the upstream GitHub check. With no update source
+  /// configured they would change nothing a person can observe, so the caller
+  /// hides the section until [loxUpdateChecker] is enabled.
+  Widget _buildUpdateSection(
+    BuildContext context,
+    Widget Function(Glyph) buildLeading,
+    double? badgeRowHeight,
+  ) {
+    final appLocalizations = context.appLocalizations;
+    return generateSection(
+      title: appLocalizations.update,
+      items: [
+        ConfigToggleItem(
+          leading: buildLeading(AppGlyphs.autoCheckUpdate),
+          minHeight: badgeRowHeight,
+          title: (l) => l.autoCheckUpdate,
+          selector: appSettingProvider.select((state) => state.autoCheckUpdate),
+          onChanged: (ref, value) => ref
+              .read(appSettingProvider.notifier)
+              .update((state) => state.copyWith(autoCheckUpdate: value)),
+        ),
+        ConfigOptionsItem<UpdateChannel>(
+          leading: buildLeading(AppGlyphs.updateChannel),
+          minHeight: badgeRowHeight,
+          title: (l) => l.updateChannel,
+          options: UpdateChannel.values,
+          textBuilder: (channel) => channel.label,
+          selector: appSettingProvider.select((state) => state.updateChannel),
+          onChanged: (ref, value) => ref
+              .read(appSettingProvider.notifier)
+              .update((state) => state.copyWith(updateChannel: value)),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildContributorsSection(BuildContext context) {
+    final appLocalizations = context.appLocalizations;
+    return generateSection(
+      title: appLocalizations.otherContributors,
+      items: [
+        for (final contributor in _contributors)
+          ListItem(
+            leading: Container(
+              width: 40,
+              height: 40,
+              foregroundDecoration: BoxDecoration(
+                shape: BoxShape.circle,
+                image: DecorationImage(
+                  image: AssetImage(contributor.avatar),
+                  fit: BoxFit.cover,
+                ),
+              ),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: context.colorScheme.primaryContainer,
+              ),
+            ),
+            title: Text(contributor.name),
+            subtitle: Text(appLocalizations.appIconDesign),
+          ),
+      ],
     );
   }
 }

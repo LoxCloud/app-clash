@@ -153,8 +153,10 @@ void main() {
     // The channel names the Dart side registers are built from [packageName],
     // and the Kotlin side from Components.PACKAGE_NAME, so both must agree.
     expect(
-      _read('android/common/src/main/java/com/loxcloud/clash/common/'
-          'Components.kt'),
+      _read(
+        'android/common/src/main/java/com/loxcloud/clash/common/'
+        'Components.kt',
+      ),
       contains('PACKAGE_NAME = "$packageName"'),
     );
     expect(

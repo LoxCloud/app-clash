@@ -1,13 +1,12 @@
-import 'package:fl_clash/common/constant.dart';
 import 'package:fl_clash/common/release_version.dart';
 
 /// What an update source answers: the release to offer, or nothing when the
 /// running build is current.
 ///
-/// Upstream FlClash asked GitHub Releases directly, which [repository] names.
-/// LoxCloud is a private repository with no public releases, so that path is
-/// gone: [loxUpdateChecker] is the single seam a future backend
-/// `ClientService/CheckUpdate` plugs into.
+/// Upstream FlClash asked GitHub Releases directly, which `upstreamRepository`
+/// in `constant.dart` names. LoxCloud is a private repository with no public
+/// releases, so that path is gone: [loxUpdateChecker] is the single seam a
+/// future backend `ClientService/CheckUpdate` plugs into.
 sealed class LoxUpdate {
   const LoxUpdate();
 }
@@ -83,4 +82,3 @@ LoxUpdateChecker loxUpdateChecker = const DisabledLoxUpdateChecker();
 
 /// The project page an About link opens, kept so the GPL-3.0 attribution can
 /// point at the upstream sources this app derives from.
-const upstreamRepository = repository;

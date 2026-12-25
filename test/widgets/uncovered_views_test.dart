@@ -1,10 +1,10 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:fl_clash/common/app_localizations.dart';
 import 'package:fl_clash/common/app_update.dart';
+import 'package:fl_clash/common/constant.dart';
 import 'package:fl_clash/common/exception.dart';
 import 'package:fl_clash/common/l10n_labels.dart';
 import 'package:fl_clash/common/request.dart';
@@ -231,7 +231,13 @@ void main() {
     await tester.pump();
 
     expect(find.byType(AboutView), findsOneWidget);
-    expect(find.text('Telegram'), findsOneWidget);
+    // The brand is what the hero shows; appName stays the protocol value.
+    expect(find.text(brandName), findsOneWidget);
+    // Upstream's Telegram channel is gone; the GPL-3.0 attribution links stay.
+    expect(find.text('Telegram'), findsNothing);
+    expect(find.text('github.com/concord-net/FlClash'), findsOneWidget);
+    expect(find.text('github.com/concord-net/concord'), findsOneWidget);
+    expect(find.text('github.com/chen08209/prism_ui'), findsOneWidget);
     final neutralPlate = find.ancestor(
       of: find.byGlyph(AppGlyphs.code),
       matching: find.byWidgetPredicate(
@@ -246,8 +252,8 @@ void main() {
         .read(themeSettingProvider.notifier)
         .update((state) => state.copyWith(filledPrefixIcons: true));
     await tester.pump();
-    expect(find.byType(GlyphBadge), findsNWidgets(6));
-    expectVariedGlyphSections([4]);
+    expect(find.byType(GlyphBadge), findsNWidgets(3));
+    expectVariedGlyphSections([3]);
     final hero = find.byWidgetPredicate(
       (widget) => widget.runtimeType.toString() == '_AboutHero',
     );
@@ -280,6 +286,20 @@ void main() {
       return container;
     }
 
+    testWidgets('offers no way to start an upstream GitHub check', (
+      tester,
+    ) async {
+      final container = await pumpAbout(tester);
+
+      // loxUpdateChecker is the disabled one, so the hero has no check button
+      // and the update settings that only drive it are hidden.
+      expect(find.text(currentAppLocalizations.checkUpdate), findsNothing);
+      expect(find.byGlyph(AppGlyphs.autoCheckUpdate), findsNothing);
+      expect(find.byGlyph(AppGlyphs.updateChannel), findsNothing);
+      expect(find.byGlyph(AppGlyphs.sync), findsNothing);
+      expect(container.read(appUpdateStateProvider), isA<UpdateIdle>());
+    });
+
     testWidgets('spins while any check runs and only then', (tester) async {
       final container = await pumpAbout(tester);
 
@@ -305,46 +325,6 @@ void main() {
         isFalse,
       );
     });
-
-    testWidgets('opens the update in front even with a stopped core', (
-      tester,
-    ) async {
-      final container = await pumpAbout(tester);
-      container.read(coreStatusProvider.notifier).value =
-          CoreStatus.disconnected;
-      container.read(appUpdateStateProvider.notifier).value = const UpdateReady(
-        'v9.9.9',
-        '/tmp/update',
-      );
-
-      await tester.tap(find.text(currentAppLocalizations.checkUpdate));
-      await tester.pumpAndSettle();
-
-      expect(
-        find.text(currentAppLocalizations.installUpdate).hitTestable(),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('opens the update card instead of asking again', (
-      tester,
-    ) async {
-      final container = await pumpAbout(tester);
-      container.read(appUpdateStateProvider.notifier).value = const UpdateReady(
-        'v9.9.9',
-        '/tmp/update',
-      );
-
-      await tester.tap(find.text(currentAppLocalizations.checkUpdate));
-      await tester.pumpAndSettle();
-
-      expect(find.text(currentAppLocalizations.installUpdate), findsOneWidget);
-      expect(
-        container.read(appUpdateStateProvider),
-        isA<UpdateReady>(),
-        reason: 'the check left the download alone',
-      );
-    });
   });
 
   testWidgets('about view sets updates between the hero and more', (
@@ -362,49 +342,17 @@ void main() {
     final hero = find.byWidgetPredicate(
       (widget) => widget.runtimeType.toString() == '_AboutHero',
     );
-    final update = tester.getRect(find.widgetWithText(ListHeader, l10n.update));
-    expect(update.top, greaterThan(tester.getRect(hero).bottom));
-    expect(
-      update.bottom,
-      lessThan(tester.getRect(find.text(l10n.autoCheckUpdate)).top),
-    );
-    expect(
-      tester.getRect(find.text(l10n.autoCheckUpdate)).top,
-      lessThan(tester.getRect(find.text(l10n.updateChannel)).top),
-    );
-    expect(
-      tester.getRect(find.text(l10n.updateChannel)).bottom,
-      lessThan(tester.getRect(find.widgetWithText(ListHeader, l10n.more)).top),
-    );
-    expect(find.byGlyph(AppGlyphs.autoCheckUpdate), findsOneWidget);
-    expect(find.byGlyph(AppGlyphs.updateChannel), findsOneWidget);
+    final more = tester.getRect(find.widgetWithText(ListHeader, l10n.more));
+    expect(more.top, greaterThan(tester.getRect(hero).bottom));
+    expect(find.byGlyph(AppGlyphs.code), findsOneWidget);
     final titleStart = tester.getRect(find.text(l10n.project)).left;
-    expect(tester.getRect(find.text(l10n.autoCheckUpdate)).left, titleStart);
-    expect(tester.getRect(find.text(l10n.updateChannel)).left, titleStart);
-    expect(container.read(appSettingProvider).autoCheckUpdate, isTrue);
-    await tester.tap(
-      find.descendant(
-        of: find.widgetWithText(ListItem, l10n.autoCheckUpdate),
-        matching: find.byType(Switch),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(container.read(appSettingProvider).autoCheckUpdate, isFalse);
-
-    expect(
-      container.read(appSettingProvider).updateChannel,
-      UpdateChannel.stable,
-    );
-    await tester.tap(find.text(l10n.updateChannel));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n.updateChannelPre));
-    await tester.pumpAndSettle();
-    expect(container.read(appSettingProvider).updateChannel, UpdateChannel.pre);
-    expect(find.text(l10n.updateChannelPre), findsOneWidget);
+    expect(tester.getRect(find.text(l10n.project)).left, titleStart);
+    expect(find.text(l10n.autoCheckUpdate), findsNothing);
+    expect(find.text(l10n.updateChannel), findsNothing);
     expect(tester.takeException(), null);
   });
 
-  testWidgets('about view shows progress while checking for updates', (
+  testWidgets('about view hides the update check behind a disabled source', (
     tester,
   ) async {
     final container = containerFor(tester);
@@ -422,29 +370,15 @@ void main() {
     await tester.pump();
     expect(tester.widget<LoadingBar>(find.byType(LoadingBar)).active, isFalse);
 
-    await tester.tap(find.text('Check for updates'));
-    await tester.pump();
-    expect(tester.widget<LoadingBar>(find.byType(LoadingBar)).active, isTrue);
-
-    await tester.tap(find.text('Check for updates'));
+    // The button is not there to tap, and a check started anyway makes no
+    // request: the disabled checker is what keeps GitHub out of this build.
+    expect(find.text('Check for updates'), findsNothing);
+    await container.read(updateActionProvider.notifier).checkUpdate(user: true);
     await tester.pump(const Duration(milliseconds: 100));
-    expect(adapter.requests, 1);
 
-    adapter.response.complete(
-      ResponseBody.fromString(
-        jsonEncode({'tag_name': 'v0.0.0'}),
-        200,
-        headers: {
-          Headers.contentTypeHeader: [Headers.jsonContentType],
-        },
-      ),
-    );
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
-    await tester.pumpAndSettle();
-
+    expect(adapter.requests, 0);
     expect(tester.widget<LoadingBar>(find.byType(LoadingBar)).active, isFalse);
-    expect(find.text('The app is already up to date'), findsOneWidget);
+    expect(find.text('The app is already up to date'), findsNothing);
     expect(tester.takeException(), null);
   });
 
