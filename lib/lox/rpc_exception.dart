@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 
 import 'proto_json.dart';
+import 'redact.dart';
 
 /// The Connect error codes a LoxCloud backend can answer with.
 ///
@@ -364,37 +365,3 @@ String _transportMessage(DioExceptionType type) {
     _ => 'the request failed',
   };
 }
-
-/// Removes anything that looks like a credential from [text].
-///
-/// Applied to every message this file surfaces, because a URI in a server
-/// error, a proxy answer or a redirect can carry a `passwd=` query parameter or
-/// a bearer token, and this text ends up in logs and bug reports.
-String redactLoxSecrets(String text) {
-  var out = text;
-  for (final pattern in _secretPatterns) {
-    out = out.replaceAll(pattern, _redacted);
-  }
-  return out;
-}
-
-const _redacted = '«redacted»';
-
-final _secretPatterns = <RegExp>[
-  // Any query parameter named like a secret, whatever its value.
-  RegExp(
-    r'([?&](?:passwd|password|pass|pwd|token|access_token|refresh_token|'
-    r'accessToken|refreshToken|key|api_key|apikey|secret)=)[^&#\s]*',
-    caseSensitive: false,
-  ),
-  // An Authorization header value, in either the header or a log line.
-  RegExp(
-    r'(authorization\s*[:=]\s*)(bearer\s+)?[^\s,;"'
-    "'"
-    r']+',
-    caseSensitive: false,
-  ),
-  RegExp(r'\b(bearer)\s+[A-Za-z0-9._~+/=-]{8,}', caseSensitive: false),
-  // A JWT, which a refresh or access token is.
-  RegExp(r'\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b'),
-];

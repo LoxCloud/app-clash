@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/lox/lox.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/ui.dart';
@@ -163,9 +164,10 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
       title: 'LoxCloud',
       body: SectionsView(
         children: [
-          if (loggedIn && user != null)
-            _buildAccount(context, user)
-          else if (loggedIn)
+          if (loggedIn && user != null) ...[
+            _buildAccount(context, user),
+            _buildOrders(context),
+          ] else if (loggedIn)
             _buildLoadingAccount(context)
           else
             _buildLogin(context),
@@ -252,9 +254,98 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
           trailing: const GlyphIcon(AppGlyphs.openExternal),
           onTap: _busy ? null : () => unawaited(_logout()),
         ),
-        // Stage 4 adds the order list and the web panel links here.
       ],
     );
+  }
+
+  /// The plans this account has, and the way out to the web panel.
+  ///
+  /// An account with no order gets the "buy a plan" link; one whose plans are
+  /// all over gets "renew"; one with a live plan gets the plan's own row plus a
+  /// refresh.
+  Widget _buildOrders(BuildContext context) {
+    final state = ref.watch(loxOrderStateProvider);
+    final web = ref.watch(loxWebBaseUrlProvider);
+    final controller = ref.read(loxOrderStateProvider.notifier);
+    void open(LoxWebPage page) => dialogs.openUrl(page.resolve(web).toString());
+
+    final items = <Widget>[];
+    if (state.error case final error?) {
+      items.add(ListItem(title: Text(error)));
+    }
+    for (final order in state.activeOrders) {
+      final managed = state.managed
+          .where((entry) => entry.orderId == order.id)
+          .firstOrNull;
+      items.add(
+        ListItem(
+          title: Text(managed?.label ?? 'LoxCloud #${order.id}'),
+          subtitle: Text(
+            order.expireTime == null
+                ? 'Active'
+                : 'Active until ${_date(order.expireTime!)}',
+          ),
+          trailing: const GlyphIcon(AppGlyphs.arrowUp),
+          onTap: () => open(LoxWebPage.orders),
+        ),
+      );
+    }
+    for (final order in state.inactiveOrders) {
+      items.add(
+        ListItem(
+          title: Text('Order #${order.id}'),
+          subtitle: Text(order.status.label),
+          onTap: () => open(LoxWebPage.orders),
+        ),
+      );
+    }
+    if (state.isEmpty) {
+      items.add(
+        ListItem(
+          title: const Text('No plan yet'),
+          subtitle: const Text('Get a plan on the LoxCloud panel.'),
+          trailing: const GlyphIcon(AppGlyphs.openExternal),
+          onTap: () => open(LoxWebPage.dashboard),
+        ),
+      );
+    } else if (state.hasOnlyInactive) {
+      items.add(
+        ListItem(
+          title: const Text('Renew your plan'),
+          subtitle: const Text('Your plans have expired.'),
+          trailing: const GlyphIcon(AppGlyphs.openExternal),
+          onTap: () => open(LoxWebPage.orders),
+        ),
+      );
+    }
+    items.add(
+      ListItem(
+        title: Text(state.syncing ? 'Refreshing…' : 'Refresh plans'),
+        onTap: state.syncing ? null : () => unawaited(controller.refresh()),
+      ),
+    );
+    items.add(
+      ListItem(
+        title: const Text('Top up / buy a plan'),
+        trailing: const GlyphIcon(AppGlyphs.openExternal),
+        onTap: () => open(LoxWebPage.dashboard),
+      ),
+    );
+    items.add(
+      ListItem(
+        title: const Text('Support tickets'),
+        trailing: const GlyphIcon(AppGlyphs.openExternal),
+        onTap: () => open(LoxWebPage.tickets),
+      ),
+    );
+    return generateSection(title: 'Plans', items: items);
+  }
+
+  static String _date(DateTime value) {
+    final local = value.toLocal();
+    final month = local.month.toString().padLeft(2, '0');
+    final day = local.day.toString().padLeft(2, '0');
+    return '${local.year}-$month-$day';
   }
 
   Widget _buildApiSection(BuildContext context) {

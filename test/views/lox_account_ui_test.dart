@@ -193,6 +193,22 @@ void main() {
       expect(find.text('Sign out'), findsOneWidget);
     });
 
+    testWidgets('offers the buy, renew and ticket links', (tester) async {
+      await pumpAccount(tester, user: user);
+
+      expect(find.text('Plans'), findsOneWidget);
+      expect(find.text('Top up / buy a plan'), findsOneWidget);
+      expect(find.text('Support tickets'), findsOneWidget);
+      expect(find.text('Refresh plans'), findsOneWidget);
+    });
+
+    testWidgets('shows the empty state when there is no order', (tester) async {
+      await pumpAccount(tester, user: user);
+
+      expect(find.text('No plan yet'), findsOneWidget);
+      expect(find.text('Renew your plan'), findsNothing);
+    });
+
     testWidgets('shows no sign-in form once signed in', (tester) async {
       await pumpAccount(tester, user: user);
 

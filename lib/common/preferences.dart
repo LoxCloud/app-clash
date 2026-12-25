@@ -205,6 +205,24 @@ class Preferences {
     await store?.setString(loxApiBaseUrlKey, value);
   }
 
+  /// The `orderId <-> profileId` table for LoxCloud-managed profiles.
+  ///
+  /// Ids and labels only: the subscription URL lives on the profile row it
+  /// belongs to, and a token is never written here.
+  Future<String?> getLoxManagedProfiles() async {
+    final store = await _store.value;
+    return store?.getString(loxManagedProfilesKey);
+  }
+
+  Future<void> setLoxManagedProfiles(String? value) async {
+    final store = await _store.value;
+    if (value == null || value.isEmpty) {
+      await store?.remove(loxManagedProfilesKey);
+      return;
+    }
+    await store?.setString(loxManagedProfilesKey, value);
+  }
+
   Future<void> clearPreferences() async {
     final sharedPreferencesIns = await _store.value;
     await sharedPreferencesIns?.clear();

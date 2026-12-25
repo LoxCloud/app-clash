@@ -9,6 +9,17 @@ import 'proto_json.dart';
 import 'rpc_exception.dart';
 import 'transport.dart';
 
+/// A response body together with the headers it came with.
+final class LoxFetchedBytes {
+  const LoxFetchedBytes({required this.bytes, required this.headers});
+
+  final Uint8List bytes;
+  final Headers headers;
+
+  /// The first value of [name], or null.
+  String? header(String name) => headers.value(name);
+}
+
 /// Answers a rejected call with a new access token, or null to give up.
 ///
 /// Stage 3 supplies this: one in-flight refresh shared by every caller, which
@@ -105,6 +116,16 @@ final class LoxApiClient {
   Future<Uint8List> fetchBytes(
     Uri url, {
     Map<String, String> headers = const {},
+  }) async => (await fetchBytesWithHeaders(url, headers: headers)).bytes;
+
+  /// Fetches [url] and keeps the response headers.
+  ///
+  /// A subscription's traffic and expiry arrive in `Subscription-Userinfo`, not
+  /// in the body, so a caller that only wants bytes uses [fetchBytes] and one
+  /// that needs that header uses this.
+  Future<LoxFetchedBytes> fetchBytesWithHeaders(
+    Uri url, {
+    Map<String, String> headers = const {},
   }) async {
     final merged = mergeMetadata(_metadata, headers);
     final response = await _stack.send((client, used) async {
@@ -126,7 +147,10 @@ final class LoxApiClient {
         data: response.data,
       );
     }
-    return Uint8List.fromList(response.data ?? const []);
+    return LoxFetchedBytes(
+      bytes: Uint8List.fromList(response.data ?? const []),
+      headers: response.headers,
+    );
   }
 
   /// The URL [service]/[method] is called at, for logs and for tests.

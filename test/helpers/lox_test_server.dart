@@ -35,6 +35,14 @@ final class LoxTestServer {
     _handlers.add((uri: matches, handle: handler));
   }
 
+  /// Forgets every handler and request, so a test can re-serve a different
+  /// answer for the same path — the first matching handler wins, so stacking a
+  /// second `on` for one path would keep answering with the first.
+  void reset() {
+    _handlers.clear();
+    requests.clear();
+  }
+
   /// Answers every request with [body] as JSON at [status].
   void json(
     Object? body, {

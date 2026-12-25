@@ -154,6 +154,7 @@ const bootRecordKey = 'boot_record';
 const sharedStateKey = 'sharedState';
 const hostCredentialKey = 'host_credential';
 const loxApiBaseUrlKey = 'lox_api_base_url';
+const loxManagedProfilesKey = 'lox_managed_profiles';
 
 /// The upstream project this fork derives from.
 ///
