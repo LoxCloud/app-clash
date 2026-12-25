@@ -1,0 +1,17 @@
+/// The LoxCloud API client: a transport of its own, and the Connect RPC v2
+/// protocol spoken over it.
+///
+/// It is deliberately separate from `lib/common/request.dart`. That client
+/// honours `FlClashHttpOverrides`, which routes every non-loopback request
+/// through the Core's local proxy while the proxy is running. A login or a
+/// subscription refresh that went that way would deadlock the moment the node
+/// the user is connected to stops working — the one moment they need to reach
+/// the API. Everything here is DIRECT-first instead; see `transport.dart`.
+library;
+
+export 'api_base_url.dart';
+export 'lox_api_client.dart';
+export 'lox_providers.dart';
+export 'proto_json.dart';
+export 'rpc_exception.dart';
+export 'transport.dart';

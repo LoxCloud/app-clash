@@ -187,6 +187,24 @@ class Preferences {
     await sharedPreferencesIns?.setString(bootRecordKey, json.encode(record));
   }
 
+  /// The API base URL the user chose, or null when the build's own is in use.
+  ///
+  /// Stored apart from the config for the same reason as the host credential:
+  /// a backup taken on one deployment must not redirect a restore on another.
+  Future<String?> getLoxApiBaseUrl() async {
+    final store = await _store.value;
+    return store?.getString(loxApiBaseUrlKey);
+  }
+
+  Future<void> setLoxApiBaseUrl(String? value) async {
+    final store = await _store.value;
+    if (value == null || value.isEmpty) {
+      await store?.remove(loxApiBaseUrlKey);
+      return;
+    }
+    await store?.setString(loxApiBaseUrlKey, value);
+  }
+
   Future<void> clearPreferences() async {
     final sharedPreferencesIns = await _store.value;
     await sharedPreferencesIns?.clear();

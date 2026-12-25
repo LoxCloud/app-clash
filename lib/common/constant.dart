@@ -153,6 +153,7 @@ const systemDnsRecordKey = 'system_dns_record';
 const bootRecordKey = 'boot_record';
 const sharedStateKey = 'sharedState';
 const hostCredentialKey = 'host_credential';
+const loxApiBaseUrlKey = 'lox_api_base_url';
 
 /// The upstream project this fork derives from.
 ///
