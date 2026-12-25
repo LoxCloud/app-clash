@@ -10,6 +10,10 @@
 library;
 
 export 'api_base_url.dart';
+export 'auth/lox_auth_providers.dart';
+export 'auth/lox_auth_repository.dart';
+export 'auth/lox_session.dart';
+export 'auth/token_store.dart';
 export 'lox_api_client.dart';
 export 'lox_providers.dart';
 export 'proto_json.dart';

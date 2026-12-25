@@ -14,10 +14,13 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'config/dns.dart';
+import 'package:fl_clash/lox/auth/lox_auth_providers.dart';
+
 import 'config/mitm.dart';
 import 'config/network.dart';
 import 'config/tailscale.dart';
 import 'developer.dart';
+import 'lox_account.dart';
 import 'disclaimer.dart';
 import 'theme.dart';
 
@@ -99,6 +102,7 @@ class _ToolViewState extends ConsumerState<ToolsView> {
     final items = [
       if (navigation.isNotEmpty)
         generateSection(items: navigation.map(_buildNavigationMenuItem)),
+      const _LoxAccountItem(),
       _getCoreList(),
       const MitmSection(),
       _getSettingList(),
@@ -267,6 +271,32 @@ class _InfoItem extends StatelessWidget {
       leading: const GlyphIcon(AppGlyphs.info),
       title: Text(context.appLocalizations.about),
       widget: const AboutView(),
+    );
+  }
+}
+
+/// The LoxCloud account entry, above the local tools: it is the one thing on
+/// this page that belongs to the service rather than to the device.
+class _LoxAccountItem extends ConsumerWidget {
+  const _LoxAccountItem();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final auth = ref.watch(loxAuthStateProvider).value;
+    final repository = ref.watch(loxAuthRepositoryProvider);
+    final loggedIn = auth?.isLoggedIn ?? repository.isLoggedIn;
+    final user = auth?.user ?? repository.user;
+    return generateSection(
+      items: [
+        ListItem.open(
+          leading: const GlyphIcon(AppGlyphs.link),
+          title: const Text('LoxCloud'),
+          subtitle: Text(
+            loggedIn ? (user?.email ?? 'Signed in') : 'Not signed in',
+          ),
+          widget: const LoxAccountView(),
+        ),
+      ],
     );
   }
 }

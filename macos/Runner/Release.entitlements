@@ -6,5 +6,11 @@
 	<true/>
 	<key>com.apple.security.personal-information.location</key>
 	<true/>
+	<!-- flutter_secure_storage writes the LoxCloud session to the Keychain;
+	     without this entitlement every read and write fails on macOS. -->
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(AppIdentifierPrefix)com.loxcloud.clash</string>
+	</array>
 </dict>
 </plist>

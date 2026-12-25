@@ -1,0 +1,298 @@
+import 'dart:async';
+
+import 'package:fl_clash/lox/lox.dart';
+import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/ui.dart';
+import 'package:fl_clash/widgets/widgets.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// The LoxCloud account page: sign in, TOTP, the account itself, and where the
+/// API it talks to is configured.
+///
+/// It reads as one page rather than a wizard: the login form, the TOTP step and
+/// the signed-in summary are all sections of the same scroll view, so switching
+/// between them does not push and pop routes.
+class LoxAccountView extends ConsumerStatefulWidget {
+  const LoxAccountView({super.key});
+
+  @override
+  ConsumerState<LoxAccountView> createState() => _LoxAccountViewState();
+}
+
+class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  final _code = TextEditingController();
+  final _apiUrl = TextEditingController();
+
+  var _needsCode = false;
+  var _busy = false;
+  String? _error;
+  String? _notice;
+  var _apiUrlLoaded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Load a stored session the first time the page is opened. It reads the
+    // keystore and runs GetMe, so the account section has something to show
+    // instead of staying on "Loading".
+    unawaited(_restore());
+  }
+
+  Future<void> _restore() async {
+    final repository = ref.read(loxAuthRepositoryProvider);
+    setState(() => _busy = true);
+    try {
+      await repository.restore();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    _code.dispose();
+    _apiUrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+      _notice = null;
+    });
+    final repository = ref.read(loxAuthRepositoryProvider);
+    try {
+      final result = await repository.login(
+        email: _email.text,
+        password: _password.text,
+        mfaCode: _needsCode ? _code.text : null,
+      );
+      if (!mounted) return;
+      switch (result) {
+        case LoxLoginSuccess():
+          _code.clear();
+          setState(() {
+            _needsCode = false;
+            _error = null;
+          });
+        case LoxLoginNeedsTwoFactor():
+          setState(() {
+            _needsCode = true;
+            _notice = 'Enter the 6-digit code from your authenticator app.';
+          });
+        case LoxLoginFailed(:final failure, :final message):
+          setState(() {
+            _error = _failureText(failure, message);
+            // A wrong code keeps the TOTP step open for another try.
+            if (failure != LoxAuthFailure.invalidTwoFactorCode) {
+              _needsCode = false;
+            }
+          });
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  String _failureText(LoxAuthFailure failure, String message) {
+    return switch (failure) {
+      LoxAuthFailure.badCredentials => 'Email or password is incorrect.',
+      LoxAuthFailure.invalidTwoFactorCode => 'That code was not accepted.',
+      LoxAuthFailure.twoFactorRequired => 'A verification code is required.',
+      LoxAuthFailure.rateLimited =>
+        'Too many attempts. Wait a minute and try again.',
+      LoxAuthFailure.unavailable =>
+        message.isEmpty ? 'Could not reach the server.' : message,
+    };
+  }
+
+  Future<void> _logout() async {
+    setState(() => _busy = true);
+    try {
+      await ref.read(loxAuthRepositoryProvider).logout();
+    } finally {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _needsCode = false;
+          _password.clear();
+          _code.clear();
+        });
+      }
+    }
+  }
+
+  Future<void> _saveApiUrl() async {
+    final accepted = await ref
+        .read(loxApiBaseUrlProvider.notifier)
+        .set(_apiUrl.text);
+    if (!mounted) return;
+    setState(() {
+      _error = accepted ? null : 'That is not an http(s) address.';
+      _notice = accepted ? 'API address saved.' : null;
+    });
+    if (accepted) {
+      _apiUrl.text = ref.read(loxApiBaseUrlProvider).toString();
+    }
+  }
+
+  Future<void> _resetApiUrl() async {
+    await ref.read(loxApiBaseUrlProvider.notifier).set(null);
+    if (!mounted) return;
+    setState(() {
+      _apiUrl.text = ref.read(loxApiBaseUrlProvider).toString();
+      _error = null;
+      _notice = 'API address reset to the default.';
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = ref.watch(loxAuthStateProvider).value;
+    final repository = ref.watch(loxAuthRepositoryProvider);
+    final loggedIn = auth?.isLoggedIn ?? repository.isLoggedIn;
+    final user = auth?.user ?? repository.user;
+    return BaseScaffold(
+      title: 'LoxCloud',
+      body: SectionsView(
+        children: [
+          if (loggedIn && user != null)
+            _buildAccount(context, user)
+          else if (loggedIn)
+            _buildLoadingAccount(context)
+          else
+            _buildLogin(context),
+          _buildApiSection(context),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLogin(BuildContext context) {
+    return generateSection(
+      title: 'Sign in',
+      items: [
+        ListItem(
+          title: TextField(
+            controller: _email,
+            keyboardType: TextInputType.emailAddress,
+            autocorrect: false,
+            enabled: !_busy,
+            decoration: const InputDecoration(hintText: 'Email'),
+          ),
+        ),
+        ListItem(
+          title: TextField(
+            controller: _password,
+            obscureText: true,
+            enabled: !_busy,
+            decoration: const InputDecoration(hintText: 'Password'),
+            onSubmitted: (_) => unawaited(_submit()),
+          ),
+        ),
+        if (_needsCode)
+          ListItem(
+            title: TextField(
+              controller: _code,
+              keyboardType: TextInputType.number,
+              enabled: !_busy,
+              decoration: const InputDecoration(hintText: '6-digit code'),
+              onSubmitted: (_) => unawaited(_submit()),
+            ),
+          ),
+        if (_error case final error?)
+          ListItem(title: Text(error), subtitle: const Text('')),
+        if (_notice case final notice?) ListItem(title: Text(notice)),
+        ListItem(
+          title: Text(
+            _busy
+                ? 'Working…'
+                : _needsCode
+                ? 'Verify'
+                : 'Sign in',
+          ),
+          trailing: const GlyphIcon(AppGlyphs.openExternal),
+          onTap: _busy ? null : () => unawaited(_submit()),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildLoadingAccount(BuildContext context) {
+    return generateSection(
+      title: 'Account',
+      items: [const ListItem(title: Text('Loading your account…'))],
+    );
+  }
+
+  Widget _buildAccount(BuildContext context, LoxUser user) {
+    return generateSection(
+      title: 'Account',
+      items: [
+        ListItem(title: Text(user.displayName), subtitle: Text(user.email)),
+        if (user.money case final money?)
+          ListItem(title: const Text('Balance'), subtitle: Text('$money')),
+        ListItem(
+          title: const Text('Two-factor authentication'),
+          subtitle: Text(user.is2faEnabled ? 'On' : 'Off'),
+        ),
+        ListItem(
+          title: const Text('Email verified'),
+          subtitle: Text(user.isEmailVerify ? 'Yes' : 'No'),
+        ),
+        ListItem(
+          title: const Text('Sign out'),
+          trailing: const GlyphIcon(AppGlyphs.openExternal),
+          onTap: _busy ? null : () => unawaited(_logout()),
+        ),
+        // Stage 4 adds the order list and the web panel links here.
+      ],
+    );
+  }
+
+  Widget _buildApiSection(BuildContext context) {
+    if (!_apiUrlLoaded) {
+      _apiUrlLoaded = true;
+      _apiUrl.text = ref.read(loxApiBaseUrlProvider).toString();
+    }
+    final fallback = ref.watch(loxProxyFallbackProvider);
+    return generateSection(
+      title: 'Connection',
+      items: [
+        ListItem(
+          title: TextField(
+            controller: _apiUrl,
+            autocorrect: false,
+            keyboardType: TextInputType.url,
+            decoration: const InputDecoration(hintText: defaultApiBaseUrl),
+          ),
+        ),
+        ListItem(
+          title: const Text('Save address'),
+          onTap: () => unawaited(_saveApiUrl()),
+        ),
+        ListItem(
+          title: const Text('Reset to default'),
+          onTap: () => unawaited(_resetApiUrl()),
+        ),
+        ListItem.toggle(
+          title: const Text('Fall back to the proxy'),
+          subtitle: const Text(
+            'When a direct connection to the API fails, retry through the '
+            'running proxy. A server error is never retried this way.',
+          ),
+          value: fallback,
+          onChanged: (value) =>
+              ref.read(loxProxyFallbackProvider.notifier).set(value),
+        ),
+      ],
+    );
+  }
+}

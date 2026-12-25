@@ -1,6 +1,7 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/lox/api_base_url.dart';
 import 'package:fl_clash/lox/lox_api_client.dart';
+import 'package:fl_clash/lox/auth/lox_auth_providers.dart';
 import 'package:fl_clash/lox/transport.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
@@ -88,12 +89,23 @@ LoxProxyTarget? loxProxyTarget(Ref ref) {
 /// Rebuilt when the base URL changes, so a URL edited on the login page takes
 /// effect on the next call without a restart; the old client is disposed with
 /// its connection pools.
-final loxApiClientProvider = Provider<LoxApiClient>((ref) {
+///
+/// Its refresh hook is the auth repository's single-flight refresh, so a
+/// protected call that comes back 401 renews through the same lock every other
+/// caller uses. That is what keeps the backend's one-shot refresh token from
+/// being redeemed twice.
+final Provider<LoxApiClient> loxApiClientProvider = Provider<LoxApiClient>((
+  ref,
+) {
   final client = LoxApiClient(
     baseUrl: ref.watch(loxApiBaseUrlProvider),
     metadata: () =>
         defaultClientMetadata(appVersion: globalState.packageInfo.version),
     proxyResolver: () => loxProxyTarget(ref),
+    refresh: () async {
+      final session = await ref.read(loxAuthRepositoryProvider).refresh();
+      return session?.accessToken;
+    },
   );
   ref.onDispose(client.close);
   return client;
