@@ -77,12 +77,20 @@ final class LoxApiClient {
   /// On `unauthenticated` — or an `invalid_argument` that means an expired
   /// refresh token — [refresh] is asked once for a new token and the call is
   /// retried exactly once, so a retry loop cannot spin.
+  ///
+  /// [allowRefresh] must be false for the auth calls themselves. `RefreshToken`
+  /// is the call that *performs* a refresh, so letting it trigger one would have
+  /// it wait on the very future it is inside — a permanent deadlock the moment
+  /// the backend answers `unauthenticated`, which is exactly when a session has
+  /// to be torn down. `Auth` and `Logout` take no refresh for the same reason:
+  /// neither has a token to renew.
   Future<Map<String, Object?>> unary(
     String service,
     String method, {
     Map<String, Object?> body = const {},
     String? accessToken,
     Map<String, String> headers = const {},
+    bool allowRefresh = true,
   }) async {
     try {
       return await _send(
@@ -94,7 +102,9 @@ final class LoxApiClient {
       );
     } on LoxRpcException catch (error) {
       final refresh = _refresh;
-      if (refresh == null || !_shouldRefresh(error)) rethrow;
+      if (!allowRefresh || refresh == null || !_shouldRefresh(error)) {
+        rethrow;
+      }
       final renewed = await refresh();
       if (renewed == null) rethrow;
       // Exactly one retry: a hook that hands back a token the server still

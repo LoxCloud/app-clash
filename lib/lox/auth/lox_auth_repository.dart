@@ -40,7 +40,13 @@ final class LoxUser {
 
   static LoxUser? fromResponse(Map<String, Object?> body) {
     final user = protoMessage(body['user']);
-    final id = protoString(user['id']);
+    // `id` is an int64, which Proto3 JSON writes as a string but an encoder may
+    // write as a number; both are accepted, as `LoxOrder._id` does.
+    final id = switch (user['id']) {
+      final String text when text.isNotEmpty => text,
+      final int number => '$number',
+      _ => null,
+    };
     final email = protoString(user['email']);
     if (id == null || email == null) return null;
     return LoxUser(
@@ -215,7 +221,13 @@ class LoxAuthRepository {
     };
     final Map<String, Object?> response;
     try {
-      response = await _client.unary(_authService, 'Auth', body: body);
+      // No refresh: Auth is how a session starts, and it has no token yet.
+      response = await _client.unary(
+        _authService,
+        'Auth',
+        body: body,
+        allowRefresh: false,
+      );
     } on LoxRpcException catch (error) {
       return _loginFailure(
         error,
@@ -236,8 +248,10 @@ class LoxAuthRepository {
 
   /// Runs `GetMe` with the current access token and stores the answer.
   ///
-  /// A 401 goes through the refresh lock, so a token that expired between the
-  /// login and this call is renewed rather than reported.
+  /// The client already retries once through the refresh lock when a call comes
+  /// back `unauthenticated`, so this does not refresh again on top of that: a
+  /// second round would redeem the one-shot refresh token twice for one user
+  /// action, and the backend deletes it on first use.
   Future<LoxUser?> loadUser() async {
     final current = _session;
     if (current == null) return null;
@@ -251,22 +265,10 @@ class LoxAuthRepository {
       _user = user;
       _emit();
       return user;
-    } on LoxRpcException catch (error) {
-      if (!_isUnauthenticated(error)) return null;
-      final renewed = await refresh();
-      if (renewed == null) return null;
-      try {
-        final body = await _client.unary(
-          _userService,
-          'GetMe',
-          accessToken: renewed.accessToken,
-        );
-        _user = LoxUser.fromResponse(body);
-        _emit();
-        return _user;
-      } on LoxRpcException {
-        return null;
-      }
+    } on LoxRpcException {
+      // A refused token has already been through the lock; the session is
+      // either renewed by now or gone. Either way there is nothing to add here.
+      return null;
     }
   }
 
@@ -291,10 +293,13 @@ class LoxAuthRepository {
     }
     final Map<String, Object?> response;
     try {
+      // No refresh: this call *is* the refresh, so letting it trigger one
+      // would have it await the future it is running inside.
       response = await _client.unary(
         _authService,
         'RefreshToken',
         body: {'refreshToken': current.refreshToken},
+        allowRefresh: false,
       );
     } on LoxRpcException catch (error) {
       if (error.isTransportFailure) {
@@ -333,6 +338,9 @@ class LoxAuthRepository {
             'token': current.accessToken,
             'refreshToken': current.refreshToken,
           },
+          // No refresh: the session is being thrown away, so a renewal would
+          // only mint a token nothing will use.
+          allowRefresh: false,
         );
       } on LoxRpcException {
         // Best effort by contract: the local session is going either way.
@@ -349,12 +357,14 @@ class LoxAuthRepository {
 
   /// Drops the session from memory and the keystore, then runs the hooks.
   Future<void> _clearSession() async {
-    final hadSession = _session != null;
     _session = null;
     _user = null;
     await _store.clear();
     _emit();
-    if (!hadSession) return;
+    // The hooks always run, even with no session in memory. A container that
+    // was just built has not restored yet, so its `_session` is null — but a
+    // managed profile from a previous run may still be on disk, and this is the
+    // only thing that deletes it.
     for (final hook in List<LoxLogoutHook>.of(_logoutHooks)) {
       try {
         await hook();
@@ -409,9 +419,6 @@ class LoxAuthRepository {
       _ => LoxLoginFailed(LoxAuthFailure.unavailable, message: error.message),
     };
   }
-
-  static bool _isUnauthenticated(LoxRpcException error) =>
-      error.connectCode == LoxConnectCode.unauthenticated;
 
   void _emit() {
     if (_changes.isClosed) return;

@@ -30,7 +30,9 @@ final class FakeLoxProfileWriter implements LoxProfileWriter {
   /// Profile ids the proxy is running on, when it is not the selected one.
   final proxyUsing = <int>{};
 
-  var _nextId = 100;
+  /// Ids this writer hands out. Starts well clear of the ids a test seeds by
+  /// hand, so a seeded profile and a created one cannot collide.
+  var _nextId = 500;
 
   @override
   int? selectedProfileId;

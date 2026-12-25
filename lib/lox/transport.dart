@@ -133,25 +133,35 @@ final class LoxTransportStack {
       return await send(direct, LoxTransport.direct);
     } on DioException catch (error) {
       if (!isTransportFailure(error)) rethrow;
-      return _fallBack(send);
+      return _fallBack(send, original: error);
     } on LoxRpcException catch (error) {
       if (!error.isTransportFailure) rethrow;
-      return _fallBack(send);
+      return _fallBack(send, original: error);
     }
   }
 
   Future<T> _fallBack<T>(
-    Future<T> Function(Dio client, LoxTransport used) send,
-  ) async {
+    Future<T> Function(Dio client, LoxTransport used) send, {
+    Object? original,
+  }) async {
     final target = _proxyResolver?.call();
     if (target == null) {
+      // No proxy to try: the direct failure is the real answer, and replacing
+      // it with a generic `unavailable` would lose what actually happened (a
+      // timeout stays a timeout, a refused certificate stays one).
+      if (original is DioException) throw original;
+      if (original is LoxRpcException) throw original;
       throw const LoxRpcException(
         connectCode: LoxConnectCode.unavailable,
         message: 'could not reach the server, and no proxy is available',
         isTransportFailure: true,
       );
     }
+    // The old adapter owns a connection pool; close it before swapping so the
+    // sockets it holds are not leaked on every fallback.
+    final previous = proxy.httpClientAdapter;
     proxy.httpClientAdapter = _ProxyAdapter(target);
+    if (previous is _ProxyAdapter) previous.close(force: true);
     return send(proxy, LoxTransport.proxy);
   }
 

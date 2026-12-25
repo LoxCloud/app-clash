@@ -13,6 +13,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/plugins/app.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/lox/lox_providers.dart';
+import 'package:fl_clash/lox/orders/lox_order_providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/disclaimer.dart';
 import 'package:fl_clash/views/navigation.dart';
@@ -139,6 +140,13 @@ class Bootstrap {
     container.read(profilesProvider.notifier).reorder(profiles);
     // The API address a user saved, if any, before anything can call the API.
     await container.read(loxApiBaseUrlProvider.notifier).load();
+    // The managed-profile cleanup must be registered before the first session
+    // can end, or a logout leaves the profiles and a running tunnel behind.
+    installLoxSessionCleanup(container);
+    // FlClash's own profile refresh goes DIRECT-first for a managed profile.
+    managedSubscriptionPort = container.read(
+      loxManagedSubscriptionPortProvider,
+    );
     loadAppLocalizations(
       getLocaleForString(config.appSettingProps.locale) ??
           WidgetsBinding.instance.platformDispatcher.locale,

@@ -16,9 +16,18 @@ import '../helpers/test_app.dart';
 /// HTTP paths are covered by `test/lox/auth/` instead, which runs as plain
 /// `test()`; these tests are about what the page draws.
 final class _SeededAuth extends LoxAuthRepository {
-  _SeededAuth({required super.client, required super.store, this.seededUser});
+  _SeededAuth({
+    required super.client,
+    required super.store,
+    this.seededUser,
+    this.seededLoggedIn = false,
+  });
 
   final LoxUser? seededUser;
+
+  /// Whether a session exists even though [seededUser] is null, which is the
+  /// "logged in but GetMe failed" state.
+  final bool seededLoggedIn;
 
   final InMemoryLoxTokenStore _seededStore = InMemoryLoxTokenStore();
 
@@ -29,7 +38,7 @@ final class _SeededAuth extends LoxAuthRepository {
   LoxUser? get user => seededUser;
 
   @override
-  bool get isLoggedIn => seededUser != null;
+  bool get isLoggedIn => seededUser != null || seededLoggedIn;
 
   @override
   Future<void> logout() async {
@@ -38,9 +47,24 @@ final class _SeededAuth extends LoxAuthRepository {
   }
 }
 
+/// An order state that never syncs: the tests here are about the page.
+final class _SeededOrderState extends LoxOrderController {
+  _SeededOrderState(this.seeded);
+
+  final LoxOrderState seeded;
+
+  @override
+  LoxOrderState build() => seeded;
+
+  @override
+  Future<void> refresh() async {}
+}
+
 Future<ProviderContainer> pumpAccount(
   WidgetTester tester, {
   LoxUser? user,
+  bool loggedIn = false,
+  LoxOrderState orderState = const LoxOrderState(),
 }) async {
   final container = ProviderContainer(
     overrides: [
@@ -48,12 +72,18 @@ Future<ProviderContainer> pumpAccount(
       loxApiClientProvider.overrideWith(
         (ref) => LoxApiClient(baseUrl: Uri.parse('http://127.0.0.1:9')),
       ),
-      if (user != null)
+      // The page syncs orders once a session is in place. A real request cannot
+      // complete inside testWidgets' fake-async zone, and these tests are about
+      // what the page draws, so the state is seeded directly and the sync never
+      // runs.
+      loxOrderStateProvider.overrideWith(() => _SeededOrderState(orderState)),
+      if (user != null || loggedIn)
         loxAuthRepositoryProvider.overrideWith(
           (ref) => _SeededAuth(
             client: ref.watch(loxApiClientProvider),
             store: ref.watch(loxTokenStoreProvider),
             seededUser: user,
+            seededLoggedIn: loggedIn,
           ),
         ),
     ],
@@ -207,6 +237,22 @@ void main() {
 
       expect(find.text('No plan yet'), findsOneWidget);
       expect(find.text('Renew your plan'), findsNothing);
+    });
+
+    testWidgets('a session whose GetMe failed offers retry and sign out', (
+      tester,
+    ) async {
+      // loggedIn but no user: the account could not be loaded.
+      await pumpAccount(tester, user: null, loggedIn: true);
+
+      expect(find.text('Could not load your account'), findsOneWidget);
+      expect(find.text('Try again'), findsOneWidget);
+      expect(find.text('Sign out'), findsOneWidget);
+      expect(
+        find.text('Loading your account…'),
+        findsNothing,
+        reason: 'a spinner with no way out is the bug this covers',
+      );
     });
 
     testWidgets('shows no sign-in form once signed in', (tester) async {

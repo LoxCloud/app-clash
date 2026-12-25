@@ -46,10 +46,21 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
     final repository = ref.read(loxAuthRepositoryProvider);
     setState(() => _busy = true);
     try {
-      await repository.restore();
+      final user = await repository.restore();
+      if (user != null) _syncOrders();
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  /// Pulls the account's orders, once, after a session starts.
+  ///
+  /// Without this the page shows the empty state until the user finds "Refresh
+  /// plans", which reads as "you have no plan" to someone who has one. The
+  /// controller ignores a call while a sync is already running, so login and
+  /// restore can both ask without stacking requests.
+  void _syncOrders() {
+    unawaited(ref.read(loxOrderStateProvider.notifier).refresh());
   }
 
   @override
@@ -83,6 +94,7 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
             _needsCode = false;
             _error = null;
           });
+          _syncOrders();
         case LoxLoginNeedsTwoFactor():
           setState(() {
             _needsCode = true;
@@ -228,10 +240,43 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
   }
 
   Widget _buildLoadingAccount(BuildContext context) {
+    // `loggedIn && user == null` means the session exists but `GetMe` did not
+    // come back — a network blip, or a token the backend refused. Left as a
+    // spinner the page would be a dead end, so it offers both ways out.
     return generateSection(
       title: 'Account',
-      items: [const ListItem(title: Text('Loading your account…'))],
+      items: [
+        ListItem(
+          title: Text(
+            _busy ? 'Loading your account…' : 'Could not load your account',
+          ),
+          subtitle: _busy
+              ? null
+              : const Text('Check your connection and try again.'),
+        ),
+        if (!_busy)
+          ListItem(
+            title: const Text('Try again'),
+            onTap: () => unawaited(_reloadAccount()),
+          ),
+        if (!_busy)
+          ListItem(
+            title: const Text('Sign out'),
+            trailing: const GlyphIcon(AppGlyphs.openExternal),
+            onTap: () => unawaited(_logout()),
+          ),
+      ],
     );
+  }
+
+  /// Re-runs `GetMe` for a session that is already in place.
+  Future<void> _reloadAccount() async {
+    setState(() => _busy = true);
+    try {
+      await ref.read(loxAuthRepositoryProvider).loadUser();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   Widget _buildAccount(BuildContext context, LoxUser user) {

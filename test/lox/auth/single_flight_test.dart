@@ -159,8 +159,20 @@ void main() {
       });
 
       final store = InMemoryLoxTokenStore(_liveSession());
-      final auth = _repository(server: server, store: store);
+      // The production wiring: the client's refresh hook is the repository's
+      // single-flight refresh. Without it a 401 could not be renewed at all,
+      // which is what the client's retry depends on.
+      late final LoxAuthRepository auth;
+      final client = LoxApiClient(
+        baseUrl: server.baseUrl,
+        refresh: () async {
+          final session = await auth.refresh();
+          return session?.accessToken;
+        },
+      );
+      auth = LoxAuthRepository(client: client, store: store);
       addTearDown(auth.dispose);
+      addTearDown(client.close);
       await auth.restore();
 
       // Each caller asks for a user; the first 401 starts the refresh and the

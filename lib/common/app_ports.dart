@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'dart:ui' show Brightness, Color;
 
 import 'package:fl_clash/common/provider_reader.dart';
@@ -49,7 +50,24 @@ abstract interface class NavigationPort {
   Future<void> editProfile(BuildContext context, Profile profile);
 }
 
+/// Fetches a subscription the app owns, bypassing the Core's proxy.
+///
+/// A LoxCloud-managed profile must be refreshable while the proxy is running on
+/// a broken node — the one moment the plain path cannot work. The provider layer
+/// binds this; `ProfilesAction` calls it instead of `Profile.refresh` for a
+/// profile the LoxCloud store knows about.
+abstract interface class ManagedSubscriptionPort {
+  /// Whether [profileId] is a profile this app manages.
+  Future<bool> isManaged(int profileId);
+
+  /// Downloads the subscription at [url] and returns the bytes and the
+  /// `Subscription-Userinfo` header, or throws when it cannot.
+  Future<({Uint8List bytes, SubscriptionInfo? info})> fetch(Uri url);
+}
+
 typedef LogPort = void Function(Log log);
+
+ManagedSubscriptionPort? managedSubscriptionPort;
 
 WindowPort? windowPort;
 TrayPort? trayPort;

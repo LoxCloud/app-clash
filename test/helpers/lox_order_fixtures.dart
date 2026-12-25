@@ -34,6 +34,7 @@ String loxTestOrder({
 void serveLoxOrders({
   required LoxTestServer server,
   required List<String> orders,
+  String? requireBearer,
   Map<String, String> clashUrls = const {},
   List<String> plans = const [
     '{"id":3,"name":"Standard"}',
@@ -43,6 +44,10 @@ void serveLoxOrders({
 }) {
   // The first matching handler wins, so a re-serve must not stack on the last.
   server.reset();
+  // Every ProxyOrderService method is behind the backend's accessUser guard, so
+  // a call without a bearer token comes back 401 in production. Requiring it
+  // here is what catches a call site that forgot to pass one.
+  if (requireBearer != null) server.requireBearer(requireBearer);
   server.on((uri) => uri.path.endsWith('/GetProxyOrderList'), (request, _) {
     request.response.headers.contentType = ContentType.json;
     request.response.write(

@@ -183,10 +183,15 @@ class ProfilesAction extends _$ProfilesAction {
     try {
       if (ifMissing && await (await profile.file).exists()) return null;
       if (!isCurrent()) return null;
-      final updated = await profile.refresh(
-        validate: _validateProfile,
-        accept: isCurrent,
-      );
+      // A LoxCloud-managed profile is fetched by the LoxCloud transport, which
+      // goes DIRECT first. Going through `Profile.refresh` would route the
+      // download through the Core's proxy, which is exactly what cannot work
+      // when the node is down or the plan has expired — and this path is the
+      // Profiles page's refresh button and the scheduled auto-update.
+      final managed = await _refreshManaged(profile, isCurrent: isCurrent);
+      final updated =
+          managed ??
+          await profile.refresh(validate: _validateProfile, accept: isCurrent);
       final latest = ref.read(profilesProvider).getProfile(profile.id);
       if (latest == null) {
         await clearEffect(profile.id);
@@ -203,6 +208,28 @@ class ProfilesAction extends _$ProfilesAction {
     } finally {
       keys.stop(profile.updatingKey, operation);
     }
+  }
+
+  /// Refreshes a managed profile through the port, or returns null when this
+  /// profile is not one of them.
+  Future<Profile?> _refreshManaged(
+    Profile profile, {
+    required bool Function() isCurrent,
+  }) async {
+    final port = managedSubscriptionPort;
+    if (port == null) return null;
+    if (!await port.isManaged(profile.id)) return null;
+    if (profile.url.isEmpty) return null;
+    final fetched = await port.fetch(Uri.parse(profile.url));
+    if (!isCurrent()) return null;
+    final saved = await profile.saveFile(
+      decompressUnlabeled(fetched.bytes),
+      validate: _validateProfile,
+    );
+    return saved.copyWith(
+      subscriptionInfo: fetched.info,
+      lastUpdateDate: DateTime.now(),
+    );
   }
 
   /// [ifMissing] leaves a profile alone that has its config by now.

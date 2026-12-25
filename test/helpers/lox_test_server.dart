@@ -15,6 +15,10 @@ final class LoxTestServer {
   final requests = <CapturedRequest>[];
   final _handlers = <LoxRouteHandler>[];
 
+  /// The Authorization header of the request being dispatched, so a handler
+  /// predicate can decide on it.
+  String? _lastAuthorization;
+
   static Future<LoxTestServer> start() async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     final harness = LoxTestServer._(server);
@@ -33,6 +37,27 @@ final class LoxTestServer {
     handler,
   ) {
     _handlers.add((uri: matches, handle: handler));
+  }
+
+  /// Answers 401 to any `/api/rpc/` request that does not carry
+  /// `Bearer [token]`.
+  ///
+  /// The predicate inspects the live request, so an authorized request simply
+  /// does not match and reaches the handler registered after this one. Register
+  /// it before the routes it guards.
+  void requireBearer(String token) {
+    _handlers.add((
+      uri: (uri) =>
+          uri.path.startsWith('/api/rpc/') &&
+          _lastAuthorization != 'Bearer $token',
+      handle: (request, _) {
+        request.response.statusCode = 401;
+        request.response.headers.contentType = ContentType.json;
+        request.response.write(
+          '{"code":"unauthenticated","message":"token is required"}',
+        );
+      },
+    ));
   }
 
   /// Forgets every handler and request, so a test can re-serve a different
@@ -69,6 +94,7 @@ final class LoxTestServer {
         body: body,
       );
       requests.add(captured);
+      _lastAuthorization = captured.header('authorization');
       final handler = _handlers
           .where((candidate) => candidate.uri(request.uri))
           .firstOrNull;

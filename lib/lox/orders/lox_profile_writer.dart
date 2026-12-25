@@ -28,13 +28,21 @@ final class LoxRiverpodProfileWriter implements LoxProfileWriter {
         ? null
         : _ref.read(profilesProvider).getProfile(existingId);
     if (current == null) {
-      final created = Profile.normal(
-        url: draft.url.toString(),
-        label: draft.label,
-      ).copyWith(autoUpdate: true);
+      final created =
+          Profile.normal(
+            url: draft.url.toString(),
+            label: draft.label,
+          ).copyWith(
+            autoUpdate: true,
+            // The first sync already has the header, so the profile shows its
+            // traffic and expiry without waiting for a second refresh.
+            subscriptionInfo: draft.subscription.info,
+            lastUpdateDate: DateTime.now(),
+          );
       // saveContent validates through the Core and writes the config file, so
       // the profile is usable the moment it lands.
       await _profiles.saveContent(created, draft.subscription.bytes);
+      _applyIfSelected(created.id);
       return created.id;
     }
     // An update keeps everything the user chose — selectedMap above all — and
@@ -46,7 +54,18 @@ final class LoxRiverpodProfileWriter implements LoxProfileWriter {
       lastUpdateDate: DateTime.now(),
     );
     await _profiles.saveContent(updated, draft.subscription.bytes);
+    _applyIfSelected(updated.id);
     return updated.id;
+  }
+
+  /// Tells the Core to reload when the profile it is running has new content.
+  ///
+  /// Without this the tunnel keeps serving the config it started with, so a
+  /// refreshed subscription would not take effect until the user restarted the
+  /// connection by hand.
+  void _applyIfSelected(int profileId) {
+    if (_ref.read(currentProfileIdProvider) != profileId) return;
+    _ref.read(setupActionProvider.notifier).applyProfileDebounce(silence: true);
   }
 
   @override

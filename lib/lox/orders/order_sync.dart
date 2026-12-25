@@ -103,6 +103,9 @@ abstract interface class LoxProfileWriter {
   Future<void> stopProxy();
 }
 
+/// Reads the current access token, or null when nobody is logged in.
+typedef LoxAccessTokenProvider = String? Function();
+
 /// Syncs LoxCloud orders into FlClash's profile layer.
 final class LoxOrderSync {
   LoxOrderSync({
@@ -110,14 +113,27 @@ final class LoxOrderSync {
     required LoxProfileWriter writer,
     required LoxManagedProfileStore store,
     LoxSubscriptionFetcher? fetcher,
+    LoxAccessTokenProvider? accessToken,
   }) : _client = client,
        _writer = writer,
        _store = store,
-       _fetcher = fetcher ?? LoxSubscriptionFetcher(client: client);
+       _fetcher = fetcher ?? LoxSubscriptionFetcher(client: client),
+       _accessToken = accessToken;
 
   static const _orderService = 'api.v1.ProxyOrderService';
 
   final LoxApiClient _client;
+
+  /// The token to send with the order calls, read fresh for each request so a
+  /// refresh that happened mid-sync is picked up.
+  ///
+  /// Every `ProxyOrderService` method is behind the backend's `accessUser`
+  /// guard, so a call without this comes back 401 — and each 401 would also
+  /// spend the one-shot refresh token, which is why the token is read here
+  /// rather than left to the client's retry.
+  final LoxAccessTokenProvider? _accessToken;
+
+  String? get _token => _accessToken?.call();
   final LoxProfileWriter _writer;
   final LoxManagedProfileStore _store;
   final LoxSubscriptionFetcher _fetcher;
@@ -131,7 +147,11 @@ final class LoxOrderSync {
     final LoxOrderList list;
     try {
       list = LoxOrderList.fromResponse(
-        await _client.unary(_orderService, 'GetProxyOrderList'),
+        await _client.unary(
+          _orderService,
+          'GetProxyOrderList',
+          accessToken: _token,
+        ),
       );
     } on LoxRpcException catch (error) {
       return LoxOrderState(
@@ -205,12 +225,8 @@ final class LoxOrderSync {
       await _writer.delete(entry.profileId);
     }
     await _store.clear();
-    // A selection that pointed at a deleted profile falls back to whatever is
-    // left — the user's own profiles, if any.
-    if (_writer.selectedProfileId case final selected?
-        when managedIds.contains(selected)) {
-      _selectIfNeeded(const []);
-    }
+    // The writer clears a selection that pointed at a deleted profile, so there
+    // is nothing left to reset here.
   }
 
   /// The label priority the ticket specifies.
@@ -233,6 +249,7 @@ final class LoxOrderSync {
       _orderService,
       'GetProxyOrder',
       body: {'orderId': order.id},
+      accessToken: _token,
     );
     final subInfo = protoMessage(detail['subInfo']);
     final clash = protoString(subInfo['clash']);
@@ -257,7 +274,11 @@ final class LoxOrderSync {
   /// label, so it never fails the sync.
   Future<Map<int, String>> _planNames() async {
     try {
-      final body = await _client.unary(_orderService, 'GetProxyPlans');
+      final body = await _client.unary(
+        _orderService,
+        'GetProxyPlans',
+        accessToken: _token,
+      );
       final names = <int, String>{};
       for (final item in protoList(body['plans'])) {
         final plan = protoMessage(item);
