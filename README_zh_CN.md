@@ -48,6 +48,10 @@ yq -i '.hooks.user_defines.setup.build_assets = false' pubspec.yaml
 flutter test --timeout=120s --concurrency=4
 ```
 
+**注意：`native.build_assets` 不能关**——编辑器、`code_forge` 与 IPC 测试都要加载 `libnative.so`，关掉会报
+`Editor native library not found` 并让这些测试全部失败。CI 的 `PR gate` 只关 `setup`，并会安装 Rust 缓存与
+`libgtk-3-dev`。
+
 推送前请把 hooks 恢复为提交里的默认值（`true`），发布构建需要它们。
 
 完整打包：`dart run tool/package.dart android`（或 `windows`、`macos`、`linux`），产物在 `dist/`。

@@ -67,9 +67,11 @@ The `pubspec.yaml` `hooks` section builds native code during `pub get` and `test
 
 - `setup.build_assets` compiles the Concord Core (Rust and Go). It takes many minutes and is **not** needed for the
   analyzer or the unit tests.
-- `native.build_assets` compiles the Rust `native` plugin, which the tests do load.
+- `native.build_assets` compiles the Rust `native` plugin. **This one must stay on**: the editor, `code_forge` and IPC
+  tests load `libnative.so`, and fail with `Editor native library not found` without it. The `PR gate` job keeps it on
+  and installs the Rust cache and `libgtk-3-dev` it needs.
 
-To iterate on Dart alone, turn the Core build off — this is what CI does:
+To iterate on Dart alone, turn **only** the Core build off — this is what CI does:
 
 ```bash
 yq -i '.hooks.user_defines.setup.build_assets = false' pubspec.yaml

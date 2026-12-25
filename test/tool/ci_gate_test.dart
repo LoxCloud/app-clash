@@ -68,12 +68,38 @@ void main() {
     }
   });
 
-  test('the PR gate skips both native build hooks before testing', () {
-    final skip = stepRun(job('pr-gate'), 'Skip the native build hooks');
+  test('the PR gate skips only the Core build hook, never the native one', () {
+    final skip = stepRun(job('pr-gate'), 'Skip the Core build hook');
 
-    // `setup` builds the Concord Core for many minutes and `native` builds the
-    // Rust plugin; the analyzer and the test suite need neither.
+    // `setup` builds the Concord Core for many minutes and neither the analyzer
+    // nor the tests load it.
     expect(skip, contains('setup.build_assets = false'));
-    expect(skip, contains('native.build_assets = false'));
+    // `native` builds the Rust plugin, and the editor, code_forge and IPC tests
+    // fail with "Editor native library not found" when it is off. Turning both
+    // off made this gate fail 25 tests on its first real run.
+    expect(
+      skip,
+      isNot(contains('native.build_assets')),
+      reason:
+          'the native hook must stay on for the tests that load libnative.so',
+    );
+    expect(
+      stepNames(job('pr-gate')),
+      isNot(contains('Skip the native build hooks')),
+    );
+  });
+
+  test('the PR gate can build the Rust plugin it keeps on', () {
+    final names = stepNames(job('pr-gate'));
+
+    // The `native` hook compiles a Rust crate against GTK on Linux; without the
+    // toolchain cache and the GTK headers the hook fails and takes the tests
+    // that load it with it.
+    expect(names, contains('Setup Rust cache'));
+    expect(names, contains('Install Linux build dependencies'));
+    expect(
+      stepRun(job('pr-gate'), 'Install Linux build dependencies'),
+      contains('libgtk-3-dev'),
+    );
   });
 }

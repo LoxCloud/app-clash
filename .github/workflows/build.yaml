@@ -100,10 +100,12 @@ jobs:
     # push. It is also the whole check on a public mirror, where `dart` runs
     # too and this adds the same two steps again for a few minutes.
     #
-    # Both hooks that build native code are turned off first. `setup` builds
-    # the Concord Core (Rust and Go, many minutes), and `native` builds the
-    # Rust plugin; the analyzer and the test suite touch neither, and the
-    # desktop and android jobs are what compile them for real.
+    # Only the `setup` hook is turned off. It builds the Concord Core (Rust and
+    # Go, many minutes), which neither the analyzer nor the tests load.
+    # `native` must stay on: it builds the Rust `native` plugin, and the editor,
+    # code_forge and IPC tests fail with "Editor native library not found" when
+    # `libnative.so` is missing. Turning both off was a real bug — it made this
+    # gate fail 25 tests on its first run.
     if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -116,6 +118,14 @@ jobs:
           # needed to read the two submodules.
           submodules: true
 
+      # `native` compiles a Rust crate, so the build needs the toolchain and
+      # its cache. Same as the `dart` job above.
+      - name: Setup Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: plugins/native/rust
+          cache-directories: .dart_tool/hooks_runner
+
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -123,13 +133,19 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
 
+      # The `native` crate links against GTK on Linux; without these the hook
+      # fails to build and every test that loads the library fails with it.
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev
+
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Skip the native build hooks
+      - name: Skip the Core build hook
         run: |
-          yq -i '.hooks.user_defines.setup.build_assets = false |
-                 .hooks.user_defines.native.build_assets = false' pubspec.yaml
+          yq -i '.hooks.user_defines.setup.build_assets = false' pubspec.yaml
           sed -n '/^hooks:/,/^dependencies:/p' pubspec.yaml
 
       - name: Analyze
