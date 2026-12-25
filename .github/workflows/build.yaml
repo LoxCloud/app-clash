@@ -93,19 +93,18 @@ jobs:
 
   pr-gate:
     name: PR gate
-    # LoxCloud/app-clash is a private repository, which the `dart` job above
-    # skips unless started by hand. This is the gate a pull request actually
-    # runs: `flutter analyze` and `flutter test`, and nothing that needs a
-    # platform toolchain, so it stays cheap enough to run on every push.
+    # LoxCloud/app-clash is a private repository, and the `dart` job above skips
+    # private repositories unless started by hand. This is the gate a pull
+    # request actually runs: `flutter analyze` and `flutter test`, and nothing
+    # that needs a platform toolchain, so it stays cheap enough to run on every
+    # push. It is also the whole check on a public mirror, where `dart` runs
+    # too and this adds the same two steps again for a few minutes.
     #
     # Both hooks that build native code are turned off first. `setup` builds
     # the Concord Core (Rust and Go, many minutes), and `native` builds the
     # Rust plugin; the analyzer and the test suite touch neither, and the
     # desktop and android jobs are what compile them for real.
-    if: >-
-      github.event_name == 'pull_request' ||
-      github.event_name == 'workflow_dispatch' ||
-      github.event.repository.private == false
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:

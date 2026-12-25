@@ -19,30 +19,8 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:prism_ui/common_button.dart';
 
 import '../helpers/app_paths.dart';
-import '../helpers/test_app.dart';
-import '../helpers/host_scaffold.dart';
-
-class _ReleaseAdapter implements HttpClientAdapter {
-  _ReleaseAdapter({required this.sums, required this.asset});
-
-  final String sums;
-  final ResponseBody Function() asset;
-
-  @override
-  Future<ResponseBody> fetch(
-    RequestOptions options,
-    Stream<Uint8List>? requestStream,
-    Future<void>? cancelFuture,
-  ) async {
-    if (options.uri.path.endsWith('/${updateChecksumsName('v0.8.96')}')) {
-      return ResponseBody.fromString(sums, 200);
-    }
-    return asset();
-  }
-
-  @override
-  void close({bool force = false}) {}
-}
+import '../helpers/update_checker.dart';
+import '../helpers/update_flow.dart';
 
 const _runningVersion = '0.8.95';
 
@@ -62,134 +40,10 @@ const _bulletsOnly =
 String _bodyWith(String payload) =>
     '$_bulletsOnly\n<!-- flclash:changelog:json\n$payload\n-->\n';
 
-class _FeedAdapter implements HttpClientAdapter {
-  _FeedAdapter(this.release, {this.gate});
-
-  final Map<String, dynamic> release;
-  final Future<void>? gate;
-  var requests = 0;
-
-  @override
-  Future<ResponseBody> fetch(
-    RequestOptions options,
-    Stream<Uint8List>? requestStream,
-    Future<void>? cancelFuture,
-  ) async {
-    requests++;
-    await gate;
-    return ResponseBody.fromString(
-      jsonEncode(release),
-      200,
-      headers: {
-        Headers.contentTypeHeader: [Headers.jsonContentType],
-      },
-    );
-  }
-
-  @override
-  void close({bool force = false}) {}
-}
-
-class _FailingAdapter implements HttpClientAdapter {
-  @override
-  Future<ResponseBody> fetch(
-    RequestOptions options,
-    Stream<Uint8List>? requestStream,
-    Future<void>? cancelFuture,
-  ) async => throw DioException.connectionError(
-    requestOptions: options,
-    reason: 'offline',
-  );
-
-  @override
-  void close({bool force = false}) {}
-}
-
-/// Answers the release check with a release of this [body]; [tag] defaults to
-/// one newer than the running build.
-_FeedAdapter _serveRelease(
-  String? body, {
-  String? tag = 'v0.8.96',
-  Future<void>? gate,
-}) {
-  final previous = request.dio.httpClientAdapter;
-  final adapter = _FeedAdapter({'tag_name': ?tag, 'body': body}, gate: gate);
-  request.dio.httpClientAdapter = adapter;
-  addTearDown(() => request.dio.httpClientAdapter = previous);
-  return adapter;
-}
-
-Future<UpdateCheckOutcome> checkUpdate(
-  ProviderContainer container, {
-  bool user = false,
-}) => container.read(updateActionProvider.notifier).checkUpdate(user: user);
-
-Future<ProviderContainer> pumpApp(
-  WidgetTester tester, {
-  Locale? locale,
-  bool remote = false,
-}) async {
-  final container = ProviderContainer();
-  addTearDown(container.dispose);
-  globalState.container = container;
-  // appSettingProvider is autoDispose; in the app `configProvider` keeps it
-  // alive, so the test has to hold a listener or edits are dropped.
-  container.listen(appSettingProvider, (_, _) {}, fireImmediately: true);
-  container
-      .read(viewSizeProvider.notifier)
-      .update((_) => const Size(1200, 800));
-
-  await tester.pumpWidget(
-    UncontrolledProviderScope(
-      container: container,
-      child: TestApp(
-        locale: locale,
-        remoteFocus: remote,
-        child: const HostScaffold(body: SizedBox.shrink()),
-      ),
-    ),
-  );
-  await tester.pump();
-  return container;
-}
-
-String? focusedButtonLabel() {
-  final button = FocusManager.instance.primaryFocus?.context
-      ?.findAncestorWidgetOfExactType<TextButton>();
-  if (button == null) return null;
-  final label = find.descendant(
-    of: find.byWidget(button),
-    matching: find.byType(Text),
-  );
-  return (label.evaluate().single.widget as Text).data;
-}
-
-/// The dialog blocks until the user answers, so tests must close it before
-/// awaiting the call that opened it.
-Future<void> tapCancel(WidgetTester tester) async {
-  await tester.tap(find.byType(TextButton).first);
-  await tester.pumpAndSettle();
-}
-
-/// Stands in for the checker a future backend will supply: it reports that an
-/// update source exists, so the upstream GitHub flow under test runs. The flow
-/// itself still reaches GitHub through `request.releaseDio`, which each test
-/// replaces with its own adapter.
-final class _EnabledChecker implements LoxUpdateChecker {
-  const _EnabledChecker();
-
-  @override
-  bool get isEnabled => true;
-
-  @override
-  Future<LoxUpdate> check() async => const LoxUpdateCurrent();
-}
-
 void main() {
-  // These tests exercise the update machinery itself, so they opt back into a
-  // checker that answers. The shipped build binds DisabledLoxUpdateChecker,
-  // which is a no-op; test/providers/lox_update_disabled_test.dart covers that.
-  late LoxUpdateChecker shippedChecker;
+  // The update flow under test needs a source that answers; the shipped build
+  // binds the disabled one. See test/providers/lox_update_disabled_test.dart.
+  useEnabledUpdateChecker();
 
   setUpAll(() {
     globalState.packageInfo = PackageInfo(
@@ -200,19 +54,12 @@ void main() {
     );
   });
 
-  setUp(() {
-    shippedChecker = loxUpdateChecker;
-    loxUpdateChecker = const _EnabledChecker();
-  });
-
-  tearDown(() => loxUpdateChecker = shippedChecker);
-
   testWidgets('renders the grouped notes carried by the release', (
     tester,
   ) async {
     final container = await pumpApp(tester);
 
-    _serveRelease(_bodyWith(_payload));
+    serveRelease(_bodyWith(_payload));
     final shown = checkUpdate(container);
     await tester.pumpAndSettle();
 
@@ -228,7 +75,7 @@ void main() {
   testWidgets('localizes the group titles but not the entries', (tester) async {
     final container = await pumpApp(tester, locale: const Locale('zh', 'CN'));
 
-    _serveRelease(_bodyWith(_payload));
+    serveRelease(_bodyWith(_payload));
     final shown = checkUpdate(container);
     await tester.pumpAndSettle();
 
@@ -246,7 +93,7 @@ void main() {
   ) async {
     final container = await pumpApp(tester);
 
-    _serveRelease(_bulletsOnly);
+    serveRelease(_bulletsOnly);
     final shown = checkUpdate(container);
     await tester.pumpAndSettle();
 
@@ -261,7 +108,7 @@ void main() {
   ) async {
     final container = await pumpApp(tester);
 
-    _serveRelease(_bodyWith(_payload));
+    serveRelease(_bodyWith(_payload));
     final shown = checkUpdate(container);
     await tester.pumpAndSettle();
     await tapCancel(tester);
@@ -283,7 +130,7 @@ void main() {
       remote: true,
     );
 
-    _serveRelease(_bulletsOnly);
+    serveRelease(_bulletsOnly);
     final shown = checkUpdate(container);
     await tester.pumpAndSettle();
 
@@ -305,7 +152,7 @@ void main() {
     ) async {
       final container = await pumpApp(tester);
       final gate = Completer<void>();
-      final feed = _serveRelease(_bulletsOnly, gate: gate.future);
+      final feed = serveRelease(_bulletsOnly, gate: gate.future);
 
       final shown = checkUpdate(container);
 
@@ -333,7 +180,7 @@ void main() {
     ) async {
       final container = await pumpApp(tester);
       final gate = Completer<void>();
-      final feed = _serveRelease(_bulletsOnly, gate: gate.future);
+      final feed = serveRelease(_bulletsOnly, gate: gate.future);
 
       final automatic = checkUpdate(container);
       final manual = checkUpdate(container, user: true);
@@ -358,7 +205,7 @@ void main() {
     ) async {
       final container = await pumpApp(tester);
       final gate = Completer<void>();
-      _serveRelease(_bulletsOnly, gate: gate.future);
+      serveRelease(_bulletsOnly, gate: gate.future);
 
       final shown = checkUpdate(container);
       unawaited(checkUpdate(container, user: true));
@@ -377,7 +224,7 @@ void main() {
       tester,
     ) async {
       final container = await pumpApp(tester);
-      _serveRelease(_bulletsOnly);
+      serveRelease(_bulletsOnly);
 
       final first = checkUpdate(container, user: true);
       await tester.pumpAndSettle();
@@ -399,7 +246,7 @@ void main() {
       container
           .read(appSettingProvider.notifier)
           .update((state) => state.copyWith(autoCheckUpdate: false));
-      final feed = _serveRelease(_bulletsOnly);
+      final feed = serveRelease(_bulletsOnly);
 
       expect(await checkUpdate(container), UpdateCheckOutcome.settled);
       await tester.pumpAndSettle();
@@ -418,7 +265,7 @@ void main() {
       ) async {
         final container = await pumpApp(tester);
         container.read(appUpdateStateProvider.notifier).value = download;
-        final feed = _serveRelease(_bulletsOnly);
+        final feed = serveRelease(_bulletsOnly);
 
         expect(
           await checkUpdate(container, user: true),
@@ -485,7 +332,7 @@ void main() {
 
     Future<ProviderContainer> startUpdate(WidgetTester tester) async {
       final container = await pumpApp(tester);
-      _serveRelease(_bulletsOnly);
+      serveRelease(_bulletsOnly);
       final shown = checkUpdate(container, user: true);
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(TextButton, 'Update'));
@@ -495,7 +342,7 @@ void main() {
     }
 
     testWidgets('reports a file that fails its check', (tester) async {
-      request.releaseDio.httpClientAdapter = _ReleaseAdapter(
+      request.releaseDio.httpClientAdapter = ReleaseAdapter(
         sums: '$digest  $asset\n',
         asset: () => ResponseBody.fromBytes(utf8.encode('tampered'), 200),
       );
@@ -518,7 +365,7 @@ void main() {
     testWidgets('opens the release page for a file the release lacks', (
       tester,
     ) async {
-      request.releaseDio.httpClientAdapter = _ReleaseAdapter(
+      request.releaseDio.httpClientAdapter = ReleaseAdapter(
         sums: '$digest  FlClash-0.8.96-android-armv7.apk\n',
         asset: () => ResponseBody.fromBytes(package, 200),
       );
@@ -552,7 +399,7 @@ void main() {
     testWidgets('downloads without blocking and waits to install', (
       tester,
     ) async {
-      request.releaseDio.httpClientAdapter = _ReleaseAdapter(
+      request.releaseDio.httpClientAdapter = ReleaseAdapter(
         sums: '$digest  $asset\n',
         asset: () => ResponseBody.fromBytes(package, 200),
       );
@@ -769,7 +616,7 @@ void main() {
         ) async {
           final (container, ready) = await installing(tester);
           final gate = Completer<void>();
-          final feed = _serveRelease(
+          final feed = serveRelease(
             _bulletsOnly,
             tag: 'v$_runningVersion',
             gate: gate.future,
@@ -792,7 +639,7 @@ void main() {
         tester,
       ) async {
         final (container, ready) = await installing(tester);
-        final feed = _serveRelease(_bulletsOnly, tag: null);
+        final feed = serveRelease(_bulletsOnly, tag: null);
 
         unawaited(container.read(updateActionProvider.notifier).testDownload());
         await tester.pumpAndSettle();
@@ -916,7 +763,7 @@ void main() {
       final partial = '${home.path}/update/$asset';
       final body = StreamController<Uint8List>();
       addTearDown(body.close);
-      request.releaseDio.httpClientAdapter = _ReleaseAdapter(
+      request.releaseDio.httpClientAdapter = ReleaseAdapter(
         sums: '$digest  $asset\n',
         asset: () => ResponseBody(body.stream, 200),
       );
@@ -939,7 +786,7 @@ void main() {
     'a manual check of a current build says so and keeps the setting',
     (tester) async {
       final container = await pumpApp(tester);
-      _serveRelease(_bulletsOnly, tag: 'v$_runningVersion');
+      serveRelease(_bulletsOnly, tag: 'v$_runningVersion');
 
       final shown = checkUpdate(container, user: true);
       await tester.pumpAndSettle();
@@ -966,7 +813,7 @@ void main() {
       extension: 'apk',
     );
     addTearDown(() => resolveSelfUpdateAsset = resolve);
-    _serveRelease(_bulletsOnly, tag: null);
+    serveRelease(_bulletsOnly, tag: null);
 
     final test = container.read(updateActionProvider.notifier).testDownload();
     await tester.pumpAndSettle();
@@ -974,7 +821,7 @@ void main() {
     await test;
 
     expect(container.read(appUpdateStateProvider), isA<UpdateIdle>());
-    final feed = _serveRelease(_bulletsOnly);
+    final feed = serveRelease(_bulletsOnly);
     final shown = checkUpdate(container, user: true);
     await tester.pumpAndSettle();
     expect(feed.requests, 1);
@@ -987,7 +834,7 @@ void main() {
   ) async {
     final container = await pumpApp(tester);
     final previous = request.dio.httpClientAdapter;
-    request.dio.httpClientAdapter = _FailingAdapter();
+    request.dio.httpClientAdapter = FailingAdapter();
     addTearDown(() => request.dio.httpClientAdapter = previous);
 
     final shown = checkUpdate(container, user: true);
