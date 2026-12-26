@@ -5178,4 +5178,127 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get loxOAuthCallbackPending => 'ブラウザからのサインインはまだ利用できません。';
+
+  @override
+  String get loxNoExpiry => '期限なし';
+
+  @override
+  String get loxExpiresToday => '今日で期限切れ';
+
+  @override
+  String loxDaysLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '残り $count 日',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String loxExpiredDaysAgo(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 日前に期限切れ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get loxOutOfTraffic => '通信量を使い切りました';
+
+  @override
+  String get loxPastPlans => '過去のプラン';
+
+  @override
+  String loxOrdersEnded(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件の注文が終了しました。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get loxApiAddress => 'API アドレス';
+
+  @override
+  String get loxApiSourceSaved => 'この端末に保存済み';
+
+  @override
+  String get loxApiSourceBuild => 'ビルド時に設定';
+
+  @override
+  String get loxApiSourceDefault => 'デフォルト';
+
+  @override
+  String get loxLastRequest => '前回のリクエスト';
+
+  @override
+  String get loxTransportDirect => '直接接続';
+
+  @override
+  String get loxTransportProxy => 'プロキシ経由（直接接続に失敗）';
+
+  @override
+  String get loxTransportPendingFallback =>
+      'まだリクエストしていません。直接接続を優先し、失敗時はプロキシを使います。';
+
+  @override
+  String get loxTransportPendingNoProxy => 'まだリクエストしていません。直接接続のみ：プロキシは停止中です。';
+
+  @override
+  String get loxTransportPendingDirect => 'まだリクエストしていません。直接接続のみです。';
+
+  @override
+  String get loxProxyFallbackTip =>
+      'API への直接接続に失敗したとき、実行中のプロキシ経由で再試行します。サーバーエラーは再試行しません。';
+
+  @override
+  String get loxProxyFallbackIdleTip =>
+      'API への直接接続に失敗したとき、実行中のプロキシ経由で再試行します。プロキシが停止中のため、現在は使えません。';
+
+  @override
+  String get loxAnnouncements => 'お知らせ';
+
+  @override
+  String get loxAnnouncement => 'お知らせ';
+
+  @override
+  String get loxNewsRefresh => '更新';
+
+  @override
+  String get loxNewsLoading => 'お知らせを読み込み中…';
+
+  @override
+  String get loxNewsEmpty => 'お知らせはまだありません';
+
+  @override
+  String get loxNewsLoadingPost => 'お知らせの内容を読み込み中…';
+
+  @override
+  String get loxNewsNoText => 'このお知らせには本文がありません。';
+
+  @override
+  String get loxNewsAuthor => '作成者';
+
+  @override
+  String get loxNewsPublished => '公開日';
+
+  @override
+  String get loxNewsDetails => '詳細';
+
+  @override
+  String get loxNewsNoDate => '日付なし';
+
+  @override
+  String get loxNewsUnreachable => 'LoxCloud に接続できませんでした。ネットワーク接続を確認してください。';
+
+  @override
+  String get loxNewsGone => 'このお知らせは表示できなくなりました。';
+
+  @override
+  String get loxNewsLoadFailed => 'お知らせを読み込めませんでした。';
 }

@@ -5263,4 +5263,128 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get loxOAuthCallbackPending => '브라우저에서 로그인하는 기능은 아직 사용할 수 없습니다.';
+
+  @override
+  String get loxNoExpiry => '만료 없음';
+
+  @override
+  String get loxExpiresToday => '오늘 만료';
+
+  @override
+  String loxDaysLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count일 남음',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String loxExpiredDaysAgo(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count일 전에 만료됨',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get loxOutOfTraffic => '트래픽 소진';
+
+  @override
+  String get loxPastPlans => '지난 요금제';
+
+  @override
+  String loxOrdersEnded(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '주문 $count건이 종료되었습니다.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get loxApiAddress => 'API 주소';
+
+  @override
+  String get loxApiSourceSaved => '이 기기에 저장됨';
+
+  @override
+  String get loxApiSourceBuild => '빌드 시 설정됨';
+
+  @override
+  String get loxApiSourceDefault => '기본값';
+
+  @override
+  String get loxLastRequest => '마지막 요청';
+
+  @override
+  String get loxTransportDirect => '직접 연결';
+
+  @override
+  String get loxTransportProxy => '프록시 경유(직접 연결 실패)';
+
+  @override
+  String get loxTransportPendingFallback =>
+      '아직 요청하지 않았습니다. 직접 연결을 먼저 시도하고 실패하면 프록시를 사용합니다.';
+
+  @override
+  String get loxTransportPendingNoProxy =>
+      '아직 요청하지 않았습니다. 직접 연결만 사용: 프록시가 실행 중이 아닙니다.';
+
+  @override
+  String get loxTransportPendingDirect => '아직 요청하지 않았습니다. 직접 연결만 사용합니다.';
+
+  @override
+  String get loxProxyFallbackTip =>
+      'API에 직접 연결하지 못하면 실행 중인 프록시를 통해 다시 시도합니다. 서버 오류는 이렇게 다시 시도하지 않습니다.';
+
+  @override
+  String get loxProxyFallbackIdleTip =>
+      'API에 직접 연결하지 못하면 실행 중인 프록시를 통해 다시 시도합니다. 프록시가 실행 중이 아니어서 아직 사용할 수 없습니다.';
+
+  @override
+  String get loxAnnouncements => '공지사항';
+
+  @override
+  String get loxAnnouncement => '공지사항';
+
+  @override
+  String get loxNewsRefresh => '새로 고침';
+
+  @override
+  String get loxNewsLoading => '공지사항을 불러오는 중…';
+
+  @override
+  String get loxNewsEmpty => '아직 공지사항이 없습니다';
+
+  @override
+  String get loxNewsLoadingPost => '공지 내용을 불러오는 중…';
+
+  @override
+  String get loxNewsNoText => '이 공지에는 본문이 없습니다.';
+
+  @override
+  String get loxNewsAuthor => '작성자';
+
+  @override
+  String get loxNewsPublished => '게시일';
+
+  @override
+  String get loxNewsDetails => '세부 정보';
+
+  @override
+  String get loxNewsNoDate => '날짜 없음';
+
+  @override
+  String get loxNewsUnreachable => 'LoxCloud에 연결할 수 없습니다. 네트워크 연결을 확인하세요.';
+
+  @override
+  String get loxNewsGone => '이 공지는 더 이상 볼 수 없습니다.';
+
+  @override
+  String get loxNewsLoadFailed => '공지사항을 불러오지 못했습니다.';
 }

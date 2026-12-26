@@ -5422,4 +5422,133 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get loxOAuthCallbackPending =>
       'Signing in from a browser is not available yet.';
+
+  @override
+  String get loxNoExpiry => 'No expiry';
+
+  @override
+  String get loxExpiresToday => 'Expires today';
+
+  @override
+  String loxDaysLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days left',
+      one: '1 day left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String loxExpiredDaysAgo(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ago',
+      one: '1 day ago',
+    );
+    return 'Expired $_temp0';
+  }
+
+  @override
+  String get loxOutOfTraffic => 'Out of traffic';
+
+  @override
+  String get loxPastPlans => 'Past plans';
+
+  @override
+  String loxOrdersEnded(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count orders have ended.',
+      one: '1 order has ended.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get loxApiAddress => 'API address';
+
+  @override
+  String get loxApiSourceSaved => 'Saved on this device';
+
+  @override
+  String get loxApiSourceBuild => 'Set when this build was made';
+
+  @override
+  String get loxApiSourceDefault => 'Default';
+
+  @override
+  String get loxLastRequest => 'Last request';
+
+  @override
+  String get loxTransportDirect => 'Direct';
+
+  @override
+  String get loxTransportProxy =>
+      'Through the proxy (the direct attempt failed)';
+
+  @override
+  String get loxTransportPendingFallback =>
+      'Not yet requested. Direct first, proxy as fallback.';
+
+  @override
+  String get loxTransportPendingNoProxy =>
+      'Not yet requested. Direct only: the proxy is not running.';
+
+  @override
+  String get loxTransportPendingDirect => 'Not yet requested. Direct only.';
+
+  @override
+  String get loxProxyFallbackTip =>
+      'When a direct connection to the API fails, retry through the running proxy. A server error is never retried this way.';
+
+  @override
+  String get loxProxyFallbackIdleTip =>
+      'When a direct connection to the API fails, retry through the running proxy. The proxy is not running, so there is nothing to fall back to yet.';
+
+  @override
+  String get loxAnnouncements => 'Announcements';
+
+  @override
+  String get loxAnnouncement => 'Announcement';
+
+  @override
+  String get loxNewsRefresh => 'Refresh';
+
+  @override
+  String get loxNewsLoading => 'Loading announcements…';
+
+  @override
+  String get loxNewsEmpty => 'No announcements yet';
+
+  @override
+  String get loxNewsLoadingPost => 'Loading the announcement…';
+
+  @override
+  String get loxNewsNoText => 'This announcement has no text.';
+
+  @override
+  String get loxNewsAuthor => 'Author';
+
+  @override
+  String get loxNewsPublished => 'Published';
+
+  @override
+  String get loxNewsDetails => 'Details';
+
+  @override
+  String get loxNewsNoDate => 'No date';
+
+  @override
+  String get loxNewsUnreachable =>
+      'Could not reach LoxCloud. Check your connection.';
+
+  @override
+  String get loxNewsGone => 'This announcement is no longer available.';
+
+  @override
+  String get loxNewsLoadFailed => 'The announcements could not be loaded.';
 }

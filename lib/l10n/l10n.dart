@@ -9506,6 +9506,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Signing in from a browser is not available yet.'**
   String get loxOAuthCallbackPending;
+
+  /// No description provided for @loxNoExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'No expiry'**
+  String get loxNoExpiry;
+
+  /// No description provided for @loxExpiresToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires today'**
+  String get loxExpiresToday;
+
+  /// No description provided for @loxDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day left} other{{count} days left}}'**
+  String loxDaysLeft(num count);
+
+  /// No description provided for @loxExpiredDaysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired {count, plural, =1{1 day ago} other{{count} days ago}}'**
+  String loxExpiredDaysAgo(num count);
+
+  /// No description provided for @loxOutOfTraffic.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of traffic'**
+  String get loxOutOfTraffic;
+
+  /// No description provided for @loxPastPlans.
+  ///
+  /// In en, this message translates to:
+  /// **'Past plans'**
+  String get loxPastPlans;
+
+  /// No description provided for @loxOrdersEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 order has ended.} other{{count} orders have ended.}}'**
+  String loxOrdersEnded(num count);
+
+  /// No description provided for @loxApiAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'API address'**
+  String get loxApiAddress;
+
+  /// No description provided for @loxApiSourceSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this device'**
+  String get loxApiSourceSaved;
+
+  /// No description provided for @loxApiSourceBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'Set when this build was made'**
+  String get loxApiSourceBuild;
+
+  /// No description provided for @loxApiSourceDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get loxApiSourceDefault;
+
+  /// No description provided for @loxLastRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Last request'**
+  String get loxLastRequest;
+
+  /// No description provided for @loxTransportDirect.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct'**
+  String get loxTransportDirect;
+
+  /// No description provided for @loxTransportProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Through the proxy (the direct attempt failed)'**
+  String get loxTransportProxy;
+
+  /// No description provided for @loxTransportPendingFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet requested. Direct first, proxy as fallback.'**
+  String get loxTransportPendingFallback;
+
+  /// No description provided for @loxTransportPendingNoProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet requested. Direct only: the proxy is not running.'**
+  String get loxTransportPendingNoProxy;
+
+  /// No description provided for @loxTransportPendingDirect.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet requested. Direct only.'**
+  String get loxTransportPendingDirect;
+
+  /// No description provided for @loxProxyFallbackTip.
+  ///
+  /// In en, this message translates to:
+  /// **'When a direct connection to the API fails, retry through the running proxy. A server error is never retried this way.'**
+  String get loxProxyFallbackTip;
+
+  /// No description provided for @loxProxyFallbackIdleTip.
+  ///
+  /// In en, this message translates to:
+  /// **'When a direct connection to the API fails, retry through the running proxy. The proxy is not running, so there is nothing to fall back to yet.'**
+  String get loxProxyFallbackIdleTip;
+
+  /// No description provided for @loxAnnouncements.
+  ///
+  /// In en, this message translates to:
+  /// **'Announcements'**
+  String get loxAnnouncements;
+
+  /// No description provided for @loxAnnouncement.
+  ///
+  /// In en, this message translates to:
+  /// **'Announcement'**
+  String get loxAnnouncement;
+
+  /// No description provided for @loxNewsRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get loxNewsRefresh;
+
+  /// No description provided for @loxNewsLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading announcements…'**
+  String get loxNewsLoading;
+
+  /// No description provided for @loxNewsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No announcements yet'**
+  String get loxNewsEmpty;
+
+  /// No description provided for @loxNewsLoadingPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the announcement…'**
+  String get loxNewsLoadingPost;
+
+  /// No description provided for @loxNewsNoText.
+  ///
+  /// In en, this message translates to:
+  /// **'This announcement has no text.'**
+  String get loxNewsNoText;
+
+  /// No description provided for @loxNewsAuthor.
+  ///
+  /// In en, this message translates to:
+  /// **'Author'**
+  String get loxNewsAuthor;
+
+  /// No description provided for @loxNewsPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Published'**
+  String get loxNewsPublished;
+
+  /// No description provided for @loxNewsDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get loxNewsDetails;
+
+  /// No description provided for @loxNewsNoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No date'**
+  String get loxNewsNoDate;
+
+  /// No description provided for @loxNewsUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach LoxCloud. Check your connection.'**
+  String get loxNewsUnreachable;
+
+  /// No description provided for @loxNewsGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This announcement is no longer available.'**
+  String get loxNewsGone;
+
+  /// No description provided for @loxNewsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The announcements could not be loaded.'**
+  String get loxNewsLoadFailed;
 }
 
 class _AppLocalizationsDelegate

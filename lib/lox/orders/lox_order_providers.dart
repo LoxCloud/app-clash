@@ -21,38 +21,24 @@ final loxManagedProfileStoreProvider = Provider<LoxManagedProfileStore>(
 /// Where the web panel lives, for the renew and buy links.
 final loxWebBaseUrlProvider = Provider<Uri>((ref) => resolveWebBaseUrl());
 
-/// The clock the account page reads for "days left" and "expires today".
-///
-/// A provider rather than `DateTime.now()` inside the widget: a test overrides
-/// it to pin the remaining days, so a test that expects "12 days left" does not
-/// start failing tomorrow.
 final loxClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 
-/// Which way the API client's most recent call left, and whether a proxy is
-/// there to fall back to.
-///
-/// Read after a request completes rather than watched: the client is not a
-/// `ChangeNotifier`, so the page asks for this each time it rebuilds and the
-/// values it returns are the ones the last call left behind.
 typedef LoxConnectionStatus = ({
-  /// `null` before the first call in this client's life.
   LoxTransport? lastTransport,
-
-  /// Whether a proxy is running and the fallback is switched on.
-  bool proxyAvailable,
+  bool proxyRunning,
 });
 
 final loxConnectionStatusProvider = Provider<LoxConnectionStatus>((ref) {
-  final client = ref.watch(loxApiClientProvider);
-  // Watched so the row redraws when the proxy starts or stops, even though the
-  // values themselves are read off the client.
-  ref.watch(loxProxyFallbackProvider);
+  final lastTransport = ref.watch(loxApiClientProvider).lastTransport;
+  lastTransport.addListener(ref.invalidateSelf);
+  ref.onDispose(() => lastTransport.removeListener(ref.invalidateSelf));
+  // loxRunningProxy only reads these.
   ref.watch(isStartProvider);
   ref.watch(servicePausedProvider);
   ref.watch(patchClashConfigProvider.select((state) => state.mixedPort));
   return (
-    lastTransport: client.lastTransport,
-    proxyAvailable: loxProxyTarget(ref) != null,
+    lastTransport: lastTransport.value,
+    proxyRunning: loxRunningProxy(ref) != null,
   );
 });
 

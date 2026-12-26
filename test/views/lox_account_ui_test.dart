@@ -1,5 +1,6 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/lox/lox.dart';
+import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/views/lox_account.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -81,6 +82,7 @@ Future<ProviderContainer> pumpAccount(
   LoxOrderState orderState = const LoxOrderState(),
   LoxNewsState newsState = const LoxNewsState(loaded: true),
   DateTime Function()? clock,
+  bool proxyRunning = false,
 }) async {
   final container = ProviderContainer(
     overrides: [
@@ -94,7 +96,7 @@ Future<ProviderContainer> pumpAccount(
       // runs.
       loxOrderStateProvider.overrideWith(() => _SeededOrderState(orderState)),
       loxNewsStateProvider.overrideWith(() => _SeededNewsState(newsState)),
-      // Pinned so "12 days left" does not start failing tomorrow.
+      if (proxyRunning) isStartProvider.overrideWithValue(true),
       if (clock != null) loxClockProvider.overrideWithValue(clock),
       if (user != null || loggedIn)
         loxAuthRepositoryProvider.overrideWith(
@@ -527,6 +529,42 @@ void main() {
         find.text('Not yet requested. Direct only: the proxy is not running.'),
         findsOneWidget,
       );
+    });
+
+    testWidgets('follows the client from one request to the next', (
+      tester,
+    ) async {
+      final container = await pumpAccount(tester);
+      final client = container.read(loxApiClientProvider);
+      expect(find.text('Direct'), findsNothing);
+
+      await tester.runAsync(() async {
+        await expectLater(
+          client.unary('api.v1.StatusService', 'GetStatus'),
+          throwsA(isA<LoxRpcException>()),
+        );
+      });
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      expect(find.text('Direct'), findsOneWidget);
+    });
+
+    testWidgets('a fallback switched off does not read as a stopped proxy', (
+      tester,
+    ) async {
+      final container = await pumpAccount(tester, proxyRunning: true);
+      expect(
+        find.text('Not yet requested. Direct first, proxy as fallback.'),
+        findsOneWidget,
+      );
+
+      container.read(loxProxyFallbackProvider.notifier).set(false);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      expect(find.text('Not yet requested. Direct only.'), findsOneWidget);
+      expect(find.textContaining('The proxy is not running'), findsNothing);
     });
 
     testWidgets('says the fallback has nothing to fall back to', (

@@ -5480,4 +5480,134 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get loxOAuthCallbackPending =>
       'La connexion depuis un navigateur n\'est pas encore disponible.';
+
+  @override
+  String get loxNoExpiry => 'Sans expiration';
+
+  @override
+  String get loxExpiresToday => 'Expire aujourd’hui';
+
+  @override
+  String loxDaysLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jours restants',
+      one: '$count jour restant',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String loxExpiredDaysAgo(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Expiré il y a $count jours',
+      one: 'Expiré il y a $count jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get loxOutOfTraffic => 'Trafic épuisé';
+
+  @override
+  String get loxPastPlans => 'Anciens forfaits';
+
+  @override
+  String loxOrdersEnded(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count commandes terminées.',
+      one: '$count commande terminée.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get loxApiAddress => 'Adresse de l’API';
+
+  @override
+  String get loxApiSourceSaved => 'Enregistrée sur cet appareil';
+
+  @override
+  String get loxApiSourceBuild => 'Définie lors de la compilation';
+
+  @override
+  String get loxApiSourceDefault => 'Par défaut';
+
+  @override
+  String get loxLastRequest => 'Dernière requête';
+
+  @override
+  String get loxTransportDirect => 'Directe';
+
+  @override
+  String get loxTransportProxy =>
+      'Via le proxy (la tentative directe a échoué)';
+
+  @override
+  String get loxTransportPendingFallback =>
+      'Aucune requête pour l’instant. Connexion directe d’abord, proxy en secours.';
+
+  @override
+  String get loxTransportPendingNoProxy =>
+      'Aucune requête pour l’instant. Connexion directe uniquement : le proxy n’est pas actif.';
+
+  @override
+  String get loxTransportPendingDirect =>
+      'Aucune requête pour l’instant. Connexion directe uniquement.';
+
+  @override
+  String get loxProxyFallbackTip =>
+      'Si la connexion directe à l’API échoue, réessayer via le proxy actif. Une erreur du serveur n’est jamais réessayée ainsi.';
+
+  @override
+  String get loxProxyFallbackIdleTip =>
+      'Si la connexion directe à l’API échoue, réessayer via le proxy actif. Le proxy n’est pas actif, il n’y a donc pas encore de secours.';
+
+  @override
+  String get loxAnnouncements => 'Annonces';
+
+  @override
+  String get loxAnnouncement => 'Annonce';
+
+  @override
+  String get loxNewsRefresh => 'Actualiser';
+
+  @override
+  String get loxNewsLoading => 'Chargement des annonces…';
+
+  @override
+  String get loxNewsEmpty => 'Aucune annonce pour l’instant';
+
+  @override
+  String get loxNewsLoadingPost => 'Chargement de l’annonce…';
+
+  @override
+  String get loxNewsNoText => 'Cette annonce ne contient pas de texte.';
+
+  @override
+  String get loxNewsAuthor => 'Auteur';
+
+  @override
+  String get loxNewsPublished => 'Publiée le';
+
+  @override
+  String get loxNewsDetails => 'Détails';
+
+  @override
+  String get loxNewsNoDate => 'Sans date';
+
+  @override
+  String get loxNewsUnreachable =>
+      'Impossible de joindre LoxCloud. Vérifiez votre connexion.';
+
+  @override
+  String get loxNewsGone => 'Cette annonce n’est plus disponible.';
+
+  @override
+  String get loxNewsLoadFailed => 'Impossible de charger les annonces.';
 }

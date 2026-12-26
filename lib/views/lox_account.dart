@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/lox/lox.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/ui.dart';
@@ -178,8 +179,7 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
       title: 'LoxCloud',
       body: SectionsView(
         children: [
-          // Above the login form: a maintenance notice has to reach someone
-          // who cannot sign in, which is what `accessOptionalUser` allows.
+          // Someone who cannot sign in still has to see a maintenance notice.
           const LoxNewsView(),
           if (loggedIn && user != null) ...[
             _buildAccount(context, user),
@@ -312,12 +312,6 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
     );
   }
 
-  /// The plans this account has, and the way out to the web panel.
-  ///
-  /// Three groups rather than one flat list: what is live, what has run out, and
-  /// the panel links. An account with no order gets the "buy a plan" row; one
-  /// whose plans are all over gets "renew"; a live plan shows its own traffic
-  /// and expiry.
   Widget _buildOrders(BuildContext context) {
     final state = ref.watch(loxOrderStateProvider);
     final web = ref.watch(loxWebBaseUrlProvider);
@@ -364,15 +358,12 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
       );
     }
     final inactive = state.inactiveOrders.toList();
-    // Only when something is live: an expired plan is the whole story already
-    // told by the "Renew your plan" row above, and repeating it would read as a
-    // second, different problem.
     if (inactive.isNotEmpty && active.isNotEmpty) {
       items.add(
         ListItem(
-          title: const Text('Past plans'),
+          title: Text(context.appLocalizations.loxPastPlans),
           subtitle: Text(
-            '${inactive.length} ${inactive.length == 1 ? 'order has' : 'orders have'} ended.',
+            context.appLocalizations.loxOrdersEnded(inactive.length),
           ),
         ),
       );
@@ -409,11 +400,6 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
     return generateSection(title: 'Plans', items: items);
   }
 
-  /// One live order: its name, its traffic against the cap with a bar, and when
-  /// it runs out.
-  ///
-  /// [now] is passed in rather than read here so the "days left" line is the
-  /// same value the tests pin.
   Widget _buildOrderRow(
     BuildContext context,
     LoxOrder order, {
@@ -429,8 +415,6 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
     return ListItem(
       title: Text(label),
       alignment: ListRowAlignment.top,
-      // The bar sits under the two text lines rather than inside the subtitle,
-      // so it keeps the full row width instead of the trailing icon's.
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -440,8 +424,6 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
           ),
           if (traffic.isCapped) ...[
             const SizedBox(height: 4),
-            // The prism_ui indicator takes a track colour and no fill colour,
-            // so exhaustion is marked by tinting the track it fills against.
             LinearProgressIndicator(
               minHeight: 4,
               value: traffic.progress,
@@ -452,7 +434,9 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
           ],
           const SizedBox(height: 4),
           Text(
-            exhausted ? '${expiry.label} · Out of traffic' : expiry.label,
+            exhausted
+                ? '${expiry.label} · ${context.appLocalizations.loxOutOfTraffic}'
+                : expiry.label,
             style: exhausted
                 ? metaStyle.copyWith(color: warningColor)
                 : metaStyle,
@@ -471,7 +455,7 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
     }
     final fallback = ref.watch(loxProxyFallbackProvider);
     final status = ref.watch(loxConnectionStatusProvider);
-    final source = _apiSource(context);
+    final l10n = context.appLocalizations;
     return generateSection(
       title: 'Connection',
       items: [
@@ -483,9 +467,10 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
             decoration: const InputDecoration(hintText: defaultApiBaseUrl),
           ),
         ),
-        // Which of the three sources the live address came from, so a build
-        // that ships a staging URL is distinguishable from one a person typed.
-        ListItem(title: const Text('API address'), subtitle: Text(source)),
+        ListItem(
+          title: Text(l10n.loxApiAddress),
+          subtitle: Text(_apiSource(l10n)),
+        ),
         ListItem(
           title: const Text('Save address'),
           onTap: () => unawaited(_saveApiUrl()),
@@ -495,18 +480,15 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
           onTap: () => unawaited(_resetApiUrl()),
         ),
         ListItem(
-          title: const Text('Last request'),
-          subtitle: Text(_transportText(status)),
+          title: Text(l10n.loxLastRequest),
+          subtitle: Text(_transportText(l10n, status, fallback: fallback)),
         ),
         ListItem.toggle(
           title: const Text('Fall back to the proxy'),
           subtitle: Text(
-            status.proxyAvailable
-                ? 'When a direct connection to the API fails, retry through the '
-                      'running proxy. A server error is never retried this way.'
-                : 'When a direct connection to the API fails, retry through the '
-                      'running proxy. The proxy is not running, so there is '
-                      'nothing to fall back to yet.',
+            status.proxyRunning
+                ? l10n.loxProxyFallbackTip
+                : l10n.loxProxyFallbackIdleTip,
           ),
           value: fallback,
           onChanged: (value) =>
@@ -516,30 +498,24 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
     );
   }
 
-  /// Where the live API address came from.
-  ///
-  /// The page cannot tell a saved value from a compiled one by comparing them to
-  /// the default: a build compiled with `--dart-define` may point at the default
-  /// too. It compares against the compiled value instead, which is the only
-  /// thing that distinguishes them.
-  String _apiSource(BuildContext context) {
+  String _apiSource(AppLocalizations l10n) {
     final live = ref.watch(loxApiBaseUrlProvider);
-    if (live != resolveApiBaseUrl()) return 'Saved on this device';
-    if (compiledApiBaseUrl != null) return 'Set when this build was made';
-    return 'Default';
+    if (live != resolveApiBaseUrl()) return l10n.loxApiSourceSaved;
+    if (compiledApiBaseUrl != null) return l10n.loxApiSourceBuild;
+    return l10n.loxApiSourceDefault;
   }
 
-  /// Which way the last call left, and whether a fallback exists at all.
-  String _transportText(LoxConnectionStatus status) {
-    final transport = status.lastTransport;
-    if (transport == null) {
-      return status.proxyAvailable
-          ? 'Not yet requested. Direct first, proxy as fallback.'
-          : 'Not yet requested. Direct only: the proxy is not running.';
-    }
-    return switch (transport) {
-      LoxTransport.direct => 'Direct',
-      LoxTransport.proxy => 'Through the proxy (the direct attempt failed)',
+  String _transportText(
+    AppLocalizations l10n,
+    LoxConnectionStatus status, {
+    required bool fallback,
+  }) {
+    return switch (status.lastTransport) {
+      LoxTransport.direct => l10n.loxTransportDirect,
+      LoxTransport.proxy => l10n.loxTransportProxy,
+      null when !fallback => l10n.loxTransportPendingDirect,
+      null when status.proxyRunning => l10n.loxTransportPendingFallback,
+      null => l10n.loxTransportPendingNoProxy,
     };
   }
 }

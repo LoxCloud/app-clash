@@ -81,7 +81,7 @@ void main() {
 
       expect(body, {'ok': true});
       expect(server.requests, hasLength(1));
-      expect(client.lastTransport, LoxTransport.direct);
+      expect(client.lastTransport.value, LoxTransport.direct);
       expect(
         overrides.created,
         createdByControl,
@@ -231,7 +231,7 @@ void main() {
 
       expect(body, {'ok': true});
       expect(server.requests, hasLength(1));
-      expect(client.lastTransport, LoxTransport.proxy);
+      expect(client.lastTransport.value, LoxTransport.proxy);
     });
 
     test(

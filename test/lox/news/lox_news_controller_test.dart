@@ -4,7 +4,6 @@ import 'package:fl_clash/lox/lox.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// A repository whose answer the test decides.
 final class _FakeNews implements LoxNewsRepository {
   _FakeNews({this.posts = const [], this.listError});
 
@@ -40,12 +39,6 @@ LoxNewsPost post(String id, {String title = 'A', String? time}) => LoxNewsPost(
   publishedAt: time == null ? null : DateTime.parse(time),
 );
 
-/// The controller over a fake repository.
-///
-/// It is the only thing between a failed request and a broken account page, so
-/// the cases here are the ones the page cannot recover from on its own: a
-/// failure that throws, a second refresh stacking on the first, and a state
-/// that arrives after the controller is gone.
 void main() {
   ProviderContainer containerWith(_FakeNews repository) {
     final container = ProviderContainer(
@@ -213,6 +206,45 @@ void main() {
       reason: 'a panel left on the old server answer would be wrong',
     );
   });
+
+  test(
+    'an answer or a failure from before a base-URL change is dropped',
+    () async {
+      const failure = LoxRpcException(
+        connectCode: LoxConnectCode.unavailable,
+        message: 'closed',
+        isTransportFailure: true,
+      );
+      for (final error in [null, failure]) {
+        final slow = _FakeNews(posts: [post('1')], listError: error)
+          ..gate = Completer<void>();
+        final container = ProviderContainer(
+          overrides: [
+            loxNewsRepositoryProvider.overrideWith(
+              (ref) => ref.watch(_swappableRepositoryProvider),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+        container.read(_swappableRepositoryProvider.notifier).swap(slow);
+        final subscription = container.listen(loxNewsStateProvider, (_, _) {});
+        addTearDown(subscription.close);
+        await pumpEventQueue();
+        expect(slow.listCalls, 1);
+
+        container
+            .read(_swappableRepositoryProvider.notifier)
+            .swap(_FakeNews(posts: [post('2')]));
+        await pumpEventQueue();
+        slow.gate!.complete();
+        await pumpEventQueue();
+
+        final state = container.read(loxNewsStateProvider);
+        expect(state.posts.single.id, '2');
+        expect(state.error, isNull);
+      }
+    },
+  );
 }
 
 /// A repository the test can replace, standing in for the provider a base-URL

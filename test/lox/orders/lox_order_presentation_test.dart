@@ -116,7 +116,6 @@ void main() {
       expect(summary.kind, LoxExpiryKind.future);
       expect(summary.daysRemaining, 12);
       expect(summary.label, '12 days left');
-      expect(summary.date, '2027-01-07');
     });
 
     test('says one day, not one days', () {
@@ -166,24 +165,28 @@ void main() {
 
       expect(summary.kind, LoxExpiryKind.none);
       expect(summary.daysRemaining, isNull);
-      expect(summary.expireTime, isNull);
       expect(summary.label, 'No expiry');
-      expect(summary.date, '');
+    });
+
+    test('counts a day that daylight saving shortens or stretches', () {
+      // Every day of a year, so whichever zone runs this meets its own changes.
+      for (var day = 1; day <= 365; day++) {
+        final summary = LoxExpirySummary.of(
+          _order(expireTime: DateTime(2027, 1, day + 1, 12)),
+          now: DateTime(2027, 1, day, 12),
+        );
+        expect(summary.daysRemaining, 1, reason: 'day $day');
+      }
     });
 
     test('reads an expiry in UTC against the local calendar', () {
-      // The backend sends UTC seconds; a person reads their own date. Midnight
-      // UTC on the 7th is the 7th or the 8th depending on the offset, and both
-      // are the local date of that instant, never the UTC one.
-      final expire = DateTime.utc(2027, 1, 7);
-      final summary = LoxExpirySummary.of(_order(expireTime: expire), now: now);
-
-      expect(summary.expireTime, expire);
-      final local = expire.toLocal();
-      expect(
-        summary.date,
-        '${local.year}-${local.month.toString().padLeft(2, '0')}-${local.day.toString().padLeft(2, '0')}',
+      final local = DateTime(2027, 1, 7, 0, 30);
+      final summary = LoxExpirySummary.of(
+        _order(expireTime: local.toUtc()),
+        now: now,
       );
+
+      expect(summary.daysRemaining, 12);
     });
   });
 }

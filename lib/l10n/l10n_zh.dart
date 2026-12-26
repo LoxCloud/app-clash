@@ -5128,4 +5128,124 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get loxOAuthCallbackPending => '暂不支持从浏览器完成登录。';
+
+  @override
+  String get loxNoExpiry => '无到期时间';
+
+  @override
+  String get loxExpiresToday => '今天到期';
+
+  @override
+  String loxDaysLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '剩余 $count 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String loxExpiredDaysAgo(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已过期 $count 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get loxOutOfTraffic => '流量已用完';
+
+  @override
+  String get loxPastPlans => '历史套餐';
+
+  @override
+  String loxOrdersEnded(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个订单已结束。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get loxApiAddress => 'API 地址';
+
+  @override
+  String get loxApiSourceSaved => '已保存在此设备上';
+
+  @override
+  String get loxApiSourceBuild => '构建时设定';
+
+  @override
+  String get loxApiSourceDefault => '默认';
+
+  @override
+  String get loxLastRequest => '上次请求';
+
+  @override
+  String get loxTransportDirect => '直连';
+
+  @override
+  String get loxTransportProxy => '经由代理（直连失败）';
+
+  @override
+  String get loxTransportPendingFallback => '尚未请求。优先直连，失败时使用代理。';
+
+  @override
+  String get loxTransportPendingNoProxy => '尚未请求。仅直连：代理未运行。';
+
+  @override
+  String get loxTransportPendingDirect => '尚未请求。仅直连。';
+
+  @override
+  String get loxProxyFallbackTip => '直连 API 失败时，通过正在运行的代理重试。服务器返回的错误不会这样重试。';
+
+  @override
+  String get loxProxyFallbackIdleTip => '直连 API 失败时，通过正在运行的代理重试。代理未运行，目前无法回退。';
+
+  @override
+  String get loxAnnouncements => '公告';
+
+  @override
+  String get loxAnnouncement => '公告';
+
+  @override
+  String get loxNewsRefresh => '刷新';
+
+  @override
+  String get loxNewsLoading => '正在加载公告…';
+
+  @override
+  String get loxNewsEmpty => '暂无公告';
+
+  @override
+  String get loxNewsLoadingPost => '正在加载公告内容…';
+
+  @override
+  String get loxNewsNoText => '此公告没有正文。';
+
+  @override
+  String get loxNewsAuthor => '作者';
+
+  @override
+  String get loxNewsPublished => '发布时间';
+
+  @override
+  String get loxNewsDetails => '详情';
+
+  @override
+  String get loxNewsNoDate => '无日期';
+
+  @override
+  String get loxNewsUnreachable => '无法连接 LoxCloud，请检查网络连接。';
+
+  @override
+  String get loxNewsGone => '此公告已不可用。';
+
+  @override
+  String get loxNewsLoadFailed => '公告加载失败。';
 }

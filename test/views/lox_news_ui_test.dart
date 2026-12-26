@@ -255,7 +255,7 @@ void main() {
     );
 
     repository.postError = null;
-    await tester.tap(find.text('Try again'));
+    await tester.tap(find.text('Retry'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 

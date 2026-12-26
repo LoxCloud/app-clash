@@ -5425,4 +5425,140 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get loxOAuthCallbackPending => 'Вход через браузер пока недоступен.';
+
+  @override
+  String get loxNoExpiry => 'Без срока действия';
+
+  @override
+  String get loxExpiresToday => 'Истекает сегодня';
+
+  @override
+  String loxDaysLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Осталось $count дня',
+      many: 'Осталось $count дней',
+      few: 'Осталось $count дня',
+      one: 'Остался $count день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String loxExpiredDaysAgo(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Истёк $count дня назад',
+      many: 'Истёк $count дней назад',
+      few: 'Истёк $count дня назад',
+      one: 'Истёк $count день назад',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get loxOutOfTraffic => 'Трафик исчерпан';
+
+  @override
+  String get loxPastPlans => 'Прошлые тарифы';
+
+  @override
+  String loxOrdersEnded(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Завершено $count заказа.',
+      many: 'Завершено $count заказов.',
+      few: 'Завершено $count заказа.',
+      one: 'Завершён $count заказ.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get loxApiAddress => 'Адрес API';
+
+  @override
+  String get loxApiSourceSaved => 'Сохранён на этом устройстве';
+
+  @override
+  String get loxApiSourceBuild => 'Задан при сборке';
+
+  @override
+  String get loxApiSourceDefault => 'По умолчанию';
+
+  @override
+  String get loxLastRequest => 'Последний запрос';
+
+  @override
+  String get loxTransportDirect => 'Напрямую';
+
+  @override
+  String get loxTransportProxy =>
+      'Через прокси (прямое подключение не удалось)';
+
+  @override
+  String get loxTransportPendingFallback =>
+      'Запросов ещё не было. Сначала напрямую, затем через прокси.';
+
+  @override
+  String get loxTransportPendingNoProxy =>
+      'Запросов ещё не было. Только напрямую: прокси не запущен.';
+
+  @override
+  String get loxTransportPendingDirect =>
+      'Запросов ещё не было. Только напрямую.';
+
+  @override
+  String get loxProxyFallbackTip =>
+      'Если прямое подключение к API не удалось, повторить через запущенный прокси. Ошибки сервера так не повторяются.';
+
+  @override
+  String get loxProxyFallbackIdleTip =>
+      'Если прямое подключение к API не удалось, повторить через запущенный прокси. Прокси не запущен, поэтому резервного пути пока нет.';
+
+  @override
+  String get loxAnnouncements => 'Объявления';
+
+  @override
+  String get loxAnnouncement => 'Объявление';
+
+  @override
+  String get loxNewsRefresh => 'Обновить';
+
+  @override
+  String get loxNewsLoading => 'Загрузка объявлений…';
+
+  @override
+  String get loxNewsEmpty => 'Объявлений пока нет';
+
+  @override
+  String get loxNewsLoadingPost => 'Загрузка объявления…';
+
+  @override
+  String get loxNewsNoText => 'В этом объявлении нет текста.';
+
+  @override
+  String get loxNewsAuthor => 'Автор';
+
+  @override
+  String get loxNewsPublished => 'Опубликовано';
+
+  @override
+  String get loxNewsDetails => 'Подробности';
+
+  @override
+  String get loxNewsNoDate => 'Без даты';
+
+  @override
+  String get loxNewsUnreachable =>
+      'Не удалось подключиться к LoxCloud. Проверьте соединение.';
+
+  @override
+  String get loxNewsGone => 'Это объявление больше недоступно.';
+
+  @override
+  String get loxNewsLoadFailed => 'Не удалось загрузить объявления.';
 }

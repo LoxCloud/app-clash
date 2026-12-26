@@ -1,32 +1,24 @@
 import 'dart:async';
 
+import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/lox/lox.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// The announcements section of the account page.
-///
-/// It sits above the login form on purpose: `NewsService` is behind the
-/// backend's `accessOptionalUser` policy, so a maintenance notice or a pricing
-/// change has to reach someone who cannot sign in at all. Nothing here can block
-/// the sections below it — a failure is a row of its own with a retry.
 class LoxNewsView extends ConsumerWidget {
   const LoxNewsView({super.key});
 
-  /// How many posts the panel lists before the rest are dropped.
-  ///
-  /// A handful is what someone reads on an account page, and the web panel
-  /// keeps the same count for the same reason.
   static const maxVisible = 5;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.appLocalizations;
     final state = ref.watch(loxNewsStateProvider);
     final controller = ref.read(loxNewsStateProvider.notifier);
     return generateSection(
-      title: 'Announcements',
+      title: l10n.loxAnnouncements,
       items: [
         for (final post in state.posts.take(maxVisible))
           _LoxNewsRow(post: post),
@@ -34,7 +26,9 @@ class LoxNewsView extends ConsumerWidget {
         if (state.isEmpty) const _LoxNewsEmptyRow(),
         ListItem(
           leading: const GlyphIcon(AppGlyphs.sync),
-          title: Text(state.loading ? 'Loading announcements…' : 'Refresh'),
+          title: Text(
+            state.loading ? l10n.loxNewsLoading : l10n.loxNewsRefresh,
+          ),
           trailing: state.loading ? const ActivityIndicator(size: 24) : null,
           onTap: state.loading ? null : () => unawaited(controller.refresh()),
         ),
@@ -51,8 +45,8 @@ class _LoxNewsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListItem.open(
-      title: Text(post.title.isEmpty ? 'Announcement' : post.title),
-      subtitle: Text(newsDateText(post.displayTime)),
+      title: Text(_titleOf(context, post)),
+      subtitle: Text(_dateText(context, post.displayTime)),
       builder: (_) => LoxNewsDetailView(post: post),
     );
   }
@@ -77,20 +71,13 @@ class _LoxNewsEmptyRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const ListItem(
-      leading: GlyphIcon(AppGlyphs.info),
-      title: Text('No announcements yet'),
+    return ListItem(
+      leading: const GlyphIcon(AppGlyphs.info),
+      title: Text(context.appLocalizations.loxNewsEmpty),
     );
   }
 }
 
-/// One announcement's full text, over a fresh `GetPost`.
-///
-/// The list copy is on screen from the first frame so a tap has an answer even
-/// before the request lands, and the body always comes from `GetPost` so the
-/// server's visibility rules apply to the content too. A post taken offline
-/// between the list and the tap therefore keeps the list's copy beside the
-/// reason, rather than text that reads as current.
 class LoxNewsDetailView extends ConsumerStatefulWidget {
   const LoxNewsDetailView({super.key, required this.post});
 
@@ -105,8 +92,6 @@ class _LoxNewsDetailViewState extends ConsumerState<LoxNewsDetailView> {
   var _loading = false;
   String? _error;
 
-  /// Bumped per request so an answer that arrives after a newer one cannot
-  /// overwrite the page.
   var _request = 0;
 
   @override
@@ -141,55 +126,50 @@ class _LoxNewsDetailViewState extends ConsumerState<LoxNewsDetailView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.appLocalizations;
     final post = _post ?? widget.post;
     final error = _error;
     final content = post.content.trim();
     return Scaffold(
-      title: post.title.isEmpty ? 'Announcement' : post.title,
+      title: _titleOf(context, post),
       body: SectionsView(
         children: [
           generateSection(
             items: [
               if (_loading)
-                const ListItem(
-                  leading: GlyphIcon(AppGlyphs.sync),
-                  title: Text('Loading the announcement…'),
-                  trailing: ActivityIndicator(size: 24),
+                ListItem(
+                  leading: const GlyphIcon(AppGlyphs.sync),
+                  title: Text(l10n.loxNewsLoadingPost),
+                  trailing: const ActivityIndicator(size: 24),
                 ),
               if (error != null) ...[
+                _LoxNewsErrorRow(message: error),
                 ListItem(
-                  leading: GlyphIcon(
-                    AppGlyphs.warning,
-                    color: context.colorScheme.error,
-                  ),
-                  title: Text(error),
-                ),
-                ListItem(
-                  title: const Text('Try again'),
+                  title: Text(l10n.retry),
                   onTap: () => unawaited(_load()),
                 ),
               ],
               if (post.author.isNotEmpty)
                 ListItem(
                   leading: const GlyphIcon(AppGlyphs.info),
-                  title: const Text('Author'),
+                  title: Text(l10n.loxNewsAuthor),
                   subtitle: Text(post.author),
                 ),
               if (post.displayTime case final time?)
                 ListItem(
                   leading: const GlyphIcon(AppGlyphs.clock),
-                  title: const Text('Published'),
-                  subtitle: Text(newsDateText(time)),
+                  title: Text(l10n.loxNewsPublished),
+                  subtitle: Text(_dateText(context, time)),
                 ),
             ],
           ),
           generateSection(
-            title: 'Details',
+            title: l10n.loxNewsDetails,
             items: [
               ListItem(
                 alignment: ListRowAlignment.top,
                 title: SelectableText(
-                  content.isEmpty ? 'This announcement has no text.' : content,
+                  content.isEmpty ? l10n.loxNewsNoText : content,
                   style: AppTextStyle.body.of(context).copyWith(height: 1.5),
                 ),
               ),
@@ -201,9 +181,11 @@ class _LoxNewsDetailViewState extends ConsumerState<LoxNewsDetailView> {
   }
 }
 
-/// A post's date as `YYYY-MM-DD` in the reader's own time zone.
-String newsDateText(DateTime? value) {
-  if (value == null) return 'No date';
+String _titleOf(BuildContext context, LoxNewsPost post) =>
+    post.title.isEmpty ? context.appLocalizations.loxAnnouncement : post.title;
+
+String _dateText(BuildContext context, DateTime? value) {
+  if (value == null) return context.appLocalizations.loxNewsNoDate;
   final local = value.toLocal();
   final month = local.month.toString().padLeft(2, '0');
   final day = local.day.toString().padLeft(2, '0');
