@@ -1,19 +1,14 @@
 name: pages
 
+# Upstream's Pages deployment, kept for its scripts only.
+#
+# It deployed the marketing site of `concord-net/FlClash` after every stable tag
+# build and on pushes that touch `site/**`. This repository is not that one, and
+# its jobs already check `github.repository`, so every such run was a skipped
+# record that cost Actions minutes for nothing. Only a hand start can run it now,
+# and only in the repository it was written for.
+
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - 'site/**'
-      - 'tool/build_site.sh'
-      - 'tool/render_site.mjs'
-      - '.github/workflows/pages.yaml'
-  workflow_run:
-    workflows:
-      - build
-    types:
-      - completed
   workflow_dispatch:
 
 permissions:

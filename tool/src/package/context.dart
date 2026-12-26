@@ -17,6 +17,7 @@ class PackageContext {
     required this.pubspecVersion,
     required this.description,
     required this.outputDirectory,
+    this.filePrefix = releaseFilePrefix,
   });
 
   final String root;
@@ -30,6 +31,11 @@ class PackageContext {
   final String pubspecVersion;
   final String description;
   final String outputDirectory;
+
+  /// What every artifact name starts with. The default is the prefix the site,
+  /// the release notes and the in-app updater look the files up by, so a
+  /// different one names files those readers cannot find.
+  final String filePrefix;
 
   String get buildName => pubspecVersion.split('+').first;
 
@@ -48,8 +54,11 @@ class PackageContext {
       arch: arch,
       form: form,
       extension: extension,
+      prefix: filePrefix,
     );
   }
+
+  String get checksumsName => releaseChecksumsName(version, prefix: filePrefix);
 
   Map<String, dynamic> makeConfig(String format) {
     final file = File(path('${os.name}/packaging/$format/make_config.yaml'));

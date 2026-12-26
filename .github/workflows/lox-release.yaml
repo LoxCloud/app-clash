@@ -1,0 +1,423 @@
+name: lox-release
+
+# LoxCloud/app-clash's own release pipeline, separate from upstream's
+# `build.yaml`. That file keeps upstream's `pr-gate` and its release jobs, which
+# are gated on `github.repository == 'concord-net/FlClash'` and are asserted by
+# five tests under test/tool/; this one packages the four platforms this fork
+# ships. A tag build leaves a draft a person releases by hand: nothing here
+# pushes to Homebrew, F-Droid or Telegram.
+run-name: ${{ github.ref_type == 'tag' && format('release {0}', github.ref_name) || 'package' }}
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      platforms:
+        description: 'Platforms to build'
+        required: false
+        type: choice
+        default: all
+        options:
+          - all
+          - android
+          - macos
+          - windows
+          - linux
+          - android,macos
+          - android,windows
+          - android,linux
+      api_base_url:
+        description: 'LOX_API_BASE_URL; empty uses the LOX_API_BASE_URL repository variable, then the app default'
+        required: false
+        type: string
+      web_base_url:
+        description: 'LOX_WEB_BASE_URL; empty uses the LOX_WEB_BASE_URL repository variable, then the app default'
+        required: false
+        type: string
+      env:
+        description: 'APP_ENV written to env.json'
+        required: false
+        type: choice
+        default: pre
+        options:
+          - dev
+          - pre
+          - stable
+
+# One packaging run per ref: two would race for the same draft release.
+concurrency:
+  group: lox-release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  # Equal to FLUTTER_VERSION in build.yaml, which flutter_pin_test.dart pins to
+  # a release the app runs on; both workflows build with the same SDK.
+  FLUTTER_VERSION: '3.50.3'
+  GO_VERSION: '1.27.3'
+  NDK_VERSION: r28c
+  CA_BUNDLE: cacert-2026-09-25.pem
+  CA_BUNDLE_SHA256: a41b5d356aea97a529fe27e0f7316d2f9d946d75927476cf9cf1b90637d00505
+
+jobs:
+  # Resolves what every later job reads: the matrix of platform rows, the two
+  # base URLs, the channel, and the version a tag build applies to pubspec.yaml.
+  plan:
+    name: Plan
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.inputs.outputs.matrix }}
+      api_base_url: ${{ steps.inputs.outputs.api_base_url }}
+      web_base_url: ${{ steps.inputs.outputs.web_base_url }}
+      env: ${{ steps.inputs.outputs.env }}
+      version: ${{ steps.inputs.outputs.version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # Only pubspec.yaml is read here, for the committed build number.
+          sparse-checkout: pubspec.yaml
+          sparse-checkout-cone-mode: false
+
+      # A tag build takes no inputs, so every value falls back to the repository
+      # variable and then to the app's own compiled default. A value nobody set
+      # is left out of env.json rather than written as an empty string.
+      - name: Resolve the inputs
+        id: inputs
+        shell: bash
+        env:
+          INPUT_PLATFORMS: ${{ inputs.platforms }}
+          INPUT_API_BASE_URL: ${{ inputs.api_base_url }}
+          INPUT_WEB_BASE_URL: ${{ inputs.web_base_url }}
+          INPUT_ENV: ${{ inputs.env }}
+          VAR_API_BASE_URL: ${{ vars.LOX_API_BASE_URL }}
+          VAR_WEB_BASE_URL: ${{ vars.LOX_WEB_BASE_URL }}
+        run: |
+          # Every row a release can build. `matrix` is not readable from a
+          # job-level `if`, so the requested platforms are filtered here and the
+          # survivors become the build job's matrix.
+          rows='[
+            {"platform":"android","os":"ubuntu-latest"},
+            {"platform":"linux","os":"ubuntu-22.04","arch":"amd64"},
+            {"platform":"windows","os":"windows-2022","arch":"amd64","flutter-channel":"master"},
+            {"platform":"macos","os":"macos-latest","arch":"arm64"},
+            {"platform":"macos","os":"macos-latest","arch":"amd64"}
+          ]'
+          wanted="${INPUT_PLATFORMS:-all}"
+          if [[ "$wanted" == all ]]; then
+            matrix="$rows"
+          else
+            for platform in ${wanted//,/ }; do
+              case "$platform" in
+                android | macos | windows | linux) ;;
+                *)
+                  echo "::error::unknown platform $platform"
+                  exit 1
+                  ;;
+              esac
+            done
+            matrix="$(jq -c --arg wanted "$wanted" '
+              ($wanted | split(",")) as $keep
+              | map(select(.platform as $p | $keep | index($p)))
+            ' <<<"$rows")"
+          fi
+          if [[ "$(jq 'length' <<<"$matrix")" == 0 ]]; then
+            echo "::error::$wanted names no platform"
+            exit 1
+          fi
+
+          api="${INPUT_API_BASE_URL:-$VAR_API_BASE_URL}"
+          web="${INPUT_WEB_BASE_URL:-$VAR_WEB_BASE_URL}"
+
+          # A tag names its channel: `vX.Y.Z` is stable, `vX.Y.Z-pre.N` is a
+          # prerelease. A hand start without one is a prerelease too.
+          if [[ -n "${INPUT_ENV:-}" ]]; then
+            env_name="$INPUT_ENV"
+          elif [[ "$GITHUB_REF" == refs/tags/v* && "$GITHUB_REF_NAME" != *-* ]]; then
+            env_name=stable
+          else
+            env_name=pre
+          fi
+
+          # Only a tag fixes the version: it names the release and, through the
+          # clock, the build number Android needs to keep rising. A hand start
+          # is named a nightly by tool/package.dart itself.
+          version=""
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            tag="$GITHUB_REF_NAME"
+            if [[ ! "$tag" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)(-pre\.[0-9]+(\+[0-9]+)?)?$ ]]; then
+              echo "::error::$tag is neither vX.Y.Z nor vX.Y.Z-pre.N[+M]"
+              exit 1
+            fi
+            name="${BASH_REMATCH[1]}"
+            committed="$(sed -n 's/^version: .*+\([0-9]*\)$/\1/p' pubspec.yaml)"
+            build="$(date -u +%Y%m%d%H)"
+            if ((build <= ${committed:-0})); then
+              build=$((committed + 1))
+            fi
+            version="$name+$build"
+          fi
+
+          {
+            # One line: `$GITHUB_OUTPUT` reads a value up to the end of its
+            # line, so a pretty-printed matrix would be cut off at the first.
+            echo "matrix=$(jq -c . <<<"$matrix")"
+            echo "api_base_url=$api"
+            echo "web_base_url=$web"
+            echo "env=$env_name"
+            echo "version=$version"
+          } >>"$GITHUB_OUTPUT"
+          echo "matrix $(jq -r 'map(.platform + (if .arch then "-" + .arch else "" end)) | join(", ")' <<<"$matrix")"
+          echo "channel $env_name, version ${version:-nightly}"
+
+  build:
+    name: Build ${{ matrix.platform }}${{ matrix.arch && format(' {0}', matrix.arch) || '' }}
+    needs: plan
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # .gitmodules names both submodules over HTTPS, so a private
+          # repository needs no deploy key to read them.
+          submodules: recursive
+          fetch-depth: 0
+
+      # A tag build carries the tag's version and the clock's build number;
+      # Android refuses a versionCode lower than the one already installed.
+      - name: Apply the tag's version
+        if: needs.plan.outputs.version != ''
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          sed "s/^version: .*/version: $VERSION/" pubspec.yaml >pubspec.yaml.tmp
+          mv pubspec.yaml.tmp pubspec.yaml
+
+      # `build.gradle.kts` falls back to the debug key when keystore.jks is
+      # absent, but an empty keystore file makes Gradle fail instead, so all
+      # four secrets are checked before anything is written.
+      - name: Set up Android signing
+        if: matrix.platform == 'android'
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          SIGNING_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [[ -z "$KEYSTORE_BASE64" || -z "$SIGNING_KEY_ALIAS" ||
+                -z "$SIGNING_STORE_PASSWORD" || -z "$SIGNING_KEY_PASSWORD" ]]; then
+            echo "::notice::no Android signing secrets; the APK is debug-signed under the .dev application id"
+            exit 0
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode >android/app/keystore.jks
+          chmod 600 android/app/keystore.jks
+          {
+            printf 'keyAlias=%s\n' "$SIGNING_KEY_ALIAS"
+            printf 'storePassword=%s\n' "$SIGNING_STORE_PASSWORD"
+            printf 'keyPassword=%s\n' "$SIGNING_KEY_PASSWORD"
+          } >>android/local.properties
+
+      - name: Set up Gradle
+        if: matrix.platform == 'android'
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Enable git long paths (Windows)
+        if: matrix.platform == 'windows'
+        run: git config --global core.longpaths true
+
+      # BoringSSL's x86_64 assembly needs NASM; arm64 assembles with clang-cl.
+      - name: Install NASM
+        if: matrix.platform == 'windows'
+        shell: bash
+        run: |
+          choco install nasm --no-progress -y >/dev/null
+          echo 'C:\Program Files\NASM' >>"$GITHUB_PATH"
+          echo 'LIBCLANG_PATH=C:\Program Files\LLVM\bin' >>"$GITHUB_ENV"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: ${{ matrix.flutter-channel || 'stable' }}
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Set up Xcode
+        if: matrix.platform == 'macos'
+        run: |
+          sudo xcode-select -s /Applications/Xcode_26.3.app || sudo xcode-select -s /Applications/Xcode_26.2.app
+          xcodebuild -version
+
+      - name: Set up the Android NDK
+        if: matrix.platform == 'android'
+        uses: nttld/setup-ndk@v1
+        id: ndk
+        with:
+          ndk-version: ${{ env.NDK_VERSION }}
+          add-to-path: true
+          link-to-sdk: true
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: concord/crates/tsnet/go/go.sum
+
+      # The `native` crate links against GTK, and the packagers need the deb,
+      # rpm and AppImage tools.
+      - name: Install Linux build dependencies
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libgtk-3-dev libsecret-1-dev
+
+      - name: Fetch the CA bundle
+        shell: bash
+        run: |
+          bundle=concord/assets/ca-certificates.crt
+          curl -fsSL --retry 3 -o "$bundle" "https://curl.se/ca/$CA_BUNDLE"
+          echo "$CA_BUNDLE_SHA256  $bundle" | sha256sum -c -
+
+      - name: Install dependencies
+        run: |
+          flutter --version
+          flutter pub get
+
+      - name: Disable Impeller on Intel macOS
+        if: matrix.platform == 'macos' && matrix.arch == 'amd64'
+        run: plutil -replace FLTEnableImpeller -bool NO macos/Runner/Info.plist
+
+      # The packager writes env.json from these two values and builds the
+      # target itself, so the URLs are validated by the same code the app uses.
+      # It names its files with the default `FlClash` prefix: the site, the
+      # release notes and the in-app updater look them up by that name, and
+      # `dart run tool/package.dart check` reports every file a prefix change
+      # would hide from them.
+      - name: Package
+        shell: bash
+        env:
+          ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
+          LOX_API_BASE_URL: ${{ needs.plan.outputs.api_base_url }}
+          LOX_WEB_BASE_URL: ${{ needs.plan.outputs.web_base_url }}
+          ENV_NAME: ${{ needs.plan.outputs.env }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          args=("${{ matrix.platform }}")
+          if [[ -n "$ARCH" ]]; then
+            args+=(--arch "$ARCH")
+          fi
+          args+=(--env "$ENV_NAME")
+          dart run tool/package.dart "${args[@]}" -v
+
+      - name: Upload the artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: artifact-${{ matrix.platform }}${{ matrix.arch && format('-{0}', matrix.arch) || '' }}
+          path: ./dist
+          overwrite: true
+
+  # Merges the per-platform manifests into one directory with one manifest and
+  # one SHA256SUMS, writes the release notes, and opens the draft release a tag
+  # build publishes by hand.
+  publish:
+    name: Publish
+    needs: [plan, build]
+    if: needs.plan.result == 'success' && needs.build.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: true
+
+      - name: Apply the tag's version
+        if: needs.plan.outputs.version != ''
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          sed -i "s/^version: .*/version: $VERSION/" pubspec.yaml
+
+      - name: Download the artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: ./artifacts/
+          pattern: artifact-*
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      # `dart run` builds every enabled hook first, and the merge needs neither
+      # the Core nor the Rust plugin.
+      - name: Skip the build hooks
+        run: |
+          yq -i '.hooks.user_defines.setup.build_assets = false | .hooks.user_defines.native.build_assets = false' pubspec.yaml
+
+      - name: Merge the build manifests
+        run: dart run tool/package.dart merge artifacts/* --out dist
+
+      - name: Write the release notes
+        shell: bash
+        env:
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: |
+          if [[ -n "$TAG" ]]; then
+            if ! dart run tool/changelog.dart render release --tag "$TAG" --out release.md; then
+              echo "::warning::no changelog entry for $TAG; the release notes list the files alone"
+              : >release.md
+            fi
+          else
+            dart run tool/changelog.dart build --unreleased || true
+            dart run tool/changelog.dart render release --out release.md || : >release.md
+          fi
+          version="$(jq -r '.artifacts[0].version' dist/manifest.json)"
+          sed -e "s|TAG|${TAG:-$version}|g" -e "s|VERSION|$version|g" \
+            ./.github/release_template.md >>release.md
+          {
+            echo
+            echo "Built from \`$GITHUB_REPOSITORY\` at \`$GITHUB_SHA\`."
+            echo
+            echo "| File | SHA-256 |"
+            echo "| --- | --- |"
+            jq -r '.artifacts[] | "| \(.name) | `\(.sha256)` |"' dist/manifest.json
+          } >>release.md
+
+      - name: Upload the merged release
+        uses: actions/upload-artifact@v4
+        with:
+          name: lox-release
+          path: |
+            ./dist
+            ./release.md
+          overwrite: true
+
+      # Draft, and only for a tag: a hand-started run leaves its packages as
+      # workflow artifacts. Nothing here publishes them.
+      - name: Open the draft release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ./dist/*
+          body_path: ./release.md
+          draft: true
+          prerelease: ${{ needs.plan.outputs.env != 'stable' }}
+          tag_name: ${{ github.ref_name }}

@@ -88,33 +88,51 @@ String checksumsText(List<ManifestEntry> entries) {
   return entries.map((entry) => '${entry.sha256}  ${entry.name}\n').join();
 }
 
-String writeManifest(String directory, List<ManifestEntry> entries) {
+/// Writes [entries] and their checksums into [directory].
+///
+/// [prefix] names the checksum file; the artifacts keep the names they were
+/// planned under. A manifest written before the prefix was recorded reads back
+/// as [releaseFilePrefix], which is what those runs named their files.
+String writeManifest(
+  String directory,
+  List<ManifestEntry> entries, {
+  String prefix = releaseFilePrefix,
+}) {
   final versions = {for (final entry in entries) entry.version};
   if (versions.length != 1) {
     throw PackageError(
       'one manifest holds one version, these artifacts have $versions',
     );
   }
-  final checksums = releaseChecksumsName(versions.single);
+  final checksums = releaseChecksumsName(versions.single, prefix: prefix);
   final sorted = [...entries]..sort((a, b) => a.name.compareTo(b.name));
   File(p.join(directory, checksums)).writeAsStringSync(checksumsText(sorted));
   File(p.join(directory, manifestName)).writeAsStringSync(
     '${const JsonEncoder.withIndent('  ').convert({
       'checksums': checksums,
+      'prefix': prefix,
       'artifacts': [for (final entry in sorted) entry.toJson()],
     })}\n',
   );
   return checksums;
 }
 
+Map<String, dynamic> _manifestJson(String directory) {
+  return jsonDecode(File(p.join(directory, manifestName)).readAsStringSync())
+      as Map<String, dynamic>;
+}
+
 List<ManifestEntry> readManifest(String directory) {
-  final json = jsonDecode(
-    File(p.join(directory, manifestName)).readAsStringSync(),
-  );
   return [
-    for (final entry in (json as Map<String, dynamic>)['artifacts'] as List)
+    for (final entry in _manifestJson(directory)['artifacts'] as List)
       ManifestEntry.fromJson(entry as Map<String, dynamic>),
   ];
+}
+
+/// The prefix [directory]'s manifest records, or [releaseFilePrefix] when it
+/// was written before the prefix was recorded.
+String manifestPrefix(String directory) {
+  return _manifestJson(directory)['prefix'] as String? ?? releaseFilePrefix;
 }
 
 /// Gathers the artifacts of several runs, as CI's per-platform jobs leave
@@ -123,7 +141,9 @@ Future<String> mergeManifests(List<String> inputs, String output) async {
   Directory(output).createSync(recursive: true);
   final entries = <ManifestEntry>[];
   final names = <String>{};
+  final prefixes = <String>{};
   for (final input in inputs) {
+    prefixes.add(manifestPrefix(input));
     for (final entry in readManifest(input)) {
       if (!names.add(entry.name)) {
         throw PackageError('${entry.name} appears in more than one manifest');
@@ -139,5 +159,8 @@ Future<String> mergeManifests(List<String> inputs, String output) async {
       entries.add(entry);
     }
   }
-  return writeManifest(output, entries);
+  if (prefixes.length > 1) {
+    throw PackageError('the manifests name their files with $prefixes');
+  }
+  return writeManifest(output, entries, prefix: prefixes.single);
 }
