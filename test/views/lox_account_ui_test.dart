@@ -4,6 +4,7 @@ import 'package:fl_clash/views/lox_account.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:prism_ui/linear_progress.dart';
 import 'package:prism_ui/switch.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -79,6 +80,7 @@ Future<ProviderContainer> pumpAccount(
   bool loggedIn = false,
   LoxOrderState orderState = const LoxOrderState(),
   LoxNewsState newsState = const LoxNewsState(loaded: true),
+  DateTime Function()? clock,
 }) async {
   final container = ProviderContainer(
     overrides: [
@@ -92,6 +94,8 @@ Future<ProviderContainer> pumpAccount(
       // runs.
       loxOrderStateProvider.overrideWith(() => _SeededOrderState(orderState)),
       loxNewsStateProvider.overrideWith(() => _SeededNewsState(newsState)),
+      // Pinned so "12 days left" does not start failing tomorrow.
+      if (clock != null) loxClockProvider.overrideWithValue(clock),
       if (user != null || loggedIn)
         loxAuthRepositoryProvider.overrideWith(
           (ref) => _SeededAuth(
@@ -114,6 +118,25 @@ Future<ProviderContainer> pumpAccount(
   await tester.pump(const Duration(milliseconds: 50));
   return container;
 }
+
+/// A live order with a 1 GiB / 10 GiB traffic figure and an expiry 12 days out.
+LoxOrder _liveOrder({
+  String id = '7',
+  int used = 1024 * 1024 * 1024,
+  int total = 10 * 1024 * 1024 * 1024,
+  DateTime? expireTime,
+}) {
+  return LoxOrder(
+    id: id,
+    status: LoxOrderStatus.active,
+    upload: used ~/ 2,
+    download: used - used ~/ 2,
+    total: total,
+    expireTime: expireTime,
+  );
+}
+
+final _now = DateTime(2026, 12, 26, 12);
 
 void main() {
   setUp(() async {
@@ -306,6 +329,216 @@ void main() {
       );
 
       expect(find.text('plain'), findsOneWidget);
+    });
+
+    testWidgets('shows a live plan traffic figure and its progress bar', (
+      tester,
+    ) async {
+      await pumpAccount(
+        tester,
+        user: user,
+        orderState: LoxOrderState(
+          orders: [_liveOrder(expireTime: DateTime(2027, 1, 7))],
+        ),
+        clock: () => _now,
+      );
+
+      expect(find.text('1GB / 10GB'), findsOneWidget);
+      expect(
+        find.byType(LinearProgressIndicator),
+        findsOneWidget,
+        reason: 'a capped plan gets a bar',
+      );
+      final bar = tester.widget<LinearProgressIndicator>(
+        find.byType(LinearProgressIndicator),
+      );
+      expect(bar.value, closeTo(0.1, 1e-9));
+    });
+
+    testWidgets('shows the days left, counted from the injected clock', (
+      tester,
+    ) async {
+      await pumpAccount(
+        tester,
+        user: user,
+        orderState: LoxOrderState(
+          orders: [_liveOrder(expireTime: DateTime(2027, 1, 7))],
+        ),
+        clock: () => _now,
+      );
+
+      expect(find.text('12 days left'), findsOneWidget);
+    });
+
+    testWidgets('says today for a plan that expires today', (tester) async {
+      await pumpAccount(
+        tester,
+        user: user,
+        orderState: LoxOrderState(
+          orders: [_liveOrder(expireTime: DateTime(2026, 12, 26, 23))],
+        ),
+        clock: () => _now,
+      );
+
+      expect(find.text('Expires today'), findsOneWidget);
+    });
+
+    testWidgets('says no expiry for a plan with no end date', (tester) async {
+      await pumpAccount(
+        tester,
+        user: user,
+        orderState: LoxOrderState(orders: [_liveOrder()]),
+        clock: () => _now,
+      );
+
+      expect(find.text('No expiry'), findsOneWidget);
+    });
+
+    testWidgets('marks a plan that ran out of traffic', (tester) async {
+      await pumpAccount(
+        tester,
+        user: user,
+        orderState: LoxOrderState(
+          orders: [
+            _liveOrder(
+              used: 10 * 1024 * 1024 * 1024,
+              expireTime: DateTime(2027, 1, 7),
+            ),
+          ],
+        ),
+        clock: () => _now,
+      );
+
+      expect(
+        find.text('12 days left · Out of traffic'),
+        findsOneWidget,
+        reason: 'the expiry is still worth showing beside the exhausted note',
+      );
+      final bar = tester.widget<LinearProgressIndicator>(
+        find.byType(LinearProgressIndicator),
+      );
+      expect(bar.value, 1.0);
+    });
+
+    testWidgets('draws no bar for a plan the backend reports no cap for', (
+      tester,
+    ) async {
+      await pumpAccount(
+        tester,
+        user: user,
+        orderState: const LoxOrderState(
+          orders: [
+            LoxOrder(
+              id: '8',
+              status: LoxOrderStatus.active,
+              upload: 10,
+              download: 10,
+            ),
+          ],
+        ),
+        clock: () => _now,
+      );
+
+      expect(find.text('20B'), findsOneWidget);
+      expect(
+        find.byType(LinearProgressIndicator),
+        findsNothing,
+        reason: 'a bar with no denominator would be a made-up percentage',
+      );
+    });
+
+    testWidgets('lists past plans beside a live one, not instead of it', (
+      tester,
+    ) async {
+      await pumpAccount(
+        tester,
+        user: user,
+        orderState: LoxOrderState(
+          orders: [
+            _liveOrder(expireTime: DateTime(2027, 1, 7)),
+            const LoxOrder(id: '9', status: LoxOrderStatus.expired),
+            const LoxOrder(id: '10', status: LoxOrderStatus.cancelled),
+          ],
+        ),
+        clock: () => _now,
+      );
+
+      expect(find.text('Past plans'), findsOneWidget);
+      expect(find.text('2 orders have ended.'), findsOneWidget);
+      expect(find.text('Order #9'), findsOneWidget);
+      expect(find.text('Order #10'), findsOneWidget);
+      expect(find.text('Expired'), findsOneWidget);
+      expect(find.text('Cancelled'), findsOneWidget);
+      expect(
+        find.text('Renew your plan'),
+        findsNothing,
+        reason: 'a live plan means this is not the renew case',
+      );
+    });
+
+    testWidgets('does not repeat past plans when nothing is live', (
+      tester,
+    ) async {
+      await pumpAccount(
+        tester,
+        user: user,
+        orderState: const LoxOrderState(
+          orders: [LoxOrder(id: '9', status: LoxOrderStatus.expired)],
+        ),
+        clock: () => _now,
+      );
+
+      // "Renew your plan" already says it; a second list of the same orders
+      // would read as a different problem.
+      expect(find.text('Renew your plan'), findsOneWidget);
+      expect(find.text('Past plans'), findsNothing);
+      expect(find.text('Order #9'), findsNothing);
+    });
+  });
+
+  group('the connection section', () {
+    testWidgets('names the default address as the default', (tester) async {
+      await pumpAccount(tester);
+
+      expect(find.text('API address'), findsOneWidget);
+      expect(find.text('Default'), findsOneWidget);
+    });
+
+    testWidgets('names a saved address as saved on this device', (
+      tester,
+    ) async {
+      final container = await pumpAccount(tester);
+      await container
+          .read(loxApiBaseUrlProvider.notifier)
+          .set('https://staging.example.test');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      expect(find.text('Saved on this device'), findsOneWidget);
+      expect(find.text('Default'), findsNothing);
+    });
+
+    testWidgets('says no request has been made yet, and that the proxy is '
+        'not running', (tester) async {
+      await pumpAccount(tester);
+
+      expect(find.text('Last request'), findsOneWidget);
+      expect(
+        find.text('Not yet requested. Direct only: the proxy is not running.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('says the fallback has nothing to fall back to', (
+      tester,
+    ) async {
+      await pumpAccount(tester);
+
+      expect(
+        find.textContaining('The proxy is not running'),
+        findsWidgets,
+        reason: 'the toggle explains why it cannot help right now',
+      );
     });
   });
 }

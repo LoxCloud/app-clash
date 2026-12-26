@@ -7,8 +7,10 @@ import 'package:fl_clash/lox/orders/lox_profile_writer.dart';
 import 'package:fl_clash/lox/orders/managed_profile_store.dart';
 import 'package:fl_clash/lox/orders/order_sync.dart';
 import 'package:fl_clash/lox/orders/subscription_fetcher.dart';
+import 'package:fl_clash/lox/transport.dart';
 import 'package:fl_clash/lox/web_base_url.dart';
 import 'package:fl_clash/models/models.dart';
+import 'package:fl_clash/providers/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The `orderId <-> profileId` table.
@@ -18,6 +20,41 @@ final loxManagedProfileStoreProvider = Provider<LoxManagedProfileStore>(
 
 /// Where the web panel lives, for the renew and buy links.
 final loxWebBaseUrlProvider = Provider<Uri>((ref) => resolveWebBaseUrl());
+
+/// The clock the account page reads for "days left" and "expires today".
+///
+/// A provider rather than `DateTime.now()` inside the widget: a test overrides
+/// it to pin the remaining days, so a test that expects "12 days left" does not
+/// start failing tomorrow.
+final loxClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
+/// Which way the API client's most recent call left, and whether a proxy is
+/// there to fall back to.
+///
+/// Read after a request completes rather than watched: the client is not a
+/// `ChangeNotifier`, so the page asks for this each time it rebuilds and the
+/// values it returns are the ones the last call left behind.
+typedef LoxConnectionStatus = ({
+  /// `null` before the first call in this client's life.
+  LoxTransport? lastTransport,
+
+  /// Whether a proxy is running and the fallback is switched on.
+  bool proxyAvailable,
+});
+
+final loxConnectionStatusProvider = Provider<LoxConnectionStatus>((ref) {
+  final client = ref.watch(loxApiClientProvider);
+  // Watched so the row redraws when the proxy starts or stops, even though the
+  // values themselves are read off the client.
+  ref.watch(loxProxyFallbackProvider);
+  ref.watch(isStartProvider);
+  ref.watch(servicePausedProvider);
+  ref.watch(patchClashConfigProvider.select((state) => state.mixedPort));
+  return (
+    lastTransport: client.lastTransport,
+    proxyAvailable: loxProxyTarget(ref) != null,
+  );
+});
 
 /// The bridge from the sync to FlClash's profile layer.
 final loxProfileWriterProvider = Provider<LoxProfileWriter>((ref) {

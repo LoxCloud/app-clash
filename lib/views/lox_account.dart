@@ -314,12 +314,14 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
 
   /// The plans this account has, and the way out to the web panel.
   ///
-  /// An account with no order gets the "buy a plan" link; one whose plans are
-  /// all over gets "renew"; one with a live plan gets the plan's own row plus a
-  /// refresh.
+  /// Three groups rather than one flat list: what is live, what has run out, and
+  /// the panel links. An account with no order gets the "buy a plan" row; one
+  /// whose plans are all over gets "renew"; a live plan shows its own traffic
+  /// and expiry.
   Widget _buildOrders(BuildContext context) {
     final state = ref.watch(loxOrderStateProvider);
     final web = ref.watch(loxWebBaseUrlProvider);
+    final clock = ref.watch(loxClockProvider);
     final controller = ref.read(loxOrderStateProvider.notifier);
     void open(LoxWebPage page) => dialogs.openUrl(page.resolve(web).toString());
 
@@ -327,28 +329,17 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
     if (state.error case final error?) {
       items.add(ListItem(title: Text(error)));
     }
-    for (final order in state.activeOrders) {
+    final active = state.activeOrders.toList();
+    for (final order in active) {
       final managed = state.managed
           .where((entry) => entry.orderId == order.id)
           .firstOrNull;
       items.add(
-        ListItem(
-          title: Text(managed?.label ?? 'LoxCloud #${order.id}'),
-          subtitle: Text(
-            order.expireTime == null
-                ? 'Active'
-                : 'Active until ${_date(order.expireTime!)}',
-          ),
-          trailing: const GlyphIcon(AppGlyphs.arrowUp),
-          onTap: () => open(LoxWebPage.orders),
-        ),
-      );
-    }
-    for (final order in state.inactiveOrders) {
-      items.add(
-        ListItem(
-          title: Text('Order #${order.id}'),
-          subtitle: Text(order.status.label),
+        _buildOrderRow(
+          context,
+          order,
+          label: managed?.label ?? 'LoxCloud #${order.id}',
+          now: clock(),
           onTap: () => open(LoxWebPage.orders),
         ),
       );
@@ -371,6 +362,29 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
           onTap: () => open(LoxWebPage.orders),
         ),
       );
+    }
+    final inactive = state.inactiveOrders.toList();
+    // Only when something is live: an expired plan is the whole story already
+    // told by the "Renew your plan" row above, and repeating it would read as a
+    // second, different problem.
+    if (inactive.isNotEmpty && active.isNotEmpty) {
+      items.add(
+        ListItem(
+          title: const Text('Past plans'),
+          subtitle: Text(
+            '${inactive.length} ${inactive.length == 1 ? 'order has' : 'orders have'} ended.',
+          ),
+        ),
+      );
+      for (final order in inactive) {
+        items.add(
+          ListItem(
+            title: Text('Order #${order.id}'),
+            subtitle: Text(order.status.label),
+            onTap: () => open(LoxWebPage.orders),
+          ),
+        );
+      }
     }
     items.add(
       ListItem(
@@ -395,11 +409,59 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
     return generateSection(title: 'Plans', items: items);
   }
 
-  static String _date(DateTime value) {
-    final local = value.toLocal();
-    final month = local.month.toString().padLeft(2, '0');
-    final day = local.day.toString().padLeft(2, '0');
-    return '${local.year}-$month-$day';
+  /// One live order: its name, its traffic against the cap with a bar, and when
+  /// it runs out.
+  ///
+  /// [now] is passed in rather than read here so the "days left" line is the
+  /// same value the tests pin.
+  Widget _buildOrderRow(
+    BuildContext context,
+    LoxOrder order, {
+    required String label,
+    required DateTime now,
+    required VoidCallback onTap,
+  }) {
+    final traffic = LoxTrafficSummary.of(order);
+    final expiry = LoxExpirySummary.of(order, now: now);
+    final exhausted = traffic.isExhausted;
+    final metaStyle = AppTextStyle.footnote.of(context).toLight;
+    final warningColor = context.colorScheme.error;
+    return ListItem(
+      title: Text(label),
+      alignment: ListRowAlignment.top,
+      // The bar sits under the two text lines rather than inside the subtitle,
+      // so it keeps the full row width instead of the trailing icon's.
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            traffic.label,
+            style: exhausted ? metaStyle.copyWith(color: warningColor) : null,
+          ),
+          if (traffic.isCapped) ...[
+            const SizedBox(height: 4),
+            // The prism_ui indicator takes a track colour and no fill colour,
+            // so exhaustion is marked by tinting the track it fills against.
+            LinearProgressIndicator(
+              minHeight: 4,
+              value: traffic.progress,
+              backgroundColor: exhausted
+                  ? warningColor.opacity15
+                  : context.colorScheme.primary.opacity15,
+            ),
+          ],
+          const SizedBox(height: 4),
+          Text(
+            exhausted ? '${expiry.label} · Out of traffic' : expiry.label,
+            style: exhausted
+                ? metaStyle.copyWith(color: warningColor)
+                : metaStyle,
+          ),
+        ],
+      ),
+      trailing: const GlyphIcon(AppGlyphs.arrowUp),
+      onTap: onTap,
+    );
   }
 
   Widget _buildApiSection(BuildContext context) {
@@ -408,6 +470,8 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
       _apiUrl.text = ref.read(loxApiBaseUrlProvider).toString();
     }
     final fallback = ref.watch(loxProxyFallbackProvider);
+    final status = ref.watch(loxConnectionStatusProvider);
+    final source = _apiSource(context);
     return generateSection(
       title: 'Connection',
       items: [
@@ -419,6 +483,9 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
             decoration: const InputDecoration(hintText: defaultApiBaseUrl),
           ),
         ),
+        // Which of the three sources the live address came from, so a build
+        // that ships a staging URL is distinguishable from one a person typed.
+        ListItem(title: const Text('API address'), subtitle: Text(source)),
         ListItem(
           title: const Text('Save address'),
           onTap: () => unawaited(_saveApiUrl()),
@@ -427,11 +494,19 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
           title: const Text('Reset to default'),
           onTap: () => unawaited(_resetApiUrl()),
         ),
+        ListItem(
+          title: const Text('Last request'),
+          subtitle: Text(_transportText(status)),
+        ),
         ListItem.toggle(
           title: const Text('Fall back to the proxy'),
-          subtitle: const Text(
-            'When a direct connection to the API fails, retry through the '
-            'running proxy. A server error is never retried this way.',
+          subtitle: Text(
+            status.proxyAvailable
+                ? 'When a direct connection to the API fails, retry through the '
+                      'running proxy. A server error is never retried this way.'
+                : 'When a direct connection to the API fails, retry through the '
+                      'running proxy. The proxy is not running, so there is '
+                      'nothing to fall back to yet.',
           ),
           value: fallback,
           onChanged: (value) =>
@@ -439,5 +514,32 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
         ),
       ],
     );
+  }
+
+  /// Where the live API address came from.
+  ///
+  /// The page cannot tell a saved value from a compiled one by comparing them to
+  /// the default: a build compiled with `--dart-define` may point at the default
+  /// too. It compares against the compiled value instead, which is the only
+  /// thing that distinguishes them.
+  String _apiSource(BuildContext context) {
+    final live = ref.watch(loxApiBaseUrlProvider);
+    if (live != resolveApiBaseUrl()) return 'Saved on this device';
+    if (compiledApiBaseUrl != null) return 'Set when this build was made';
+    return 'Default';
+  }
+
+  /// Which way the last call left, and whether a fallback exists at all.
+  String _transportText(LoxConnectionStatus status) {
+    final transport = status.lastTransport;
+    if (transport == null) {
+      return status.proxyAvailable
+          ? 'Not yet requested. Direct first, proxy as fallback.'
+          : 'Not yet requested. Direct only: the proxy is not running.';
+    }
+    return switch (transport) {
+      LoxTransport.direct => 'Direct',
+      LoxTransport.proxy => 'Through the proxy (the direct attempt failed)',
+    };
   }
 }

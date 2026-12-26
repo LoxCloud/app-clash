@@ -15,6 +15,7 @@ export 'auth/lox_auth_repository.dart';
 export 'auth/lox_session.dart';
 export 'auth/token_store.dart';
 export 'orders/lox_order.dart';
+export 'orders/lox_order_presentation.dart';
 export 'orders/lox_order_providers.dart';
 export 'orders/lox_profile_writer.dart';
 export 'orders/managed_profile_store.dart';
