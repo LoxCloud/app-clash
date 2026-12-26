@@ -107,7 +107,7 @@ end;
 // protocolSchemes, both in lib/common.
 function ProtocolSchemes: TArrayOfString;
 begin
-  Result := ['clash', 'clashmeta', 'flclash'];
+  Result := ['clash', 'clashmeta', 'flclash', 'lox'];
 end;
 
 // Formats match run_value and url_command in plugins/native; the app rewrites

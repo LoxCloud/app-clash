@@ -5175,4 +5175,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get mitmTrustNotGenerated => '未生成';
+
+  @override
+  String get loxOAuthCallbackPending => 'ブラウザからのサインインはまだ利用できません。';
 }

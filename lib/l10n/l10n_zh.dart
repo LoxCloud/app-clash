@@ -5125,4 +5125,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mitmTrustNotGenerated => '未生成';
+
+  @override
+  String get loxOAuthCallbackPending => '暂不支持从浏览器完成登录。';
 }

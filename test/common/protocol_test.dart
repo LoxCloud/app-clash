@@ -3,6 +3,20 @@ import 'package:fl_clash/common/protocol.dart';
 import 'package:test/test.dart';
 
 void main() {
+  group('the schemes the app claims', () {
+    test('every upstream scheme stays, and lox joins them', () {
+      expect(protocolSchemes, ['clash', 'clashmeta', 'flclash', 'lox']);
+    });
+
+    test('lox is what the LoxCloud links use', () {
+      expect(
+        protocolSchemes,
+        contains('lox'),
+        reason: 'lox://import and lox://oauth/callback need it registered',
+      );
+    });
+  });
+
   group('LinuxProtocolRegistrationPlan', () {
     const plan = LinuxProtocolRegistrationPlan(
       schemes: protocolSchemes,
@@ -23,7 +37,7 @@ void main() {
         'NoDisplay=true\n'
         'Exec="/home/me/Apps/FlClash.AppImage" %u\n'
         'MimeType=x-scheme-handler/clash;x-scheme-handler/clashmeta;'
-        'x-scheme-handler/flclash;\n',
+        'x-scheme-handler/flclash;x-scheme-handler/lox;\n',
       );
     });
 
@@ -34,7 +48,12 @@ void main() {
         'x-scheme-handler/clash',
         'x-scheme-handler/clashmeta',
         'x-scheme-handler/flclash',
+        'x-scheme-handler/lox',
       ]);
+    });
+
+    test('mimeTypes carries x-scheme-handler/lox', () {
+      expect(plan.mimeTypes, contains('x-scheme-handler/lox'));
     });
 
     test('escapes reserved characters in the executable path', () {

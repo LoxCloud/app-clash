@@ -1564,5 +1564,6 @@
   "certificate": "Certificado",
   "mitmNoCertificateTip": "Descifrar HTTPS requiere un certificado raíz que LoxCloud genera en este dispositivo.",
   "generate": "Generar",
-  "mitmTrustNotGenerated": "No generado"
+  "mitmTrustNotGenerated": "No generado",
+  "loxOAuthCallbackPending": "Iniciar sesión desde el navegador aún no está disponible."
 }

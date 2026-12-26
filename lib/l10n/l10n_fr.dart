@@ -5476,4 +5476,8 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mitmTrustNotGenerated => 'Non généré';
+
+  @override
+  String get loxOAuthCallbackPending =>
+      'La connexion depuis un navigateur n\'est pas encore disponible.';
 }

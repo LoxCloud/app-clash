@@ -5422,4 +5422,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get mitmTrustNotGenerated => 'Не создан';
+
+  @override
+  String get loxOAuthCallbackPending => 'Вход через браузер пока недоступен.';
 }

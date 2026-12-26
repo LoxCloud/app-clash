@@ -1564,5 +1564,6 @@
   "certificate": "Certificat",
   "mitmNoCertificateTip": "Le déchiffrement HTTPS nécessite un certificat racine que LoxCloud génère sur cet appareil.",
   "generate": "Générer",
-  "mitmTrustNotGenerated": "Non généré"
+  "mitmTrustNotGenerated": "Non généré",
+  "loxOAuthCallbackPending": "La connexion depuis un navigateur n'est pas encore disponible."
 }

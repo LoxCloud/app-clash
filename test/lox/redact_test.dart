@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:fl_clash/common/link.dart';
 import 'package:fl_clash/lox/lox.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -120,6 +121,128 @@ void main() {
 
       expect(draft.toString(), isNot(contains('s3cret')));
       expect(draft.toString(), contains('9001'));
+    });
+  });
+
+  group('a deep link shown to the user', () {
+    const secret = 's3cret-value';
+
+    test('drops the query of the subscription url it carries', () {
+      final link =
+          'clash://install-config?url='
+          '${Uri.encodeQueryComponent('https://api.loxcloud.com/api/v1/sub/clash/9001?passwd=$secret')}';
+
+      final redacted = redactLinkText(link);
+
+      expect(redacted, isNot(contains(secret)));
+      expect(redacted, isNot(contains('passwd')));
+      expect(
+        redacted,
+        contains('https://api.loxcloud.com/api/v1/sub/clash/9001'),
+        reason: 'the reader still sees which subscription the link is for',
+      );
+      expect(
+        redacted,
+        startsWith('clash://install-config?url='),
+        reason: 'the link still reads as the link that arrived',
+      );
+    });
+
+    test('drops a nested url that was not percent-encoded', () {
+      final redacted = redactLinkText(
+        'clash://install-config?url=https://a.test/sub?passwd=$secret',
+      );
+
+      expect(redacted, isNot(contains(secret)));
+      expect(redacted, isNot(contains('passwd')));
+    });
+
+    test('hides an oauth code and state', () {
+      final redacted = redactLinkText(
+        'lox://oauth/callback?code=authcode123&state=opaque987&error=none',
+      );
+
+      expect(redacted, isNot(contains('authcode123')));
+      expect(redacted, isNot(contains('opaque987')));
+      expect(redacted, contains('code=$linkRedacted'));
+      expect(redacted, contains('state=$linkRedacted'));
+      expect(
+        redacted,
+        contains('error=none'),
+        reason: 'the error name is not a credential and explains the callback',
+      );
+    });
+
+    test('hides every credential a subscription url can carry', () {
+      for (final name in ['passwd', 'password', 'token', 'access_token']) {
+        final redacted = redactLinkText(
+          'lox://import?url='
+          '${Uri.encodeQueryComponent('https://a.test/sub?$name=$secret')}',
+        );
+
+        expect(redacted, isNot(contains(secret)), reason: name);
+      }
+    });
+
+    test('leaves a link that carries nothing secret readable', () {
+      const link = 'clash://install-config?url=https://a.test/a.yaml';
+
+      expect(redactLinkText(link), contains('https://a.test/a.yaml'));
+      expect(redactLinkText(link), isNot(contains(linkRedacted)));
+    });
+
+    test('drops a bare subscription url query, keeping host and path', () {
+      final redacted = redactLinkText(
+        'import https://api.loxcloud.com/api/v1/sub/clash/9001?passwd=$secret',
+      );
+
+      expect(redacted, isNot(contains(secret)));
+      expect(
+        redacted,
+        contains('https://api.loxcloud.com/api/v1/sub/clash/9001'),
+      );
+      expect(redacted, isNot(contains('passwd')));
+    });
+
+    test('leaves ordinary text alone', () {
+      for (final text in [
+        '',
+        'https://example.com/a.yaml',
+        'the link arrived',
+        'https://a.test/s?page=2',
+      ]) {
+        expect(redactLinkText(text), text, reason: text);
+      }
+    });
+
+    test('keeps a query that names no credential', () {
+      const text = 'open https://a.test/sub?page=2&sort=new to read more';
+
+      expect(
+        redactLinkText(text),
+        text,
+        reason: 'a page number is not a subscription credential',
+      );
+    });
+
+    test('drops a query that names any credential, keeping the path', () {
+      for (final name in ['passwd', 'password', 'token', 'access_token']) {
+        final redacted = redactLinkText(
+          'see https://a.test/sub/clash/9001?$name=$secret&page=2',
+        );
+
+        expect(redacted, isNot(contains(secret)), reason: name);
+        expect(
+          redacted,
+          contains('https://a.test/sub/clash/9001'),
+          reason: name,
+        );
+        expect(
+          redacted,
+          isNot(contains('page=2')),
+          reason: 'the other parameters identify the order too',
+        );
+      }
     });
   });
 

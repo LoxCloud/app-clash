@@ -5418,4 +5418,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mitmTrustNotGenerated => 'Not generated';
+
+  @override
+  String get loxOAuthCallbackPending =>
+      'Signing in from a browser is not available yet.';
 }

@@ -1769,5 +1769,6 @@
   "certificate": "Certificate",
   "mitmNoCertificateTip": "Decrypting HTTPS needs a root certificate that LoxCloud generates on this device.",
   "generate": "Generate",
-  "mitmTrustNotGenerated": "Not generated"
+  "mitmTrustNotGenerated": "Not generated",
+  "loxOAuthCallbackPending": "Signing in from a browser is not available yet."
 }

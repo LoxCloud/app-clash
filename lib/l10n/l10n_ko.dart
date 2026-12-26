@@ -5260,4 +5260,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get mitmTrustNotGenerated => '생성되지 않음';
+
+  @override
+  String get loxOAuthCallbackPending => '브라우저에서 로그인하는 기능은 아직 사용할 수 없습니다.';
 }

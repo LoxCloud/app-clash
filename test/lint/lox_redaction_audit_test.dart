@@ -8,7 +8,16 @@ import 'package:test/test.dart';
 /// This is a static check rather than a behavioural one: the point is that no
 /// call site exists that could log one, which a test that exercises a path would
 /// miss for the paths it does not reach.
-const _loxRoots = ['lib/lox', 'lib/views/lox_account.dart'];
+///
+/// `lib/common/link.dart` and `lib/application.dart` are here because a deep
+/// link is the other way a `passwd=` reaches the app, and the import prompt is
+/// where it would be shown or printed.
+const _loxRoots = [
+  'lib/lox',
+  'lib/views/lox_account.dart',
+  'lib/common/link.dart',
+  'lib/application.dart',
+];
 
 /// The calls that end up in a log, a console or an exception message.
 final _loggingCall = RegExp(

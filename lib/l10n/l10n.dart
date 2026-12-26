@@ -9500,6 +9500,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not generated'**
   String get mitmTrustNotGenerated;
+
+  /// No description provided for @loxOAuthCallbackPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in from a browser is not available yet.'**
+  String get loxOAuthCallbackPending;
 }
 
 class _AppLocalizationsDelegate
