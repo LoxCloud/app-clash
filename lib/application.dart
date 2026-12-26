@@ -87,9 +87,7 @@ class ApplicationState extends ConsumerState<Application> {
     linkManager.initAppLinksListen(
       (url) async {
         unawaited(window?.show());
-        // The importer is handed the full URL; everything drawn from it is the
-        // redacted form, so a `passwd=` in the link never reaches the screen.
-        final shown = redactLinkText(url);
+        final shown = importLinkLabel(url);
         final message = currentAppLocalizations.createProfileFromUrlTip(shown);
         final parts = message.split(shown);
         final res = await dialogs.showMessage(
@@ -115,9 +113,6 @@ class ApplicationState extends ConsumerState<Application> {
         );
       },
       oauthCallback: (route) {
-        // A placeholder until the sign-in flow exists: the route is recognised
-        // so a callback cannot look like an import, and nothing it carries is
-        // shown or logged. `route.describe` is the only printable form.
         unawaited(window?.show());
         dialogs.showBanner(
           currentAppLocalizations.loxOAuthCallbackPending,

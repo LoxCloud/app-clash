@@ -395,4 +395,30 @@ void main() {
       );
     });
   });
+
+  test('the import prompt shows where a link points and no credential', () {
+    const labels = {
+      'https://a.test/a.yaml': 'https://a.test/a.yaml',
+      'https://a.test:8443/sub?id=1&key=SECRET': 'https://a.test:8443/sub',
+      'https://a.test/sub?sid=SECRET#SECRET': 'https://a.test/sub',
+      'https://a.test/s?url=100%': 'https://a.test/s',
+      'https://user:SECRET@a.test/sub': 'https://a.test/sub',
+      'https://user:SEC@RET@a.test/sub': 'https://a.test/sub',
+      'http://[::1]:80/sub?token=SECRET': 'http://[::1]/sub',
+      'trojan://SECRET@a.test:443?sni=b#node': 'trojan://a.test:443',
+      'vless://SECRET@[2001:db8::1]:443': 'vless://[2001:db8::1]:443',
+      'ss://U0VDUkVUOnBhc3NAMS4yLjMuNDo4Mzg4#a@b': 'ss://…',
+      'vmess://eyJpZCI6IlNFQ1JFVCJ9': 'vmess://…',
+      'trojan://SEC/RET@a.test:443': 'trojan://…',
+      'hysteria://a.test:443?auth=SECRET': 'hysteria://…',
+      'trojan://SEC%RET@a.test:443': 'trojan://a.test:443',
+    };
+    for (final MapEntry(key: url, value: label) in labels.entries) {
+      final route = linkRouteOf(
+        Uri(scheme: 'lox', host: 'import', queryParameters: {'url': url}),
+      );
+      expect(route, isA<LinkImportRoute>(), reason: url);
+      expect(importLinkLabel((route! as LinkImportRoute).url), label);
+    }
+  });
 }
