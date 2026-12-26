@@ -195,14 +195,6 @@ Map<String, String> buildDefines({
   };
 }
 
-/// The `LOX_API_BASE_URL` and `LOX_WEB_BASE_URL` a build gets, from the
-/// command line first and the environment second.
-///
-/// A value neither source supplies is left out of env.json, so the app keeps
-/// its own compiled default instead of being pinned to an empty string. A
-/// value that is not a base URL is refused rather than written: the app would
-/// silently fall back to its default and the run would ship a build pointing
-/// somewhere nobody asked for.
 ({String? api, String? web}) resolveLoxBaseUrls(ArgResults results) {
   String? pick(String option, String variable, Uri? Function(String?) parse) {
     final given = results[option] as String?;
@@ -212,8 +204,7 @@ Map<String, String> buildDefines({
     if (value == null || value.trim().isEmpty) return null;
     final parsed = parse(value);
     if (parsed == null) {
-      // The value itself is not repeated: a URL that failed only because it
-      // carries credentials would print them into the CI log.
+      // Never echo the value: it may be refused for carrying credentials.
       throw PackageError(
         '$variable is not an http(s) base URL with a host and no credentials',
       );

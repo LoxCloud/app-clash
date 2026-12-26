@@ -88,11 +88,6 @@ String checksumsText(List<ManifestEntry> entries) {
   return entries.map((entry) => '${entry.sha256}  ${entry.name}\n').join();
 }
 
-/// Writes [entries] and their checksums into [directory].
-///
-/// [prefix] names the checksum file; the artifacts keep the names they were
-/// planned under. A manifest written before the prefix was recorded reads back
-/// as [releaseFilePrefix], which is what those runs named their files.
 String writeManifest(
   String directory,
   List<ManifestEntry> entries, {
@@ -129,8 +124,6 @@ List<ManifestEntry> readManifest(String directory) {
   ];
 }
 
-/// The prefix [directory]'s manifest records, or [releaseFilePrefix] when it
-/// was written before the prefix was recorded.
 String manifestPrefix(String directory) {
   return _manifestJson(directory)['prefix'] as String? ?? releaseFilePrefix;
 }

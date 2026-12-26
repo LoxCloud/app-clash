@@ -7,14 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 String _read(String path) => File(path).readAsStringSync();
 
-/// Every name a user has to read, type or look for in a system setting is the
-/// brand. Every name the Core, the Helper, the system or a subscription server
-/// matches on stays upstream's, because renaming one breaks the app in a way no
-/// build error catches.
-///
-/// `test/tool/app_identity_test.dart` pins the four platform manifests; this
-/// file pins the copy inside them — the seven ARB locales, the About page's
-/// GPL-3.0 credits, and the strings the Android and macOS runners show.
 void main() {
   const arbFiles = [
     'arb/intl_en.arb',
@@ -35,8 +27,6 @@ void main() {
     'FlClash MITM CA',
   ];
 
-  /// [text] with [protectedNames] blanked out, so what is left is the brand
-  /// copy a user reads.
   String withoutProtected(String text) {
     var masked = text;
     for (final name in protectedNames) {
@@ -59,8 +49,6 @@ void main() {
     });
 
     test('keeps the three real names a person is told to look for', () {
-      // Removing these would send someone looking for a service, executable or
-      // Magisk module that does not exist under the brand name.
       for (final path in arbFiles) {
         for (final name in protectedNames) {
           expect(
@@ -95,7 +83,6 @@ void main() {
     });
 
     test('the brand copy is LoxCloud, not an empty replacement', () {
-      // A careless delete would leave "Reinstall  to restore it." behind.
       final english = _read('arb/intl_en.arb');
       expect(english, contains('LoxCloud'));
       expect(

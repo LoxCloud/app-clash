@@ -5,12 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:yaml/yaml.dart';
 
-/// `lox-release.yaml` is the pipeline that packages this fork's four platforms
-/// and opens a draft release. It sits beside upstream's `build.yaml` rather than
-/// inside it: that file's release jobs are gated on
-/// `github.repository == 'concord-net/FlClash'` and five tests under test/tool/
-/// assert its shape, so the fork's own packaging lives in a file of its own and
-/// the contracts of both are pinned here and there.
 void main() {
   YamlMap read(String path) =>
       loadYaml(File(path).readAsStringSync()) as YamlMap;
@@ -28,8 +22,6 @@ void main() {
 
   String run(YamlMap job, String name) => step(job, name)['run'] as String;
 
-  /// Every string a step holds, so a check can look for a value wherever YAML
-  /// puts it: a `run` block, an `env` value or a `with` value.
   String stepText(YamlMap step) {
     final text = StringBuffer();
     void walk(Object? node) {
@@ -64,9 +56,6 @@ void main() {
     });
 
     test('packages all four platforms this fork ships', () {
-      // The matrix is resolved by the plan job, which filters a fixed row list
-      // by the platforms the run asked for; `matrix` cannot be read from a
-      // job-level `if`, so this is where the four platforms are named.
       final plan = run(job('plan'), 'Resolve the inputs');
 
       for (final platform in ['android', 'macos', 'windows', 'linux']) {
@@ -76,7 +65,6 @@ void main() {
           reason: '$platform is one of the four this fork ships',
         );
       }
-      // macOS ships two disk images, one per architecture.
       expect(plan, contains('"arch":"arm64"'));
       expect(plan, contains('"arch":"amd64"'));
       expect(
@@ -106,6 +94,34 @@ void main() {
           reason: 'a private repository has no deploy key for SSH submodules',
         );
       }
+    });
+
+    test('runs every step that reads a bash variable under bash', () {
+      for (final step in steps(job('build'))) {
+        final script = step['run'] as String? ?? '';
+        final condition = step['if'].toString();
+        final onWindows =
+            !condition.contains('matrix.platform ==') ||
+            condition.contains("'windows'");
+        if (onWindows && script.contains(r'$')) {
+          expect(step['shell'], 'bash', reason: step['name'] as String);
+        }
+      }
+    });
+
+    test('packages with dart, which builds no hook for the runner', () {
+      expect(
+        run(job('build'), 'Package'),
+        contains('\ndart tool/package.dart'),
+      );
+    });
+
+    test('writes notes from this release, prereleases from untagged work', () {
+      final notes = run(job('publish'), 'Write the release notes');
+
+      expect(notes, isNot(contains('release_template')));
+      expect(notes, contains(r'"$TAG" != *-*'));
+      expect(notes, contains('build --unreleased'));
     });
 
     test('hands the build both LoxCloud base URLs', () {
@@ -160,9 +176,6 @@ void main() {
       ]) {
         expect(text, isNot(contains(needle)));
       }
-      // The two passwords are only ever written from the secret context: a
-      // literal would look like `storePassword=hunter2`, where the file's own
-      // printf writes the value through a `%s` placeholder.
       for (final name in ['storepassword=', 'keypassword=']) {
         for (final match in RegExp(name).allMatches(text)) {
           expect(
@@ -172,7 +185,6 @@ void main() {
           );
         }
       }
-      // Every credential the file touches arrives as a secret context.
       expect(
         RegExp(
           r'\$\{\{ *secrets\.[a-z0-9_]+ *\}\}',
@@ -221,10 +233,9 @@ void main() {
         job('publish'),
       ).singleWhere((step) => step['uses'] == 'softprops/action-gh-release@v2');
 
-      // A hand-started run leaves its packages as workflow artifacts; only a
-      // tag gets a release page, and that page stays a draft.
       expect(release['if'].toString(), contains('ref_type'));
       expect(release['if'].toString(), contains('tag'));
+      expect(release['if'].toString(), contains("event_name == 'push'"));
     });
 
     test('gathers the artifacts and their checksums into one release', () {
@@ -237,8 +248,6 @@ void main() {
         contains('tool/package.dart merge'),
       );
 
-      // Each platform job uploads what it packaged, and the publish job reads
-      // every one of them back.
       final upload = steps(
         job('build'),
       ).singleWhere((step) => step['uses'] == 'actions/upload-artifact@v4');
@@ -258,9 +267,6 @@ void main() {
     });
 
     test('every job that packages gets the pinned Flutter', () {
-      // build.yaml pins FLUTTER_VERSION and flutter_pin_test.dart asserts it
-      // against a release the app can run on; the fork's pipeline builds with
-      // the same SDK, not with whatever `stable` means today.
       expect((workflow()['env'] as YamlMap)['FLUTTER_VERSION'], '3.50.3');
       for (final name in ['build', 'publish']) {
         final flutter = steps(
@@ -274,15 +280,12 @@ void main() {
     });
   });
 
-  /// The plan job's shell, run against a temporary checkout so its decisions
-  /// are checked as the bash they are rather than as the YAML they sit in.
   group('the plan job decides', () {
     late Directory temp;
 
     setUp(() => temp = Directory.systemTemp.createTempSync('lox_release_plan'));
     tearDown(() => temp.deleteSync(recursive: true));
 
-    /// Runs the plan script and returns its `$GITHUB_OUTPUT` as a map.
     Map<String, String> plan({
       String ref = 'refs/heads/main',
       String refName = 'main',
@@ -330,7 +333,6 @@ void main() {
         'windows',
         'linux',
       });
-      // Five rows: macOS ships one disk image per architecture.
       expect(matrix, hasLength(5));
     });
 
@@ -356,8 +358,6 @@ void main() {
     });
 
     test('a version from a tag, and none for a hand start', () {
-      // A tag fixes the version and the clock keeps the build number rising
-      // past pubspec's, which Android refuses to go below.
       final tagged = plan(ref: 'refs/tags/v0.9.8', refName: 'v0.9.8');
       expect(tagged['version'], startsWith('0.9.8+'));
       expect(
@@ -365,7 +365,6 @@ void main() {
         greaterThan(2026110401),
       );
 
-      // A hand start is named a nightly by tool/package.dart itself.
       expect(plan()['version'], isEmpty);
     });
 
@@ -389,7 +388,6 @@ void main() {
       expect(inputs['api_base_url'], 'https://api.example.com');
       expect(inputs['web_base_url'], 'https://panel.example.com');
 
-      // Nobody set one: it stays empty, and env.json leaves it out.
       final neither = plan();
       expect(neither['api_base_url'], isEmpty);
       expect(neither['web_base_url'], isEmpty);
@@ -411,9 +409,6 @@ void main() {
     test('the issue gate has no automatic trigger left', () {
       final triggers = read('.github/workflows/issue-gate.yaml')['on'];
 
-      // `!github.event.repository.fork` is true on a standalone repository, so
-      // `issues` and the nightly `schedule` would have run upstream's
-      // close-and-lock sweep against this repository's own issues.
       expect(triggers, isA<YamlMap>());
       expect((triggers as YamlMap).keys, ['workflow_dispatch']);
     });
@@ -434,8 +429,6 @@ void main() {
     test('the Pages deployment has no automatic trigger left', () {
       final triggers = read('.github/workflows/pages.yaml')['on'];
 
-      // It ran on pushes that touch site/** and after every `build` run, and
-      // every one of those runs was skipped by its own repository check.
       expect(triggers, isA<YamlMap>());
       expect((triggers as YamlMap).keys, ['workflow_dispatch']);
     });
@@ -457,8 +450,6 @@ void main() {
     test('its PR gate and release jobs are untouched', () {
       final jobs = read('.github/workflows/build.yaml')['jobs'] as YamlMap;
 
-      // The fork adds lox-release.yaml beside this file rather than editing it,
-      // so these jobs stay exactly what upstream's tests pin.
       expect(jobs.keys, containsAll(['pr-gate', 'version', 'build', 'upload']));
       expect(
         (jobs['pr-gate'] as YamlMap)['if'].toString(),

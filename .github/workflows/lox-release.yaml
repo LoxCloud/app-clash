@@ -1,11 +1,5 @@
 name: lox-release
 
-# LoxCloud/app-clash's own release pipeline, separate from upstream's
-# `build.yaml`. That file keeps upstream's `pr-gate` and its release jobs, which
-# are gated on `github.repository == 'concord-net/FlClash'` and are asserted by
-# five tests under test/tool/; this one packages the four platforms this fork
-# ships. A tag build leaves a draft a person releases by hand: nothing here
-# pushes to Homebrew, F-Droid or Telegram.
 run-name: ${{ github.ref_type == 'tag' && format('release {0}', github.ref_name) || 'package' }}
 
 on:
@@ -46,7 +40,6 @@ on:
           - pre
           - stable
 
-# One packaging run per ref: two would race for the same draft release.
 concurrency:
   group: lox-release-${{ github.ref }}
   cancel-in-progress: false
@@ -55,8 +48,7 @@ permissions:
   contents: read
 
 env:
-  # Equal to FLUTTER_VERSION in build.yaml, which flutter_pin_test.dart pins to
-  # a release the app runs on; both workflows build with the same SDK.
+  # Equal to FLUTTER_VERSION in build.yaml.
   FLUTTER_VERSION: '3.50.3'
   GO_VERSION: '1.27.3'
   NDK_VERSION: r28c
@@ -64,8 +56,6 @@ env:
   CA_BUNDLE_SHA256: a41b5d356aea97a529fe27e0f7316d2f9d946d75927476cf9cf1b90637d00505
 
 jobs:
-  # Resolves what every later job reads: the matrix of platform rows, the two
-  # base URLs, the channel, and the version a tag build applies to pubspec.yaml.
   plan:
     name: Plan
     runs-on: ubuntu-latest
@@ -79,13 +69,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          # Only pubspec.yaml is read here, for the committed build number.
           sparse-checkout: pubspec.yaml
           sparse-checkout-cone-mode: false
 
-      # A tag build takes no inputs, so every value falls back to the repository
-      # variable and then to the app's own compiled default. A value nobody set
-      # is left out of env.json rather than written as an empty string.
       - name: Resolve the inputs
         id: inputs
         shell: bash
@@ -97,9 +83,6 @@ jobs:
           VAR_API_BASE_URL: ${{ vars.LOX_API_BASE_URL }}
           VAR_WEB_BASE_URL: ${{ vars.LOX_WEB_BASE_URL }}
         run: |
-          # Every row a release can build. `matrix` is not readable from a
-          # job-level `if`, so the requested platforms are filtered here and the
-          # survivors become the build job's matrix.
           rows='[
             {"platform":"android","os":"ubuntu-latest"},
             {"platform":"linux","os":"ubuntu-22.04","arch":"amd64"},
@@ -133,8 +116,6 @@ jobs:
           api="${INPUT_API_BASE_URL:-$VAR_API_BASE_URL}"
           web="${INPUT_WEB_BASE_URL:-$VAR_WEB_BASE_URL}"
 
-          # A tag names its channel: `vX.Y.Z` is stable, `vX.Y.Z-pre.N` is a
-          # prerelease. A hand start without one is a prerelease too.
           if [[ -n "${INPUT_ENV:-}" ]]; then
             env_name="$INPUT_ENV"
           elif [[ "$GITHUB_REF" == refs/tags/v* && "$GITHUB_REF_NAME" != *-* ]]; then
@@ -143,9 +124,7 @@ jobs:
             env_name=pre
           fi
 
-          # Only a tag fixes the version: it names the release and, through the
-          # clock, the build number Android needs to keep rising. A hand start
-          # is named a nightly by tool/package.dart itself.
+          # Android refuses a build number lower than the installed one.
           version=""
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             tag="$GITHUB_REF_NAME"
@@ -163,8 +142,6 @@ jobs:
           fi
 
           {
-            # One line: `$GITHUB_OUTPUT` reads a value up to the end of its
-            # line, so a pretty-printed matrix would be cut off at the first.
             echo "matrix=$(jq -c . <<<"$matrix")"
             echo "api_base_url=$api"
             echo "web_base_url=$web"
@@ -187,24 +164,20 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          # .gitmodules names both submodules over HTTPS, so a private
-          # repository needs no deploy key to read them.
           submodules: recursive
           fetch-depth: 0
 
-      # A tag build carries the tag's version and the clock's build number;
-      # Android refuses a versionCode lower than the one already installed.
       - name: Apply the tag's version
         if: needs.plan.outputs.version != ''
         env:
           VERSION: ${{ needs.plan.outputs.version }}
+        shell: bash
         run: |
           sed "s/^version: .*/version: $VERSION/" pubspec.yaml >pubspec.yaml.tmp
           mv pubspec.yaml.tmp pubspec.yaml
 
-      # `build.gradle.kts` falls back to the debug key when keystore.jks is
-      # absent, but an empty keystore file makes Gradle fail instead, so all
-      # four secrets are checked before anything is written.
+      # Gradle signs with the debug key when keystore.jks is absent, but fails on
+      # an empty one.
       - name: Set up Android signing
         if: matrix.platform == 'android'
         shell: bash
@@ -272,8 +245,6 @@ jobs:
           go-version: ${{ env.GO_VERSION }}
           cache-dependency-path: concord/crates/tsnet/go/go.sum
 
-      # The `native` crate links against GTK, and the packagers need the deb,
-      # rpm and AppImage tools.
       - name: Install Linux build dependencies
         if: matrix.platform == 'linux'
         run: |
@@ -296,12 +267,7 @@ jobs:
         if: matrix.platform == 'macos' && matrix.arch == 'amd64'
         run: plutil -replace FLTEnableImpeller -bool NO macos/Runner/Info.plist
 
-      # The packager writes env.json from these two values and builds the
-      # target itself, so the URLs are validated by the same code the app uses.
-      # It names its files with the default `FlClash` prefix: the site, the
-      # release notes and the in-app updater look them up by that name, and
-      # `dart run tool/package.dart check` reports every file a prefix change
-      # would hide from them.
+      # Not `dart run`, which first builds every hook for the runner itself.
       - name: Package
         shell: bash
         env:
@@ -316,7 +282,7 @@ jobs:
             args+=(--arch "$ARCH")
           fi
           args+=(--env "$ENV_NAME")
-          dart run tool/package.dart "${args[@]}" -v
+          dart tool/package.dart "${args[@]}" -v
 
       - name: Upload the artifacts
         uses: actions/upload-artifact@v4
@@ -325,9 +291,6 @@ jobs:
           path: ./dist
           overwrite: true
 
-  # Merges the per-platform manifests into one directory with one manifest and
-  # one SHA256SUMS, writes the release notes, and opens the draft release a tag
-  # build publishes by hand.
   publish:
     name: Publish
     needs: [plan, build]
@@ -366,8 +329,6 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      # `dart run` builds every enabled hook first, and the merge needs neither
-      # the Core nor the Rust plugin.
       - name: Skip the build hooks
         run: |
           yq -i '.hooks.user_defines.setup.build_assets = false | .hooks.user_defines.native.build_assets = false' pubspec.yaml
@@ -380,18 +341,20 @@ jobs:
         env:
           TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
         run: |
-          if [[ -n "$TAG" ]]; then
-            if ! dart run tool/changelog.dart render release --tag "$TAG" --out release.md; then
-              echo "::warning::no changelog entry for $TAG; the release notes list the files alone"
-              : >release.md
+          notes() {
+            if [[ -n "$TAG" && "$TAG" != *-* ]]; then
+              dart run tool/changelog.dart render release --tag "$TAG" --out release.md
+            else
+              # Fails without the previous release's tag, and changelog.json then
+              # still ends at an older version, whose notes are not these.
+              dart run tool/changelog.dart build --unreleased &&
+                dart run tool/changelog.dart render release --out release.md
             fi
-          else
-            dart run tool/changelog.dart build --unreleased || true
-            dart run tool/changelog.dart render release --out release.md || : >release.md
+          }
+          if ! notes; then
+            echo "::warning::no changelog for ${TAG:-this build}; the release notes list the files alone"
+            : >release.md
           fi
-          version="$(jq -r '.artifacts[0].version' dist/manifest.json)"
-          sed -e "s|TAG|${TAG:-$version}|g" -e "s|VERSION|$version|g" \
-            ./.github/release_template.md >>release.md
           {
             echo
             echo "Built from \`$GITHUB_REPOSITORY\` at \`$GITHUB_SHA\`."
@@ -410,10 +373,8 @@ jobs:
             ./release.md
           overwrite: true
 
-      # Draft, and only for a tag: a hand-started run leaves its packages as
-      # workflow artifacts. Nothing here publishes them.
       - name: Open the draft release
-        if: github.ref_type == 'tag'
+        if: github.event_name == 'push' && github.ref_type == 'tag'
         uses: softprops/action-gh-release@v2
         with:
           files: ./dist/*

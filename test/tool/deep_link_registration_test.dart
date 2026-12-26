@@ -6,12 +6,6 @@ import 'package:yaml/yaml.dart';
 
 String _read(String path) => File(path).readAsStringSync();
 
-/// Every scheme the Dart layer routes must be registered by each platform's own
-/// configuration, and the upstream three must stay registered.
-///
-/// A scheme missing from one platform is invisible in a test run: the link
-/// simply never arrives, so the app looks like it ignores it. This pins the
-/// four files a registration lives in against `protocolSchemes`.
 const _upstreamSchemes = ['clash', 'clashmeta', 'flclash'];
 
 List<String> _androidSchemes(String manifest) {
@@ -125,8 +119,6 @@ void main() {
   });
 
   test('the Dart scheme list and the packaging agree in one place', () {
-    // A scheme added to `protocolSchemes` but not to the four files above is
-    // caught by the tests in the group; this states the pairing they rely on.
     for (final scheme in protocolSchemes) {
       expect(
         _linuxSchemes('deb'),

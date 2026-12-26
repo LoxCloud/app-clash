@@ -1,13 +1,6 @@
 name: pages
 
-# Upstream's Pages deployment, kept for its scripts only.
-#
-# It deployed the marketing site of `concord-net/FlClash` after every stable tag
-# build and on pushes that touch `site/**`. This repository is not that one, and
-# its jobs already check `github.repository`, so every such run was a skipped
-# record that cost Actions minutes for nothing. Only a hand start can run it now,
-# and only in the repository it was written for.
-
+# Upstream's site, which this repository does not deploy.
 on:
   workflow_dispatch:
 

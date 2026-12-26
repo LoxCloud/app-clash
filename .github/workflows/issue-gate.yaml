@@ -1,14 +1,6 @@
 name: issue-gate
 
-# Upstream's issue gate, kept for its tests and its scripts only.
-#
-# It used to run on `issues` and on a nightly schedule, gated on
-# `!github.event.repository.fork`. LoxCloud/app-clash is a standalone private
-# repository rather than a GitHub fork, so that condition is true here and the
-# gate would have run upstream's close-and-lock sweep against this repository's
-# own issues. Nothing below runs unless someone starts it by hand, and even then
-# only in the repository whose issues it was written for.
-
+# Upstream's gate, which must not close or lock this repository's own issues.
 on:
   workflow_dispatch:
 

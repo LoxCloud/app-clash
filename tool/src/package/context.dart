@@ -32,9 +32,6 @@ class PackageContext {
   final String description;
   final String outputDirectory;
 
-  /// What every artifact name starts with. The default is the prefix the site,
-  /// the release notes and the in-app updater look the files up by, so a
-  /// different one names files those readers cannot find.
   final String filePrefix;
 
   String get buildName => pubspecVersion.split('+').first;
