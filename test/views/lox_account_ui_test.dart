@@ -60,11 +60,25 @@ final class _SeededOrderState extends LoxOrderController {
   Future<void> refresh() async {}
 }
 
+/// A news state that never loads, for the same reason.
+final class _SeededNewsState extends LoxNewsController {
+  _SeededNewsState(this.seeded);
+
+  final LoxNewsState seeded;
+
+  @override
+  LoxNewsState build() => seeded;
+
+  @override
+  Future<void> refresh() async {}
+}
+
 Future<ProviderContainer> pumpAccount(
   WidgetTester tester, {
   LoxUser? user,
   bool loggedIn = false,
   LoxOrderState orderState = const LoxOrderState(),
+  LoxNewsState newsState = const LoxNewsState(loaded: true),
 }) async {
   final container = ProviderContainer(
     overrides: [
@@ -77,6 +91,7 @@ Future<ProviderContainer> pumpAccount(
       // what the page draws, so the state is seeded directly and the sync never
       // runs.
       loxOrderStateProvider.overrideWith(() => _SeededOrderState(orderState)),
+      loxNewsStateProvider.overrideWith(() => _SeededNewsState(newsState)),
       if (user != null || loggedIn)
         loxAuthRepositoryProvider.overrideWith(
           (ref) => _SeededAuth(
@@ -159,6 +174,10 @@ void main() {
     final container = await pumpAccount(tester);
 
     await tester.enterText(find.byType(EditableText).last, 'not a url');
+    // The Connection section is the last one on the page, so its rows have to
+    // be scrolled into view before they are hit-testable.
+    await tester.ensureVisible(find.text('Save address'));
+    await tester.pump();
     await tester.tap(find.text('Save address'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
@@ -178,6 +197,8 @@ void main() {
       find.byType(EditableText).last,
       'https://staging.example.test',
     );
+    await tester.ensureVisible(find.text('Save address'));
+    await tester.pump();
     await tester.tap(find.text('Save address'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
@@ -195,6 +216,8 @@ void main() {
         .set('https://staging.example.test');
     await tester.pump();
 
+    await tester.ensureVisible(find.text('Reset to default'));
+    await tester.pump();
     await tester.tap(find.text('Reset to default'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));

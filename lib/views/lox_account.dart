@@ -8,6 +8,8 @@ import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'lox_news.dart';
+
 /// The LoxCloud account page: sign in, TOTP, the account itself, and where the
 /// API it talks to is configured.
 ///
@@ -176,6 +178,9 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
       title: 'LoxCloud',
       body: SectionsView(
         children: [
+          // Above the login form: a maintenance notice has to reach someone
+          // who cannot sign in, which is what `accessOptionalUser` allows.
+          const LoxNewsView(),
           if (loggedIn && user != null) ...[
             _buildAccount(context, user),
             _buildOrders(context),
