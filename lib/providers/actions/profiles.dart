@@ -1,5 +1,32 @@
 part of '../action.dart';
 
+/// What [ProfilesAction._refreshManaged] found.
+///
+/// Three outcomes rather than a nullable profile, because "not ours" and
+/// "ours, but superseded" have to behave differently: the first falls back to
+/// the plain refresh, the second must not — that would send a redundant request
+/// through the proxy for a download already abandoned.
+sealed class _ManagedRefresh {
+  const _ManagedRefresh();
+}
+
+/// This profile is not managed; take the plain path.
+final class _NotManaged extends _ManagedRefresh {
+  const _NotManaged();
+}
+
+/// Managed, but the refresh was superseded or has no URL.
+final class _ManagedAbandoned extends _ManagedRefresh {
+  const _ManagedAbandoned();
+}
+
+/// Managed, and refreshed.
+final class _ManagedDone extends _ManagedRefresh {
+  const _ManagedDone(this.profile);
+
+  final Profile profile;
+}
+
 @Riverpod(keepAlive: true)
 class ProfilesAction extends _$ProfilesAction {
   CoreController get _core => ref.read(coreHandlerProvider);
@@ -188,10 +215,17 @@ class ProfilesAction extends _$ProfilesAction {
       // download through the Core's proxy, which is exactly what cannot work
       // when the node is down or the plan has expired — and this path is the
       // Profiles page's refresh button and the scheduled auto-update.
-      final managed = await _refreshManaged(profile, isCurrent: isCurrent);
-      final updated =
-          managed ??
-          await profile.refresh(validate: _validateProfile, accept: isCurrent);
+      final updated = switch (await _refreshManaged(
+        profile,
+        isCurrent: isCurrent,
+      )) {
+        _NotManaged() => await profile.refresh(
+          validate: _validateProfile,
+          accept: isCurrent,
+        ),
+        _ManagedAbandoned() => null,
+        _ManagedDone(:final profile) => profile,
+      };
       final latest = ref.read(profilesProvider).getProfile(profile.id);
       if (latest == null) {
         await clearEffect(profile.id);
@@ -210,25 +244,26 @@ class ProfilesAction extends _$ProfilesAction {
     }
   }
 
-  /// Refreshes a managed profile through the port, or returns null when this
-  /// profile is not one of them.
-  Future<Profile?> _refreshManaged(
+  /// Refreshes a managed profile through the port.
+  Future<_ManagedRefresh> _refreshManaged(
     Profile profile, {
     required bool Function() isCurrent,
   }) async {
     final port = managedSubscriptionPort;
-    if (port == null) return null;
-    if (!await port.isManaged(profile.id)) return null;
-    if (profile.url.isEmpty) return null;
+    if (port == null) return const _NotManaged();
+    if (!await port.isManaged(profile.id)) return const _NotManaged();
+    if (profile.url.isEmpty) return const _ManagedAbandoned();
     final fetched = await port.fetch(Uri.parse(profile.url));
-    if (!isCurrent()) return null;
+    if (!isCurrent()) return const _ManagedAbandoned();
     final saved = await profile.saveFile(
       decompressUnlabeled(fetched.bytes),
       validate: _validateProfile,
     );
-    return saved.copyWith(
-      subscriptionInfo: fetched.info,
-      lastUpdateDate: DateTime.now(),
+    return _ManagedDone(
+      saved.copyWith(
+        subscriptionInfo: fetched.info,
+        lastUpdateDate: DateTime.now(),
+      ),
     );
   }
 

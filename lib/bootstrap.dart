@@ -140,13 +140,10 @@ class Bootstrap {
     container.read(profilesProvider.notifier).reorder(profiles);
     // The API address a user saved, if any, before anything can call the API.
     await container.read(loxApiBaseUrlProvider.notifier).load();
-    // The managed-profile cleanup must be registered before the first session
-    // can end, or a logout leaves the profiles and a running tunnel behind.
+    // Registers the session-end cleanup and binds the managed-subscription
+    // port. Both are re-bound when the API base URL changes and rebuilds the
+    // providers behind them, so this one call is enough for the app's life.
     installLoxSessionCleanup(container);
-    // FlClash's own profile refresh goes DIRECT-first for a managed profile.
-    managedSubscriptionPort = container.read(
-      loxManagedSubscriptionPortProvider,
-    );
     loadAppLocalizations(
       getLocaleForString(config.appSettingProps.locale) ??
           WidgetsBinding.instance.platformDispatcher.locale,

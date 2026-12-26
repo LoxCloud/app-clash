@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/lox/lox.dart';
 import 'package:fl_clash/models/models.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -107,6 +108,88 @@ void main() {
       port.fetch(Uri.parse('http://127.0.0.1:$deadPort/sub')),
       throwsA(isA<LoxRpcException>()),
     );
+  });
+
+  group('after the API base URL changes at runtime', () {
+    test(
+      'the global port still fetches, rather than using a closed client',
+      () async {
+        // Changing the API address disposes loxApiClientProvider, which closes
+        // its Dio and adapter. The global port used to keep pointing at that dead
+        // instance, so every managed refresh threw a StateError until a restart.
+        server.on((uri) => uri.path.startsWith('/api/v1/sub/clash/'), (
+          request,
+          _,
+        ) {
+          request.response.headers.set('subscription-userinfo', 'total=42');
+          request.response.write('{"proxies":[]}');
+        });
+        final store = LoxManagedProfileStore();
+        await store.write([
+          const LoxManagedProfile(orderId: '9001', profileId: 100),
+        ]);
+        final container = ProviderContainer(
+          overrides: [
+            loxManagedProfileStoreProvider.overrideWithValue(store),
+            // Watches the base URL as the real one does, so switching it
+            // rebuilds the client and the port above it. Requests still go to
+            // the test server.
+            loxApiClientProvider.overrideWith((ref) {
+              ref.watch(loxApiBaseUrlProvider);
+              return LoxApiClient(baseUrl: server.baseUrl);
+            }),
+          ],
+        );
+        addTearDown(container.dispose);
+        installLoxSessionCleanup(container);
+        addTearDown(() => managedSubscriptionPort = null);
+
+        final before = managedSubscriptionPort;
+        expect(before, isNotNull, reason: 'bound at install time');
+
+        await container
+            .read(loxApiBaseUrlProvider.notifier)
+            .set('https://staging.example.test');
+        // A provider rebuilds lazily, so read it before looking at the global
+        // the listener writes.
+        container.read(loxManagedSubscriptionPortProvider);
+
+        final after = managedSubscriptionPort;
+        expect(
+          identical(before, after),
+          isFalse,
+          reason: 'the port was re-bound to the rebuilt client',
+        );
+
+        final fetched = await after!.fetch(
+          Uri.parse('http://127.0.0.1:${server.port}/api/v1/sub/clash/9001'),
+        );
+
+        expect(fetched.bytes, isNotEmpty);
+        expect(fetched.info?.total, 42);
+      },
+    );
+
+    test('the port is cleared when its provider goes away', () async {
+      final container = ProviderContainer(
+        overrides: [
+          loxApiClientProvider.overrideWith(
+            (ref) => LoxApiClient(baseUrl: server.baseUrl),
+          ),
+        ],
+      );
+      addTearDown(() => managedSubscriptionPort = null);
+      installLoxSessionCleanup(container);
+      expect(managedSubscriptionPort, isNotNull);
+
+      container.dispose();
+
+      expect(
+        managedSubscriptionPort,
+        isNull,
+        reason: 'a disposed port must not be reachable through the global',
+      );
+    });
   });
 }
 

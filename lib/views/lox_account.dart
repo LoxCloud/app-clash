@@ -273,7 +273,11 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
   Future<void> _reloadAccount() async {
     setState(() => _busy = true);
     try {
-      await ref.read(loxAuthRepositoryProvider).loadUser();
+      final user = await ref.read(loxAuthRepositoryProvider).loadUser();
+      // A successful retry means the session works again, so the plans can be
+      // fetched too — otherwise the page would show the account but still the
+      // empty order state.
+      if (user != null) _syncOrders();
     } finally {
       if (mounted) setState(() => _busy = false);
     }
