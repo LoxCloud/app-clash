@@ -1,0 +1,3 @@
+-keep class com.loxcloud.clash.core.mobile.** { *; }
+-keep class com.loxcloud.clash.core.FrameReceiver { *; }
+-keep class com.loxcloud.clash.core.PlatformHost { *; }
