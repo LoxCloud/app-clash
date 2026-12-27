@@ -1,12 +1,15 @@
 import 'dart:async';
 
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/lox/lox.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'lox_news.dart';
 
 /// The LoxCloud account page: sign in, TOTP, the account itself, and where the
 /// API it talks to is configured.
@@ -176,6 +179,8 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
       title: 'LoxCloud',
       body: SectionsView(
         children: [
+          // Someone who cannot sign in still has to see a maintenance notice.
+          const LoxNewsView(),
           if (loggedIn && user != null) ...[
             _buildAccount(context, user),
             _buildOrders(context),
@@ -307,14 +312,10 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
     );
   }
 
-  /// The plans this account has, and the way out to the web panel.
-  ///
-  /// An account with no order gets the "buy a plan" link; one whose plans are
-  /// all over gets "renew"; one with a live plan gets the plan's own row plus a
-  /// refresh.
   Widget _buildOrders(BuildContext context) {
     final state = ref.watch(loxOrderStateProvider);
     final web = ref.watch(loxWebBaseUrlProvider);
+    final clock = ref.watch(loxClockProvider);
     final controller = ref.read(loxOrderStateProvider.notifier);
     void open(LoxWebPage page) => dialogs.openUrl(page.resolve(web).toString());
 
@@ -322,28 +323,17 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
     if (state.error case final error?) {
       items.add(ListItem(title: Text(error)));
     }
-    for (final order in state.activeOrders) {
+    final active = state.activeOrders.toList();
+    for (final order in active) {
       final managed = state.managed
           .where((entry) => entry.orderId == order.id)
           .firstOrNull;
       items.add(
-        ListItem(
-          title: Text(managed?.label ?? 'LoxCloud #${order.id}'),
-          subtitle: Text(
-            order.expireTime == null
-                ? 'Active'
-                : 'Active until ${_date(order.expireTime!)}',
-          ),
-          trailing: const GlyphIcon(AppGlyphs.arrowUp),
-          onTap: () => open(LoxWebPage.orders),
-        ),
-      );
-    }
-    for (final order in state.inactiveOrders) {
-      items.add(
-        ListItem(
-          title: Text('Order #${order.id}'),
-          subtitle: Text(order.status.label),
+        _buildOrderRow(
+          context,
+          order,
+          label: managed?.label ?? 'LoxCloud #${order.id}',
+          now: clock(),
           onTap: () => open(LoxWebPage.orders),
         ),
       );
@@ -366,6 +356,26 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
           onTap: () => open(LoxWebPage.orders),
         ),
       );
+    }
+    final inactive = state.inactiveOrders.toList();
+    if (inactive.isNotEmpty && active.isNotEmpty) {
+      items.add(
+        ListItem(
+          title: Text(context.appLocalizations.loxPastPlans),
+          subtitle: Text(
+            context.appLocalizations.loxOrdersEnded(inactive.length),
+          ),
+        ),
+      );
+      for (final order in inactive) {
+        items.add(
+          ListItem(
+            title: Text('Order #${order.id}'),
+            subtitle: Text(order.status.label),
+            onTap: () => open(LoxWebPage.orders),
+          ),
+        );
+      }
     }
     items.add(
       ListItem(
@@ -390,11 +400,52 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
     return generateSection(title: 'Plans', items: items);
   }
 
-  static String _date(DateTime value) {
-    final local = value.toLocal();
-    final month = local.month.toString().padLeft(2, '0');
-    final day = local.day.toString().padLeft(2, '0');
-    return '${local.year}-$month-$day';
+  Widget _buildOrderRow(
+    BuildContext context,
+    LoxOrder order, {
+    required String label,
+    required DateTime now,
+    required VoidCallback onTap,
+  }) {
+    final traffic = LoxTrafficSummary.of(order);
+    final expiry = LoxExpirySummary.of(order, now: now);
+    final exhausted = traffic.isExhausted;
+    final metaStyle = AppTextStyle.footnote.of(context).toLight;
+    final warningColor = context.colorScheme.error;
+    return ListItem(
+      title: Text(label),
+      alignment: ListRowAlignment.top,
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            traffic.label,
+            style: exhausted ? metaStyle.copyWith(color: warningColor) : null,
+          ),
+          if (traffic.isCapped) ...[
+            const SizedBox(height: 4),
+            LinearProgressIndicator(
+              minHeight: 4,
+              value: traffic.progress,
+              backgroundColor: exhausted
+                  ? warningColor.opacity15
+                  : context.colorScheme.primary.opacity15,
+            ),
+          ],
+          const SizedBox(height: 4),
+          Text(
+            exhausted
+                ? '${expiry.label} · ${context.appLocalizations.loxOutOfTraffic}'
+                : expiry.label,
+            style: exhausted
+                ? metaStyle.copyWith(color: warningColor)
+                : metaStyle,
+          ),
+        ],
+      ),
+      trailing: const GlyphIcon(AppGlyphs.arrowUp),
+      onTap: onTap,
+    );
   }
 
   Widget _buildApiSection(BuildContext context) {
@@ -403,6 +454,8 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
       _apiUrl.text = ref.read(loxApiBaseUrlProvider).toString();
     }
     final fallback = ref.watch(loxProxyFallbackProvider);
+    final status = ref.watch(loxConnectionStatusProvider);
+    final l10n = context.appLocalizations;
     return generateSection(
       title: 'Connection',
       items: [
@@ -415,6 +468,10 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
           ),
         ),
         ListItem(
+          title: Text(l10n.loxApiAddress),
+          subtitle: Text(_apiSource(l10n)),
+        ),
+        ListItem(
           title: const Text('Save address'),
           onTap: () => unawaited(_saveApiUrl()),
         ),
@@ -422,11 +479,16 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
           title: const Text('Reset to default'),
           onTap: () => unawaited(_resetApiUrl()),
         ),
+        ListItem(
+          title: Text(l10n.loxLastRequest),
+          subtitle: Text(_transportText(l10n, status, fallback: fallback)),
+        ),
         ListItem.toggle(
           title: const Text('Fall back to the proxy'),
-          subtitle: const Text(
-            'When a direct connection to the API fails, retry through the '
-            'running proxy. A server error is never retried this way.',
+          subtitle: Text(
+            status.proxyRunning
+                ? l10n.loxProxyFallbackTip
+                : l10n.loxProxyFallbackIdleTip,
           ),
           value: fallback,
           onChanged: (value) =>
@@ -434,5 +496,26 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
         ),
       ],
     );
+  }
+
+  String _apiSource(AppLocalizations l10n) {
+    final live = ref.watch(loxApiBaseUrlProvider);
+    if (live != resolveApiBaseUrl()) return l10n.loxApiSourceSaved;
+    if (compiledApiBaseUrl != null) return l10n.loxApiSourceBuild;
+    return l10n.loxApiSourceDefault;
+  }
+
+  String _transportText(
+    AppLocalizations l10n,
+    LoxConnectionStatus status, {
+    required bool fallback,
+  }) {
+    return switch (status.lastTransport) {
+      LoxTransport.direct => l10n.loxTransportDirect,
+      LoxTransport.proxy => l10n.loxTransportProxy,
+      null when !fallback => l10n.loxTransportPendingDirect,
+      null when status.proxyRunning => l10n.loxTransportPendingFallback,
+      null => l10n.loxTransportPendingNoProxy,
+    };
   }
 }

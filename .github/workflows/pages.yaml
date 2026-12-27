@@ -1,19 +1,7 @@
 name: pages
 
+# Upstream's site, which this repository does not deploy.
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - 'site/**'
-      - 'tool/build_site.sh'
-      - 'tool/render_site.mjs'
-      - '.github/workflows/pages.yaml'
-  workflow_run:
-    workflows:
-      - build
-    types:
-      - completed
   workflow_dispatch:
 
 permissions:

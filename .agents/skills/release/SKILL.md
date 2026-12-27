@@ -136,6 +136,11 @@ or its checksum file misstates an installer; the upload job runs it before it pu
 Released apps keep looking up the names they shipped with. When the updater cannot find its file, it opens the release
 page and says to download the update there.
 
+`.github/workflows/lox-release.yaml` packages LoxCloud's own releases and skips `check`: the site, the release notes
+template and the cask link to upstream's files, some of which its matrix does not build, and LoxCloud builds ship with
+the in-app updater off. Its notes list the files it built. Add a check there once a LoxCloud updater looks files up by
+name.
+
 ### Backfilling Old Names By Hand
 
 Optional, after a stable release, and never in CI. Updaters of 0.9.3 and 0.9.4 ask for older names; without these
@@ -217,6 +222,5 @@ under the copy, and the heads show as usual. `site/assets/scene.js` drives all o
 timelines stuttered in Android WebView; the emblem starts on `#spot` in the hero and docks where its CSS box is, and
 `data-part` on the root tells the stylesheet which section the column names.
 
-`.github/workflows/pages.yaml` deploys it after every successful stable tag build and on pushes to `main` that touch the
-site, in the public repository only; its Pages source has to be set to GitHub Actions once. The file names come from the
+`.github/workflows/pages.yaml` deploys it in upstream's repository only; this one gives it no automatic trigger. The file names come from the
 release matrix in `build.yaml`, so a renamed artifact needs the same change in `buildsFor` in `site/assets/app.js`.

@@ -416,10 +416,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sendFromPhonePermissionDenied =>
-      'スマートフォンからリンクを受け取るには、FlClash がローカルネットワークにアクセスするための「付近のデバイス」権限が必要です。アプリの設定でオンにしてください。';
+      'スマートフォンからリンクを受け取るには、LoxCloud がローカルネットワークにアクセスするための「付近のデバイス」権限が必要です。アプリの設定でオンにしてください。';
 
   @override
-  String get sendFromPhonePageTitle => 'FlClash にリンクを送信';
+  String get sendFromPhonePageTitle => 'LoxCloud にリンクを送信';
 
   @override
   String get sendFromPhonePageHint => 'サブスクリプションリンクまたはプロキシ共有リンク';
@@ -434,7 +434,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sendFromPhoneConfirmTitle => 'スマートフォンから届いたリンクをインポートしますか？';
 
   @override
-  String get shareQrcodeTip => '別のデバイスの FlClash でスキャンすると、このプロファイルをインポートできます。';
+  String get shareQrcodeTip => '別のデバイスの LoxCloud でスキャンすると、このプロファイルをインポートできます。';
 
   @override
   String get qrcodeTooLongTip => 'このリンクは長すぎて QR コードにできません。「リンクをコピー」を使ってください。';
@@ -1341,7 +1341,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get disclaimerDesc =>
-      'FlClash（以下「本ソフトウェア」）を使用する前に、本声明をよくお読みのうえ十分に理解してください。「同意する」をタップすると、以下の内容を読み理解したことになります。続行しない場合は「終了」をタップしてください。';
+      'LoxCloud（以下「本ソフトウェア」）を使用する前に、本声明をよくお読みのうえ十分に理解してください。「同意する」をタップすると、以下の内容を読み理解したことになります。続行しない場合は「終了」をタップしてください。';
 
   @override
   String get disclaimerSoftwareTitle => 'ソフトウェアの性質';
@@ -2429,7 +2429,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get helperCorruptTip =>
-      'Helper サービスが利用できないため、TUN モードを有効にできません。FlClash を再インストールしてください。';
+      'Helper サービスが利用できないため、TUN モードを有効にできません。LoxCloud を再インストールしてください。';
 
   @override
   String get helperInsecureDirTip =>
@@ -2443,12 +2443,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String coreBlockedByPolicyTip(Object code) {
-    return 'Windows が FlClashCore.exe の実行を拒否しました（エラー $code）。スマート アプリ コントロールや AppLocker などのアプリ制御ポリシーは未署名のプログラムをブロックします。ポリシーで FlClash を許可するか、ポリシーを無効にしてから再試行してください。';
+    return 'Windows が FlClashCore.exe の実行を拒否しました（エラー $code）。スマート アプリ コントロールや AppLocker などのアプリ制御ポリシーは未署名のプログラムをブロックします。ポリシーで LoxCloud を許可するか、ポリシーを無効にしてから再試行してください。';
   }
 
   @override
   String get coreBlockedBySmartAppControlTip =>
-      'Windows のスマート アプリ コントロールが、署名されていない FlClashCore.exe をブロックしました。Windows セキュリティ → アプリとブラウザーの制御 → スマート アプリ コントロールの設定で「オフ」を選び、FlClash を再起動してください。一度オフにすると、Windows を再インストールしない限り再度オンにはできません。';
+      'Windows のスマート アプリ コントロールが、署名されていない FlClashCore.exe をブロックしました。Windows セキュリティ → アプリとブラウザーの制御 → スマート アプリ コントロールの設定で「オフ」を選び、LoxCloud を再起動してください。一度オフにすると、Windows を再インストールしない限り再度オンにはできません。';
 
   @override
   String get hideFromList => 'リストから隠す';
@@ -3294,7 +3294,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get initFailedTip =>
-      'FlClash の起動中にエラーが発生したため、続行できません。詳細をコピーして問題を報告できます。繰り返し発生する場合は、データを消去すると起動できるようになることがあります。';
+      'LoxCloud の起動中にエラーが発生したため、続行できません。詳細をコピーして問題を報告できます。繰り返し発生する場合は、データを消去すると起動できるようになることがあります。';
 
   @override
   String get errorDetails => 'エラーの詳細';
@@ -4088,7 +4088,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get mitmEnableTip =>
-      'オンにすると、FlClash は復号するホストに送られるすべての内容（Cookie やパスワードを含む）を読み取れます。書き換えが必要なホストに限ってオンにしてください。';
+      'オンにすると、LoxCloud は復号するホストに送られるすべての内容（Cookie やパスワードを含む）を読み取れます。書き換えが必要なホストに限ってオンにしてください。';
 
   @override
   String get generateCertificate => '証明書を生成';
@@ -4098,7 +4098,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get regenerateCertificateTip =>
-      '新しい証明書が現在の証明書を置き換えます。FlClash は可能な場合、現在の証明書をこのデバイスの信頼されたルートから削除します。現在の証明書を信頼している他のデバイスには、新しい証明書をインストールする必要があります。';
+      '新しい証明書が現在の証明書を置き換えます。LoxCloud は可能な場合、現在の証明書をこのデバイスの信頼されたルートから削除します。現在の証明書を信頼している他のデバイスには、新しい証明書をインストールする必要があります。';
 
   @override
   String get exportCertificate => '証明書をエクスポート';
@@ -4207,7 +4207,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String mitmOldSystemCertificateLeftTip(Object name) {
-    return '古い証明書 $name はシステムの信頼された証明書に残っています。root マネージャーで FlClash に root を許可してから再生成するか、そこで「FlClash MITM CA」モジュールを削除して再起動してください。';
+    return '古い証明書 $name はシステムの信頼された証明書に残っています。root マネージャーで LoxCloud に root を許可してから再生成するか、そこで「FlClash MITM CA」モジュールを削除して再起動してください。';
   }
 
   @override
@@ -4232,14 +4232,14 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get mitmRemoveSystemCertificateTip =>
-      'この証明書は root モジュール「FlClash MITM CA」によってシステムに追加されています。root マネージャーで FlClash に root を許可してからもう一度試すか、そこでモジュールを削除して再起動してください。';
+      'この証明書は root モジュール「FlClash MITM CA」によってシステムに追加されています。root マネージャーで LoxCloud に root を許可してからもう一度試すか、そこでモジュールを削除して再起動してください。';
 
   @override
   String get mitmDecryptHost => 'このホストを復号';
 
   @override
   String mitmDecryptHostTip(Object host) {
-    return '$host をホスト名リストに追加しますか？FlClash は Cookie やパスワードを含め、このホストに送られる内容を読み取れるようになります。';
+    return '$host をホスト名リストに追加しますか？LoxCloud は Cookie やパスワードを含め、このホストに送られる内容を読み取れるようになります。';
   }
 
   @override
@@ -4385,22 +4385,23 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mitmSkipFinalRule => 'モジュールのルールは先頭に入るため、最終ルールは以降のすべてのルールを隠してしまいます';
 
   @override
-  String get mitmSkipDeviceRule => 'このルールには FlClash が読み取れないデバイスやネットワークの情報が必要です';
+  String get mitmSkipDeviceRule =>
+      'このルールには LoxCloud が読み取れないデバイスやネットワークの情報が必要です';
 
   @override
   String get mitmSkipRequirement => 'この行の使用条件をこのデバイスは満たしていません';
 
   @override
-  String get mitmSkipManagedCa => 'CA 証明書は FlClash が管理しており、モジュールからは変更できません';
+  String get mitmSkipManagedCa => 'CA 証明書は LoxCloud が管理しており、モジュールからは変更できません';
 
   @override
   String get mitmSkipProxies => 'モジュールはプロキシやプロキシグループを変更できません';
 
   @override
-  String get mitmSkipAppOnly => '元のアプリ固有の機能で、FlClash には対応するものがありません';
+  String get mitmSkipAppOnly => '元のアプリ固有の機能で、LoxCloud には対応するものがありません';
 
   @override
-  String get mitmSkipReflect => 'FlClash はパケットを送信元へ折り返せません';
+  String get mitmSkipReflect => 'LoxCloud はパケットを送信元へ折り返せません';
 
   @override
   String get mitmSkipSkipVerifyAll => 'すべてのホストで証明書の検証を無効にすることはできません';
@@ -4611,13 +4612,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get updateInstallPermissionDesc =>
-      'FlClash にはまだアプリをインストールする権限がないため、Android はこのアップデートをブロックします。システム設定で FlClash の「不明なアプリのインストール」をオンにしてから、戻ってアップデートをインストールしてください。';
+      'LoxCloud にはまだアプリをインストールする権限がないため、Android はこのアップデートをブロックします。システム設定で LoxCloud の「不明なアプリのインストール」をオンにしてから、戻ってアップデートをインストールしてください。';
 
   @override
   String get updateNotVerified => 'ダウンロードした更新を検証できませんでした。';
 
   @override
-  String get updateRestartTip => '更新をインストールするため FlClash を終了し、完了後に再び起動します。';
+  String get updateRestartTip => '更新をインストールするため LoxCloud を終了し、完了後に再び起動します。';
 
   @override
   String get updateDownloadFailed => '更新をダウンロードできませんでした。';
@@ -4879,10 +4880,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tailnetNewLink => '新しいリンクを取得';
 
   @override
-  String get tailnetStartHint => 'FlClash サービスの起動後に Tailscale が自動的に接続します。';
+  String get tailnetStartHint => 'LoxCloud サービスの起動後に Tailscale が自動的に接続します。';
 
   @override
-  String get tailnetSuspendedDesc => 'FlClash の一時停止が終わると、Tailscale は自動的に接続します。';
+  String get tailnetSuspendedDesc =>
+      'LoxCloud の一時停止が終わると、Tailscale は自動的に接続します。';
 
   @override
   String get tailnetRetryHint => '再試行すると、再接続せずに Tailscale の状態を再取得します。';
@@ -5166,11 +5168,137 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get mitmNoCertificateTip =>
-      'HTTPS の復号には、FlClash がこの端末で生成するルート証明書が必要です。';
+      'HTTPS の復号には、LoxCloud がこの端末で生成するルート証明書が必要です。';
 
   @override
   String get generate => '生成';
 
   @override
   String get mitmTrustNotGenerated => '未生成';
+
+  @override
+  String get loxOAuthCallbackPending => 'ブラウザからのサインインはまだ利用できません。';
+
+  @override
+  String get loxNoExpiry => '期限なし';
+
+  @override
+  String get loxExpiresToday => '今日で期限切れ';
+
+  @override
+  String loxDaysLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '残り $count 日',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String loxExpiredDaysAgo(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 日前に期限切れ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get loxOutOfTraffic => '通信量を使い切りました';
+
+  @override
+  String get loxPastPlans => '過去のプラン';
+
+  @override
+  String loxOrdersEnded(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件の注文が終了しました。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get loxApiAddress => 'API アドレス';
+
+  @override
+  String get loxApiSourceSaved => 'この端末に保存済み';
+
+  @override
+  String get loxApiSourceBuild => 'ビルド時に設定';
+
+  @override
+  String get loxApiSourceDefault => 'デフォルト';
+
+  @override
+  String get loxLastRequest => '前回のリクエスト';
+
+  @override
+  String get loxTransportDirect => '直接接続';
+
+  @override
+  String get loxTransportProxy => 'プロキシ経由（直接接続に失敗）';
+
+  @override
+  String get loxTransportPendingFallback =>
+      'まだリクエストしていません。直接接続を優先し、失敗時はプロキシを使います。';
+
+  @override
+  String get loxTransportPendingNoProxy => 'まだリクエストしていません。直接接続のみ：プロキシは停止中です。';
+
+  @override
+  String get loxTransportPendingDirect => 'まだリクエストしていません。直接接続のみです。';
+
+  @override
+  String get loxProxyFallbackTip =>
+      'API への直接接続に失敗したとき、実行中のプロキシ経由で再試行します。サーバーエラーは再試行しません。';
+
+  @override
+  String get loxProxyFallbackIdleTip =>
+      'API への直接接続に失敗したとき、実行中のプロキシ経由で再試行します。プロキシが停止中のため、現在は使えません。';
+
+  @override
+  String get loxAnnouncements => 'お知らせ';
+
+  @override
+  String get loxAnnouncement => 'お知らせ';
+
+  @override
+  String get loxNewsRefresh => '更新';
+
+  @override
+  String get loxNewsLoading => 'お知らせを読み込み中…';
+
+  @override
+  String get loxNewsEmpty => 'お知らせはまだありません';
+
+  @override
+  String get loxNewsLoadingPost => 'お知らせの内容を読み込み中…';
+
+  @override
+  String get loxNewsNoText => 'このお知らせには本文がありません。';
+
+  @override
+  String get loxNewsAuthor => '作成者';
+
+  @override
+  String get loxNewsPublished => '公開日';
+
+  @override
+  String get loxNewsDetails => '詳細';
+
+  @override
+  String get loxNewsNoDate => '日付なし';
+
+  @override
+  String get loxNewsUnreachable => 'LoxCloud に接続できませんでした。ネットワーク接続を確認してください。';
+
+  @override
+  String get loxNewsGone => 'このお知らせは表示できなくなりました。';
+
+  @override
+  String get loxNewsLoadFailed => 'お知らせを読み込めませんでした。';
 }

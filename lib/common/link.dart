@@ -22,9 +22,9 @@ String? profileUrlFromQrCodes(Iterable<String?> values) {
     if (uri == null || !protocolSchemes.contains(uri.scheme)) {
       continue;
     }
-    final url = _installConfigUrl(uri);
-    if (url != null) {
-      return url;
+    final route = linkRouteOf(uri);
+    if (route is LinkImportRoute) {
+      return route.url;
     }
   }
   return null;
@@ -32,10 +32,57 @@ String? profileUrlFromQrCodes(Iterable<String?> values) {
 
 final _linkControlChars = RegExp(r'[\x00-\x1F\x7F\u202A-\u202E\u2066-\u2069]');
 
-String? _installConfigUrl(Uri uri) {
-  if (uri.host != 'install-config') {
+sealed class LinkRoute {
+  const LinkRoute();
+}
+
+final class LinkImportRoute extends LinkRoute {
+  const LinkImportRoute(this.url);
+
+  final String url;
+}
+
+/// A placeholder until the sign-in flow exists.
+final class LinkOAuthCallbackRoute extends LinkRoute {
+  const LinkOAuthCallbackRoute({this.code, this.state, this.error});
+
+  final String? code;
+  final String? state;
+  final String? error;
+
+  String get describe => 'lox://oauth/callback';
+
+  @override
+  String toString() => describe;
+}
+
+LinkRoute? linkRouteOf(Uri uri) {
+  if (!protocolSchemes.contains(uri.scheme)) {
     return null;
   }
+  if (uri.host == 'install-config') {
+    return _importRoute(uri);
+  }
+  if (uri.scheme != 'lox') {
+    return null;
+  }
+  final path = uri.path.startsWith('/') ? uri.path : '/${uri.path}';
+  final segments = [
+    if (uri.host.isNotEmpty) uri.host,
+    ...path.split('/').where((segment) => segment.isNotEmpty),
+  ];
+  return switch (segments) {
+    ['import'] => _importRoute(uri),
+    ['oauth', 'callback'] => LinkOAuthCallbackRoute(
+      code: _queryValue(uri, 'code'),
+      state: _queryValue(uri, 'state'),
+      error: _queryValue(uri, 'error'),
+    ),
+    _ => null,
+  };
+}
+
+LinkImportRoute? _importRoute(Uri uri) {
   final url = uri.queryParameters['url']?.trim();
   if (url == null ||
       url.isEmpty ||
@@ -43,7 +90,25 @@ String? _installConfigUrl(Uri uri) {
       !(url.isUrl || url.isShareLink)) {
     return null;
   }
-  return url;
+  return LinkImportRoute(url);
+}
+
+String? _queryValue(Uri uri, String name) {
+  final value = uri.queryParameters[name]?.trim();
+  return value == null || value.isEmpty ? null : value;
+}
+
+/// An import [url] without the parts that can carry a credential, for display.
+String importLinkLabel(String url) {
+  final web = url.webUri;
+  final uri = web ?? Uri.tryParse(url);
+  // Without user info, a share link's host is its encoded payload.
+  if (uri == null || (web == null && uri.userInfo.isEmpty)) {
+    final scheme = url.substring(0, url.indexOf('://'));
+    return '$scheme://…';
+  }
+  final authority = uri.authority.split('@').last;
+  return '${uri.scheme}://$authority${web == null ? '' : uri.path}';
 }
 
 const _linkChannel = MethodChannel('$packageName/link');
@@ -90,23 +155,20 @@ class LinkManager {
       Platform.isAndroid ? androidLinks() : desktopLinks();
 
   Future<void> initAppLinksListen(
-    Function(String url) installConfigCallBack,
-  ) async {
+    Function(String url) installConfigCallBack, {
+    void Function(LinkOAuthCallbackRoute route)? oauthCallback,
+  }) async {
     destroy();
     subscription = uriLinkStream().listen((uri) {
-      _handle(uri, installConfigCallBack);
+      switch (linkRouteOf(uri)) {
+        case final LinkImportRoute route:
+          installConfigCallBack(route.url);
+        case final LinkOAuthCallbackRoute route:
+          oauthCallback?.call(route);
+        case null:
+          break;
+      }
     });
-  }
-
-  void _handle(Uri uri, Function(String url) installConfigCallBack) {
-    if (!protocolSchemes.contains(uri.scheme)) {
-      return;
-    }
-
-    final url = _installConfigUrl(uri);
-    if (url != null) {
-      installConfigCallBack(url);
-    }
   }
 
   void destroy() {

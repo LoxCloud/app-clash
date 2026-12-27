@@ -87,7 +87,11 @@ List<String> updaterAssetNames(String version) {
   ];
 }
 
-List<ReleaseLookup> releaseLookups(String root, String version) {
+List<ReleaseLookup> releaseLookups(
+  String root,
+  String version, {
+  String prefix = releaseFilePrefix,
+}) {
   String read(String relative) =>
       File(p.join(root, relative)).readAsStringSync();
   return [
@@ -102,7 +106,7 @@ List<ReleaseLookup> releaseLookups(String root, String version) {
       (reader: homebrewCaskTemplate, name: name),
     for (final name in [
       ...updaterAssetNames(version),
-      releaseChecksumsName(version),
+      releaseChecksumsName(version, prefix: prefix),
     ])
       (reader: 'in-app updater', name: name),
   ];
@@ -110,6 +114,10 @@ List<ReleaseLookup> releaseLookups(String root, String version) {
 
 /// Every lookup the release gathered in [directory] would fail, as one line
 /// each; empty when the release serves them all.
+///
+/// The names come from upstream's site, release notes, Homebrew cask and the
+/// in-app updater, which all spell them with [releaseFilePrefix]; a release
+/// built under another prefix fails here, as it would in the app.
 List<String> releaseContractFailures(String root, String directory) {
   final entries = readManifest(directory);
   final versions = {for (final entry in entries) entry.version};
@@ -117,6 +125,7 @@ List<String> releaseContractFailures(String root, String directory) {
     throw PackageError('$directory holds versions $versions, not one');
   }
   final version = versions.single;
+  final prefix = manifestPrefix(directory);
   final present = {
     for (final file in Directory(directory).listSync().whereType<File>())
       p.basename(file.path),
@@ -126,7 +135,7 @@ List<String> releaseContractFailures(String root, String directory) {
       if (!present.contains(lookup.name))
         '${lookup.reader} looks for ${lookup.name}, which is missing',
   ];
-  final checksums = releaseChecksumsName(version);
+  final checksums = releaseChecksumsName(version, prefix: prefix);
   if (!present.contains(checksums)) return failures;
   final sums = File(p.join(directory, checksums)).readAsStringSync();
   final digests = {for (final entry in entries) entry.name: entry.sha256};

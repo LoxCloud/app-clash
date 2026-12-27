@@ -79,6 +79,17 @@
 
                 <data android:host="install-config" />
             </intent-filter>
+            <!-- A filter of its own: a host on the filter above would narrow
+                 lox:// to install-config, and drop lox://import and
+                 lox://oauth/callback. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="lox" />
+            </intent-filter>
         </activity>
 
         <activity

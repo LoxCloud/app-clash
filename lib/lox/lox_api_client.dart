@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 import 'api_base_url.dart';
 import 'proto_json.dart';
@@ -63,9 +63,9 @@ final class LoxApiClient {
   final LoxAuthRefresh? _refresh;
   final LoxTransportStack _stack;
 
-  /// The transport the last call actually used, for diagnostics.
-  LoxTransport? get lastTransport => _lastTransport;
-  LoxTransport? _lastTransport;
+  /// The transport the last finished attempt used, for diagnostics.
+  ValueListenable<LoxTransport?> get lastTransport => _lastTransport;
+  final _lastTransport = ValueNotifier<LoxTransport?>(null);
 
   /// Whether a direct failure could fall back to the Core's proxy right now.
   bool get canFallBackToProxy => _stack.canFallBack;
@@ -139,7 +139,6 @@ final class LoxApiClient {
   }) async {
     final merged = mergeMetadata(_metadata, headers);
     final response = await _stack.send((client, used) async {
-      _lastTransport = used;
       try {
         return await client.getUri<List<int>>(
           url,
@@ -147,6 +146,8 @@ final class LoxApiClient {
         );
       } on DioException catch (error) {
         throw loxExceptionFromDio(error);
+      } finally {
+        _lastTransport.value = used;
       }
     });
     final status = response.statusCode ?? 0;
@@ -183,7 +184,6 @@ final class LoxApiClient {
         HttpHeaders.authorizationHeader: 'Bearer $accessToken',
     };
     final response = await _stack.send((client, used) async {
-      _lastTransport = used;
       try {
         return await client.postUri<Object?>(
           url,
@@ -192,6 +192,8 @@ final class LoxApiClient {
         );
       } on DioException catch (error) {
         throw loxExceptionFromDio(error);
+      } finally {
+        _lastTransport.value = used;
       }
     });
     final status = response.statusCode ?? 0;

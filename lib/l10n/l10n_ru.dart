@@ -423,10 +423,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sendFromPhonePermissionDenied =>
-      'Чтобы получить ссылку с телефона, FlClash нужно разрешение «Устройства поблизости» для доступа к локальной сети. Включите его в настройках приложения.';
+      'Чтобы получить ссылку с телефона, LoxCloud нужно разрешение «Устройства поблизости» для доступа к локальной сети. Включите его в настройках приложения.';
 
   @override
-  String get sendFromPhonePageTitle => 'Отправить ссылку в FlClash';
+  String get sendFromPhonePageTitle => 'Отправить ссылку в LoxCloud';
 
   @override
   String get sendFromPhonePageHint => 'Ссылка на подписку или ссылка на прокси';
@@ -443,7 +443,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get shareQrcodeTip =>
-      'Отсканируйте в FlClash на другом устройстве, чтобы импортировать этот профиль.';
+      'Отсканируйте в LoxCloud на другом устройстве, чтобы импортировать этот профиль.';
 
   @override
   String get qrcodeTooLongTip =>
@@ -1377,7 +1377,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get disclaimerDesc =>
-      'Перед использованием FlClash («Программа») внимательно прочитайте это заявление и убедитесь, что понимаете его. Нажимая «Согласен», вы подтверждаете, что прочитали и поняли изложенное ниже. Если не хотите продолжать, нажмите «Выход».';
+      'Перед использованием LoxCloud («Программа») внимательно прочитайте это заявление и убедитесь, что понимаете его. Нажимая «Согласен», вы подтверждаете, что прочитали и поняли изложенное ниже. Если не хотите продолжать, нажмите «Выход».';
 
   @override
   String get disclaimerSoftwareTitle => 'Характер программы';
@@ -2537,7 +2537,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get helperCorruptTip =>
-      'Служба Helper недоступна, поэтому TUN-режим включить нельзя. Переустановите FlClash.';
+      'Служба Helper недоступна, поэтому TUN-режим включить нельзя. Переустановите LoxCloud.';
 
   @override
   String get helperInsecureDirTip =>
@@ -2552,12 +2552,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String coreBlockedByPolicyTip(Object code) {
-    return 'Windows отказалась запускать FlClashCore.exe (ошибка $code). Политики контроля приложений, такие как Smart App Control или AppLocker, блокируют неподписанные программы; разрешите FlClash в этой политике или отключите её и повторите попытку.';
+    return 'Windows отказалась запускать FlClashCore.exe (ошибка $code). Политики контроля приложений, такие как Smart App Control или AppLocker, блокируют неподписанные программы; разрешите LoxCloud в этой политике или отключите её и повторите попытку.';
   }
 
   @override
   String get coreBlockedBySmartAppControlTip =>
-      'Smart App Control в Windows заблокировал неподписанный FlClashCore.exe. Откройте Безопасность Windows → Управление приложениями и браузером → Параметры Smart App Control, выберите «Выкл.» и снова запустите FlClash. Повторно включить Smart App Control без переустановки Windows нельзя.';
+      'Smart App Control в Windows заблокировал неподписанный FlClashCore.exe. Откройте Безопасность Windows → Управление приложениями и браузером → Параметры Smart App Control, выберите «Выкл.» и снова запустите LoxCloud. Повторно включить Smart App Control без переустановки Windows нельзя.';
 
   @override
   String get hideFromList => 'Скрыть из списка';
@@ -3443,7 +3443,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get initFailedTip =>
-      'При запуске FlClash произошла ошибка, и работа не может быть продолжена. Скопируйте подробности, чтобы сообщить о проблеме. Если ошибка повторяется, очистка данных обычно позволяет снова запустить приложение.';
+      'При запуске LoxCloud произошла ошибка, и работа не может быть продолжена. Скопируйте подробности, чтобы сообщить о проблеме. Если ошибка повторяется, очистка данных обычно позволяет снова запустить приложение.';
 
   @override
   String get errorDetails => 'Подробности ошибки';
@@ -4275,7 +4275,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get mitmEnableTip =>
-      'FlClash сможет читать всё, что отправляется на расшифровываемые узлы, включая cookie и пароли. Включайте только для узлов, которые нужно перезаписывать.';
+      'LoxCloud сможет читать всё, что отправляется на расшифровываемые узлы, включая cookie и пароли. Включайте только для узлов, которые нужно перезаписывать.';
 
   @override
   String get generateCertificate => 'Создать сертификат';
@@ -4285,7 +4285,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get regenerateCertificateTip =>
-      'Новый сертификат заменит текущий; FlClash по возможности удалит текущий из доверенных корневых сертификатов этого устройства. На каждое другое устройство, доверяющее текущему, нужно установить новый.';
+      'Новый сертификат заменит текущий; LoxCloud по возможности удалит текущий из доверенных корневых сертификатов этого устройства. На каждое другое устройство, доверяющее текущему, нужно установить новый.';
 
   @override
   String get exportCertificate => 'Экспортировать сертификат';
@@ -4398,7 +4398,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String mitmOldSystemCertificateLeftTip(Object name) {
-    return 'Старый сертификат $name всё ещё среди доверенных системных сертификатов. Разрешите FlClash доступ root в менеджере root и создайте сертификат заново или удалите там модуль «FlClash MITM CA» и перезагрузите устройство.';
+    return 'Старый сертификат $name всё ещё среди доверенных системных сертификатов. Разрешите LoxCloud доступ root в менеджере root и создайте сертификат заново или удалите там модуль «FlClash MITM CA» и перезагрузите устройство.';
   }
 
   @override
@@ -4424,14 +4424,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get mitmRemoveSystemCertificateTip =>
-      'Сертификат добавлен в систему root-модулем «FlClash MITM CA». Разрешите FlClash доступ root в менеджере root и повторите попытку или удалите там модуль и перезагрузите устройство.';
+      'Сертификат добавлен в систему root-модулем «FlClash MITM CA». Разрешите LoxCloud доступ root в менеджере root и повторите попытку или удалите там модуль и перезагрузите устройство.';
 
   @override
   String get mitmDecryptHost => 'Расшифровывать этот хост';
 
   @override
   String mitmDecryptHostTip(Object host) {
-    return 'Добавить $host в список имён хостов? FlClash сможет читать всё, что на него отправляется, включая cookie и пароли.';
+    return 'Добавить $host в список имён хостов? LoxCloud сможет читать всё, что на него отправляется, включая cookie и пароли.';
   }
 
   @override
@@ -4580,7 +4580,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get mitmSkipDeviceRule =>
-      'Этому правилу нужны сведения об устройстве или сети, которые FlClash не может получить';
+      'Этому правилу нужны сведения об устройстве или сети, которые LoxCloud не может получить';
 
   @override
   String get mitmSkipRequirement =>
@@ -4588,7 +4588,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get mitmSkipManagedCa =>
-      'Сертификатом ЦС управляет FlClash; модуль не может его изменить';
+      'Сертификатом ЦС управляет LoxCloud; модуль не может его изменить';
 
   @override
   String get mitmSkipProxies =>
@@ -4596,11 +4596,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get mitmSkipAppOnly =>
-      'Это функция исходного приложения, которой нет в FlClash';
+      'Это функция исходного приложения, которой нет в LoxCloud';
 
   @override
   String get mitmSkipReflect =>
-      'FlClash не может отправить пакеты обратно отправителю';
+      'LoxCloud не может отправить пакеты обратно отправителю';
 
   @override
   String get mitmSkipSkipVerifyAll =>
@@ -4821,7 +4821,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get updateInstallPermissionDesc =>
-      'У FlClash ещё нет разрешения на установку приложений, поэтому Android заблокирует это обновление. Включите «Установка неизвестных приложений» для FlClash в настройках системы, затем вернитесь и установите обновление.';
+      'У LoxCloud ещё нет разрешения на установку приложений, поэтому Android заблокирует это обновление. Включите «Установка неизвестных приложений» для LoxCloud в настройках системы, затем вернитесь и установите обновление.';
 
   @override
   String get updateNotVerified =>
@@ -4829,7 +4829,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get updateRestartTip =>
-      'FlClash закроется для установки обновления и снова откроется после завершения.';
+      'LoxCloud закроется для установки обновления и снова откроется после завершения.';
 
   @override
   String get updateDownloadFailed => 'Не удалось загрузить обновление.';
@@ -5108,11 +5108,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get tailnetStartHint =>
-      'Tailscale подключится автоматически после запуска службы FlClash.';
+      'Tailscale подключится автоматически после запуска службы LoxCloud.';
 
   @override
   String get tailnetSuspendedDesc =>
-      'Tailscale подключится автоматически, когда FlClash выйдет из режима приостановки.';
+      'Tailscale подключится автоматически, когда LoxCloud выйдет из режима приостановки.';
 
   @override
   String get tailnetRetryHint =>
@@ -5415,11 +5415,150 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get mitmNoCertificateTip =>
-      'Для расшифровки HTTPS нужен корневой сертификат, который FlClash создаёт на этом устройстве.';
+      'Для расшифровки HTTPS нужен корневой сертификат, который LoxCloud создаёт на этом устройстве.';
 
   @override
   String get generate => 'Создать';
 
   @override
   String get mitmTrustNotGenerated => 'Не создан';
+
+  @override
+  String get loxOAuthCallbackPending => 'Вход через браузер пока недоступен.';
+
+  @override
+  String get loxNoExpiry => 'Без срока действия';
+
+  @override
+  String get loxExpiresToday => 'Истекает сегодня';
+
+  @override
+  String loxDaysLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Осталось $count дня',
+      many: 'Осталось $count дней',
+      few: 'Осталось $count дня',
+      one: 'Остался $count день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String loxExpiredDaysAgo(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Истёк $count дня назад',
+      many: 'Истёк $count дней назад',
+      few: 'Истёк $count дня назад',
+      one: 'Истёк $count день назад',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get loxOutOfTraffic => 'Трафик исчерпан';
+
+  @override
+  String get loxPastPlans => 'Прошлые тарифы';
+
+  @override
+  String loxOrdersEnded(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Завершено $count заказа.',
+      many: 'Завершено $count заказов.',
+      few: 'Завершено $count заказа.',
+      one: 'Завершён $count заказ.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get loxApiAddress => 'Адрес API';
+
+  @override
+  String get loxApiSourceSaved => 'Сохранён на этом устройстве';
+
+  @override
+  String get loxApiSourceBuild => 'Задан при сборке';
+
+  @override
+  String get loxApiSourceDefault => 'По умолчанию';
+
+  @override
+  String get loxLastRequest => 'Последний запрос';
+
+  @override
+  String get loxTransportDirect => 'Напрямую';
+
+  @override
+  String get loxTransportProxy =>
+      'Через прокси (прямое подключение не удалось)';
+
+  @override
+  String get loxTransportPendingFallback =>
+      'Запросов ещё не было. Сначала напрямую, затем через прокси.';
+
+  @override
+  String get loxTransportPendingNoProxy =>
+      'Запросов ещё не было. Только напрямую: прокси не запущен.';
+
+  @override
+  String get loxTransportPendingDirect =>
+      'Запросов ещё не было. Только напрямую.';
+
+  @override
+  String get loxProxyFallbackTip =>
+      'Если прямое подключение к API не удалось, повторить через запущенный прокси. Ошибки сервера так не повторяются.';
+
+  @override
+  String get loxProxyFallbackIdleTip =>
+      'Если прямое подключение к API не удалось, повторить через запущенный прокси. Прокси не запущен, поэтому резервного пути пока нет.';
+
+  @override
+  String get loxAnnouncements => 'Объявления';
+
+  @override
+  String get loxAnnouncement => 'Объявление';
+
+  @override
+  String get loxNewsRefresh => 'Обновить';
+
+  @override
+  String get loxNewsLoading => 'Загрузка объявлений…';
+
+  @override
+  String get loxNewsEmpty => 'Объявлений пока нет';
+
+  @override
+  String get loxNewsLoadingPost => 'Загрузка объявления…';
+
+  @override
+  String get loxNewsNoText => 'В этом объявлении нет текста.';
+
+  @override
+  String get loxNewsAuthor => 'Автор';
+
+  @override
+  String get loxNewsPublished => 'Опубликовано';
+
+  @override
+  String get loxNewsDetails => 'Подробности';
+
+  @override
+  String get loxNewsNoDate => 'Без даты';
+
+  @override
+  String get loxNewsUnreachable =>
+      'Не удалось подключиться к LoxCloud. Проверьте соединение.';
+
+  @override
+  String get loxNewsGone => 'Это объявление больше недоступно.';
+
+  @override
+  String get loxNewsLoadFailed => 'Не удалось загрузить объявления.';
 }

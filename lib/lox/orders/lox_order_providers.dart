@@ -7,8 +7,10 @@ import 'package:fl_clash/lox/orders/lox_profile_writer.dart';
 import 'package:fl_clash/lox/orders/managed_profile_store.dart';
 import 'package:fl_clash/lox/orders/order_sync.dart';
 import 'package:fl_clash/lox/orders/subscription_fetcher.dart';
+import 'package:fl_clash/lox/transport.dart';
 import 'package:fl_clash/lox/web_base_url.dart';
 import 'package:fl_clash/models/models.dart';
+import 'package:fl_clash/providers/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The `orderId <-> profileId` table.
@@ -18,6 +20,27 @@ final loxManagedProfileStoreProvider = Provider<LoxManagedProfileStore>(
 
 /// Where the web panel lives, for the renew and buy links.
 final loxWebBaseUrlProvider = Provider<Uri>((ref) => resolveWebBaseUrl());
+
+final loxClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
+typedef LoxConnectionStatus = ({
+  LoxTransport? lastTransport,
+  bool proxyRunning,
+});
+
+final loxConnectionStatusProvider = Provider<LoxConnectionStatus>((ref) {
+  final lastTransport = ref.watch(loxApiClientProvider).lastTransport;
+  lastTransport.addListener(ref.invalidateSelf);
+  ref.onDispose(() => lastTransport.removeListener(ref.invalidateSelf));
+  // loxRunningProxy only reads these.
+  ref.watch(isStartProvider);
+  ref.watch(servicePausedProvider);
+  ref.watch(patchClashConfigProvider.select((state) => state.mixedPort));
+  return (
+    lastTransport: lastTransport.value,
+    proxyRunning: loxRunningProxy(ref) != null,
+  );
+});
 
 /// The bridge from the sync to FlClash's profile layer.
 final loxProfileWriterProvider = Provider<LoxProfileWriter>((ref) {

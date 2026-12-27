@@ -41,15 +41,29 @@ String _checkedVersion(String version) {
   return version;
 }
 
+final _prefix = RegExp(r'^[A-Za-z0-9][A-Za-z0-9._-]*$');
+
+/// Whether [prefix] can start a file name: no separator, no leading dot, no
+/// `+`, which GitHub rewrites.
+bool isValidFilePrefix(String prefix) => _prefix.hasMatch(prefix);
+
+String _checkedPrefix(String prefix) {
+  if (!isValidFilePrefix(prefix)) {
+    throw ArgumentError.value(prefix, 'prefix', 'is not a file name prefix');
+  }
+  return prefix;
+}
+
 String releaseAssetName({
   required String version,
   required ReleaseOs os,
   required ReleaseArch arch,
   ReleaseForm? form,
   required String extension,
+  String prefix = releaseFilePrefix,
 }) {
   final parts = [
-    releaseFilePrefix,
+    _checkedPrefix(prefix),
     _checkedVersion(version),
     os.name,
     arch.name,
@@ -58,8 +72,11 @@ String releaseAssetName({
   return '${parts.join('-')}.$extension';
 }
 
-String releaseChecksumsName(String version) {
-  return '$releaseFilePrefix-${_checkedVersion(version)}-SHA256SUMS';
+String releaseChecksumsName(
+  String version, {
+  String prefix = releaseFilePrefix,
+}) {
+  return '${_checkedPrefix(prefix)}-${_checkedVersion(version)}-SHA256SUMS';
 }
 
 typedef SelfUpdateAsset = ({

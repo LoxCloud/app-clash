@@ -69,8 +69,11 @@ final loxProxyFallbackProvider = NotifierProvider<LoxProxyFallback, bool>(
 ///
 /// The transport calls this per request, so it reads live state — a Core that
 /// stops between two calls simply stops being offered.
-LoxProxyTarget? loxProxyTarget(Ref ref) {
-  if (!ref.read(loxProxyFallbackProvider)) return null;
+LoxProxyTarget? loxProxyTarget(Ref ref) =>
+    ref.read(loxProxyFallbackProvider) ? loxRunningProxy(ref) : null;
+
+/// The Core's mixed listener, whether or not the fallback may use it.
+LoxProxyTarget? loxRunningProxy(Ref ref) {
   if (!ref.read(isStartProvider)) return null;
   if (ref.read(servicePausedProvider)) return null;
   final port = ref.read(

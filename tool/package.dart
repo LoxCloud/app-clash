@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:args/args.dart';
 import 'package:fl_clash/common/release_asset.dart';
+import 'package:fl_clash/lox/api_base_url.dart' show parseApiBaseUrl;
+import 'package:fl_clash/lox/web_base_url.dart' show parseWebBaseUrl;
 import 'package:path/path.dart' as p;
 import 'package:yaml/yaml.dart';
 
@@ -54,6 +56,28 @@ ArgParser createPackageArgParser() {
           'HEAD, else a nightly name.',
     )
     ..addOption('out', defaultsTo: 'dist', help: 'Output directory.')
+    ..addOption(
+      'api-base-url',
+      valueHelp: 'https://api.example.com',
+      help:
+          'LOX_API_BASE_URL for the build, written to env.json. Defaults to '
+          'the LOX_API_BASE_URL in the environment, else the compiled default.',
+    )
+    ..addOption(
+      'web-base-url',
+      valueHelp: 'https://panel.example.com',
+      help:
+          'LOX_WEB_BASE_URL for the build, written to env.json. Defaults to '
+          'the LOX_WEB_BASE_URL in the environment, else the compiled default.',
+    )
+    ..addOption(
+      'file-prefix',
+      defaultsTo: releaseFilePrefix,
+      valueHelp: 'LoxCloud',
+      help:
+          'Prefix of every artifact name (default: $releaseFilePrefix, which '
+          'the site, release notes and in-app updater look the files up by).',
+    )
     ..addFlag(
       'dry-run',
       negatable: false,
@@ -157,18 +181,58 @@ List<String> flutterBuildArguments(
 
 /// The app compares a prerelease by its tag, since its version name is only
 /// `X.Y.Z`; see installedReleaseVersion in lib/common/app_update.dart.
-Map<String, String> buildDefines({required String env, String? tag}) {
-  return {'APP_ENV': env, 'RELEASE_TAG': ?tag};
+Map<String, String> buildDefines({
+  required String env,
+  String? tag,
+  String? apiBaseUrl,
+  String? webBaseUrl,
+}) {
+  return {
+    'APP_ENV': env,
+    'RELEASE_TAG': ?tag,
+    'LOX_API_BASE_URL': ?apiBaseUrl,
+    'LOX_WEB_BASE_URL': ?webBaseUrl,
+  };
+}
+
+({String? api, String? web}) resolveLoxBaseUrls(ArgResults results) {
+  String? pick(String option, String variable, Uri? Function(String?) parse) {
+    final given = results[option] as String?;
+    final value = (given == null || given.trim().isEmpty)
+        ? Platform.environment[variable]
+        : given;
+    if (value == null || value.trim().isEmpty) return null;
+    final parsed = parse(value);
+    if (parsed == null) {
+      // Never echo the value: it may be refused for carrying credentials.
+      throw PackageError(
+        '$variable is not an http(s) base URL with a host and no credentials',
+      );
+    }
+    return parsed.toString();
+  }
+
+  return (
+    api: pick('api-base-url', 'LOX_API_BASE_URL', parseApiBaseUrl),
+    web: pick('web-base-url', 'LOX_WEB_BASE_URL', parseWebBaseUrl),
+  );
 }
 
 List<Step> planBuild(
   PackageContext context, {
   required String env,
   String? tag,
+  String? apiBaseUrl,
+  String? webBaseUrl,
   required List<ReleaseArch> androidArches,
   required bool verbose,
 }) {
-  final defines = buildDefines(env: env, tag: tag);
+  final defines = buildDefines(
+    env: env,
+    tag: tag,
+    apiBaseUrl: apiBaseUrl,
+    webBaseUrl: webBaseUrl,
+  );
   final steps = <Step>[
     Task('write env.json with ${jsonEncode(defines)}', () async {
       File(context.path('env.json')).writeAsStringSync(jsonEncode(defines));
@@ -260,6 +324,13 @@ Future<int> _package(ArgResults results) async {
   }
 
   final env = results['env'] as String;
+  final filePrefix = results['file-prefix'] as String;
+  if (!isValidFilePrefix(filePrefix)) {
+    throw PackageError(
+      '--file-prefix "$filePrefix" is not a file name prefix: letters, digits, '
+      'dots, dashes and underscores, starting with a letter or digit',
+    );
+  }
   final targets = (results['targets'] as List<String>).isEmpty
       ? defaultTargets[os]!
       : results['targets'] as List<String>;
@@ -280,6 +351,7 @@ Future<int> _package(ArgResults results) async {
           dryRun: dryRun,
         );
   final resolved = await resolveVersion(root, tag: results['tag'] as String?);
+  final lox = resolveLoxBaseUrls(results);
   final context = PackageContext(
     root: root,
     os: os,
@@ -290,6 +362,7 @@ Future<int> _package(ArgResults results) async {
     pubspecVersion: pubspecVersionOf(root),
     description: pubspecDescriptionOf(root),
     outputDirectory: p.absolute(results['out'] as String),
+    filePrefix: results['file-prefix'] as String,
   );
   final verbose = results['verbose'] as bool;
   final plans = [
@@ -301,13 +374,15 @@ Future<int> _package(ArgResults results) async {
       context,
       env: env,
       tag: resolved.tag,
+      apiBaseUrl: lox.api,
+      webBaseUrl: lox.web,
       androidArches: androidArches,
       verbose: verbose,
     ),
     for (final plan in plans) ...plan.steps,
   ];
   final artifacts = [for (final plan in plans) ...plan.artifacts];
-  final checksums = releaseChecksumsName(context.version);
+  final checksums = context.checksumsName;
 
   if (dryRun) {
     stdout
@@ -338,7 +413,7 @@ Future<int> _package(ArgResults results) async {
   final entries = [
     for (final artifact in artifacts) await describeArtifact(context, artifact),
   ];
-  writeManifest(context.outputDirectory, entries);
+  writeManifest(context.outputDirectory, entries, prefix: context.filePrefix);
   final staging = Directory(context.stagingPath(''));
   if (staging.existsSync()) staging.deleteSync(recursive: true);
   for (final entry in entries) {

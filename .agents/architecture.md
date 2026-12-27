@@ -1727,8 +1727,8 @@ that asks the OS for a permission, a global shortcut or a registration, must con
 
 ## Build System
 
-`tool/package.dart` is the release build orchestrator (see Packaging below): it writes `env.json` (`APP_ENV`, and
-`RELEASE_TAG` for a tagged build), runs
+`tool/package.dart` is the release build orchestrator (see Packaging below): it writes `env.json` (`APP_ENV`,
+`RELEASE_TAG` for a tagged build, and `LOX_API_BASE_URL` and `LOX_WEB_BASE_URL` when given), runs
 `flutter build`, and leaves the Core artifacts to the build hook.
 
 The desktop Concord core and the Rust helper are built by a Dart build hook; Android's Core is built by Gradle (see Android
