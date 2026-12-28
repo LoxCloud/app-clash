@@ -5572,4 +5572,147 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get loxRequestFailed => '問題が発生しました。後でもう一度お試しください。';
+
+  @override
+  String get loxTicketOpen => '受付中';
+
+  @override
+  String get loxTicketClosed => 'クローズ済み';
+
+  @override
+  String get loxTicketInProgress => '対応中';
+
+  @override
+  String get loxTicketReplied => '回答済み';
+
+  @override
+  String get loxTicketYou => 'あなた';
+
+  @override
+  String get loxTicketSupport => 'サポート';
+
+  @override
+  String get loxNoTickets => 'チケットはありません';
+
+  @override
+  String get loxNoTicketsTip => 'サポートが必要なときに作成できます。';
+
+  @override
+  String get loxNewTicket => '新しいチケット';
+
+  @override
+  String get loxTicketSubject => '件名';
+
+  @override
+  String get loxTicketDescription => '問題の内容';
+
+  @override
+  String get loxTicketSent => 'チケットを作成しました。';
+
+  @override
+  String get loxSendUnconfirmed =>
+      'サーバーの応答を受信できませんでした。すでに送信されている可能性があります。再送信する前にチケットを確認してください。';
+
+  @override
+  String get loxReplyHint => '返信を入力';
+
+  @override
+  String get loxCloseTicket => 'チケットをクローズ';
+
+  @override
+  String get loxReopenTicket => 'チケットを再オープン';
+
+  @override
+  String get loxAttachDiagnostics => '診断情報を添付';
+
+  @override
+  String get loxAttachDiagnosticsTip =>
+      'ここに表示されたテキストだけが添付されます。注文番号以外に、アカウント、サブスクリプションリンク、ノード、閲覧したサイトは含まれません。';
+
+  @override
+  String get loxDiagnostics => '接続診断';
+
+  @override
+  String get loxDiagnosticsRunning => '確認しています…';
+
+  @override
+  String get loxRunAgain => '再実行';
+
+  @override
+  String get loxReport => 'レポート';
+
+  @override
+  String get loxReportTip =>
+      '注文番号以外に、アカウント、サブスクリプションリンク、ノード、閲覧したサイトは含まれません。自分で送信するまで何も送られません。';
+
+  @override
+  String get loxCheckService => 'LoxCloud サービス';
+
+  @override
+  String get loxCheckCore => 'コア';
+
+  @override
+  String get loxCheckPlan => 'プラン';
+
+  @override
+  String get loxCheckConnection => 'プロキシ経由の接続';
+
+  @override
+  String get loxCheckPassed => '正常';
+
+  @override
+  String get loxCheckSkipped => '未確認：使用されていません。';
+
+  @override
+  String get loxAdviceService => '接続できません。このデバイスのネットワークを確認してください。';
+
+  @override
+  String get loxAdviceCore => '実行されていません。アプリを再起動してください。';
+
+  @override
+  String get loxAdvicePlan => '現在使えるプランがありません。プランのページを確認してください。';
+
+  @override
+  String get loxAdviceConnection => '現在のサーバーが応答しません。別のサーバーを選んでください。';
+
+  @override
+  String get loxPlanName => 'プラン名';
+
+  @override
+  String get loxPlanRenamed => 'プラン名を変更しました。';
+
+  @override
+  String get loxAskAboutPlan => 'このプランについて問い合わせる';
+
+  @override
+  String get loxRequestTrend => 'リクエストの推移';
+
+  @override
+  String get loxRequestTrendTip => 'すべてのデバイスでこのプランが行ったリクエスト数です。通信量ではありません。';
+
+  @override
+  String loxRequestCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'リクエスト $count 件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get loxLastDay => '24 時間';
+
+  @override
+  String loxLastDays(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 日間',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get loxTopNodes => 'よく使うノード';
 }

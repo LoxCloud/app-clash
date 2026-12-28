@@ -87,6 +87,7 @@ Future<ProviderContainer> pumpLoxPage(
   bool proxyRunning = false,
   List<Profile> profiles = const [],
   FakeLoxApi? api,
+  LoxDiagnostics? diagnostics,
   required Widget page,
 }) async {
   final container = ProviderContainer(
@@ -103,6 +104,8 @@ Future<ProviderContainer> pumpLoxPage(
       // runs.
       loxOrderStateProvider.overrideWith(() => _SeededOrderState(orderState)),
       loxSessionApiProvider.overrideWithValue(api ?? FakeLoxApi()),
+      if (diagnostics != null)
+        loxDiagnosticsProvider.overrideWith((ref) => diagnostics),
       loxNewsStateProvider.overrideWith(() => _SeededNewsState(newsState)),
       if (proxyRunning) isStartProvider.overrideWithValue(true),
       if (clock != null) loxClockProvider.overrideWithValue(clock),

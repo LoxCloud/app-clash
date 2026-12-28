@@ -5517,4 +5517,145 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get loxRequestFailed => '请求失败，请稍后重试。';
+
+  @override
+  String get loxTicketOpen => '待处理';
+
+  @override
+  String get loxTicketClosed => '已关闭';
+
+  @override
+  String get loxTicketInProgress => '处理中';
+
+  @override
+  String get loxTicketReplied => '已回复';
+
+  @override
+  String get loxTicketYou => '我';
+
+  @override
+  String get loxTicketSupport => '客服';
+
+  @override
+  String get loxNoTickets => '暂无工单';
+
+  @override
+  String get loxNoTicketsTip => '需要帮助时可以新建工单。';
+
+  @override
+  String get loxNewTicket => '新建工单';
+
+  @override
+  String get loxTicketSubject => '标题';
+
+  @override
+  String get loxTicketDescription => '问题描述';
+
+  @override
+  String get loxTicketSent => '工单已创建。';
+
+  @override
+  String get loxSendUnconfirmed => '未收到服务器的结果，内容可能已经发送。请先核对工单，再决定是否重发。';
+
+  @override
+  String get loxReplyHint => '输入回复';
+
+  @override
+  String get loxCloseTicket => '关闭工单';
+
+  @override
+  String get loxReopenTicket => '重新打开工单';
+
+  @override
+  String get loxAttachDiagnostics => '附带诊断信息';
+
+  @override
+  String get loxAttachDiagnosticsTip =>
+      '只会附带此处显示的文字。除订单号外，不含账号、订阅链接、节点和访问过的网站。';
+
+  @override
+  String get loxDiagnostics => '连接诊断';
+
+  @override
+  String get loxDiagnosticsRunning => '正在检查…';
+
+  @override
+  String get loxRunAgain => '重新检查';
+
+  @override
+  String get loxReport => '诊断报告';
+
+  @override
+  String get loxReportTip => '除订单号外，报告不含账号、订阅链接、节点和访问过的网站。除非你主动发送，否则不会上传。';
+
+  @override
+  String get loxCheckService => 'LoxCloud 服务';
+
+  @override
+  String get loxCheckCore => '内核';
+
+  @override
+  String get loxCheckPlan => '套餐';
+
+  @override
+  String get loxCheckConnection => '代理连接';
+
+  @override
+  String get loxCheckPassed => '正常';
+
+  @override
+  String get loxCheckSkipped => '未检查：当前未使用。';
+
+  @override
+  String get loxAdviceService => '无法访问，请检查本机网络。';
+
+  @override
+  String get loxAdviceCore => '未运行，请重启应用。';
+
+  @override
+  String get loxAdvicePlan => '当前没有可用的套餐，请查看套餐页。';
+
+  @override
+  String get loxAdviceConnection => '当前线路没有响应，请换一条线路。';
+
+  @override
+  String get loxPlanName => '套餐备注';
+
+  @override
+  String get loxPlanRenamed => '套餐备注已更新。';
+
+  @override
+  String get loxAskAboutPlan => '咨询此套餐';
+
+  @override
+  String get loxRequestTrend => '请求趋势';
+
+  @override
+  String get loxRequestTrendTip => '统计此套餐在所有设备上的请求次数，不是流量。';
+
+  @override
+  String loxRequestCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次请求',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get loxLastDay => '24 小时';
+
+  @override
+  String loxLastDays(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get loxTopNodes => '最常用节点';
 }

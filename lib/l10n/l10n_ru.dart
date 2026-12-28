@@ -5839,4 +5839,155 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get loxRequestFailed =>
       'Что-то пошло не так. Повторите попытку позже.';
+
+  @override
+  String get loxTicketOpen => 'Открыт';
+
+  @override
+  String get loxTicketClosed => 'Закрыт';
+
+  @override
+  String get loxTicketInProgress => 'В работе';
+
+  @override
+  String get loxTicketReplied => 'Есть ответ';
+
+  @override
+  String get loxTicketYou => 'Вы';
+
+  @override
+  String get loxTicketSupport => 'Поддержка';
+
+  @override
+  String get loxNoTickets => 'Обращений пока нет';
+
+  @override
+  String get loxNoTicketsTip => 'Создайте обращение, если нужна помощь.';
+
+  @override
+  String get loxNewTicket => 'Новое обращение';
+
+  @override
+  String get loxTicketSubject => 'Тема';
+
+  @override
+  String get loxTicketDescription => 'Опишите проблему';
+
+  @override
+  String get loxTicketSent => 'Обращение создано.';
+
+  @override
+  String get loxSendUnconfirmed =>
+      'Ответ сервера не получен, сообщение могло уже отправиться. Проверьте обращения, прежде чем отправлять снова.';
+
+  @override
+  String get loxReplyHint => 'Напишите ответ';
+
+  @override
+  String get loxCloseTicket => 'Закрыть обращение';
+
+  @override
+  String get loxReopenTicket => 'Открыть снова';
+
+  @override
+  String get loxAttachDiagnostics => 'Приложить диагностику';
+
+  @override
+  String get loxAttachDiagnosticsTip =>
+      'Прикладывается только показанный здесь текст. Кроме номера заказа, в нём нет учётной записи, ссылки подписки, узлов и посещённых сайтов.';
+
+  @override
+  String get loxDiagnostics => 'Диагностика подключения';
+
+  @override
+  String get loxDiagnosticsRunning => 'Выполняется проверка…';
+
+  @override
+  String get loxRunAgain => 'Проверить снова';
+
+  @override
+  String get loxReport => 'Отчёт';
+
+  @override
+  String get loxReportTip =>
+      'Кроме номера заказа, в нём нет учётной записи, ссылки подписки, узлов и посещённых сайтов. Ничего не отправляется без вашего действия.';
+
+  @override
+  String get loxCheckService => 'Сервис LoxCloud';
+
+  @override
+  String get loxCheckCore => 'Ядро';
+
+  @override
+  String get loxCheckPlan => 'Тариф';
+
+  @override
+  String get loxCheckConnection => 'Подключение через прокси';
+
+  @override
+  String get loxCheckPassed => 'Работает';
+
+  @override
+  String get loxCheckSkipped => 'Не проверено: не используется.';
+
+  @override
+  String get loxAdviceService =>
+      'Недоступен. Проверьте сеть на этом устройстве.';
+
+  @override
+  String get loxAdviceCore => 'Не запущено. Перезапустите приложение.';
+
+  @override
+  String get loxAdvicePlan =>
+      'Сейчас нет доступного тарифа. Откройте страницу тарифов.';
+
+  @override
+  String get loxAdviceConnection =>
+      'Текущий сервер не отвечает. Выберите другой.';
+
+  @override
+  String get loxPlanName => 'Название тарифа';
+
+  @override
+  String get loxPlanRenamed => 'Тариф переименован.';
+
+  @override
+  String get loxAskAboutPlan => 'Задать вопрос о тарифе';
+
+  @override
+  String get loxRequestTrend => 'Динамика запросов';
+
+  @override
+  String get loxRequestTrendTip =>
+      'Число запросов по этому тарифу на всех устройствах. Это не объём трафика.';
+
+  @override
+  String loxRequestCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count запросов',
+      few: '$count запроса',
+      one: '1 запрос',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get loxLastDay => '24 часа';
+
+  @override
+  String loxLastDays(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count дней',
+      few: '$count дня',
+      one: '1 день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get loxTopNodes => 'Самые используемые узлы';
 }

@@ -1059,6 +1059,10 @@ A call the server must not receive twice, such as one that resets a credential o
 may already have carried it out. `LoxOrderActions` makes those changes to an order, syncs after each, and tells a lost
 answer (`LoxChangeOutcome.unconfirmed`) from a refusal; a page never offers a lost change as failed.
 
+`loxDiagnosticsProvider` writes the report a ticket can carry. It names no account, address, node or website, only the
+order, and a ticket form shows the exact text before it is attached. The request trend counts requests, since the
+backend's per-order traffic history is declared but not served.
+
 ## Where A Route Opens
 
 On desktop each navigation destination has its own `Navigator` (`_NavigationPage` in `lib/pages/home.dart`). A mobile

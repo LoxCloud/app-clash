@@ -10226,6 +10226,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong. Try again later.'**
   String get loxRequestFailed;
+
+  /// No description provided for @loxTicketOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get loxTicketOpen;
+
+  /// No description provided for @loxTicketClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get loxTicketClosed;
+
+  /// No description provided for @loxTicketInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get loxTicketInProgress;
+
+  /// No description provided for @loxTicketReplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Answered'**
+  String get loxTicketReplied;
+
+  /// No description provided for @loxTicketYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get loxTicketYou;
+
+  /// No description provided for @loxTicketSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get loxTicketSupport;
+
+  /// No description provided for @loxNoTickets.
+  ///
+  /// In en, this message translates to:
+  /// **'No tickets yet'**
+  String get loxNoTickets;
+
+  /// No description provided for @loxNoTicketsTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Create one when you need help.'**
+  String get loxNoTicketsTip;
+
+  /// No description provided for @loxNewTicket.
+  ///
+  /// In en, this message translates to:
+  /// **'New ticket'**
+  String get loxNewTicket;
+
+  /// No description provided for @loxTicketSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get loxTicketSubject;
+
+  /// No description provided for @loxTicketDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe the problem'**
+  String get loxTicketDescription;
+
+  /// No description provided for @loxTicketSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket created.'**
+  String get loxTicketSent;
+
+  /// No description provided for @loxSendUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'The server’s answer was lost, so this may already have been sent. Check your tickets before you send it again.'**
+  String get loxSendUnconfirmed;
+
+  /// No description provided for @loxReplyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a reply'**
+  String get loxReplyHint;
+
+  /// No description provided for @loxCloseTicket.
+  ///
+  /// In en, this message translates to:
+  /// **'Close ticket'**
+  String get loxCloseTicket;
+
+  /// No description provided for @loxReopenTicket.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen ticket'**
+  String get loxReopenTicket;
+
+  /// No description provided for @loxAttachDiagnostics.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach diagnostics'**
+  String get loxAttachDiagnostics;
+
+  /// No description provided for @loxAttachDiagnosticsTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the text shown here is attached. Apart from the order number, nothing in it identifies you: no account, subscription link, node or website.'**
+  String get loxAttachDiagnosticsTip;
+
+  /// No description provided for @loxDiagnostics.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection diagnostics'**
+  String get loxDiagnostics;
+
+  /// No description provided for @loxDiagnosticsRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running the checks…'**
+  String get loxDiagnosticsRunning;
+
+  /// No description provided for @loxRunAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Run again'**
+  String get loxRunAgain;
+
+  /// No description provided for @loxReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get loxReport;
+
+  /// No description provided for @loxReportTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Apart from the order number, it has no account, subscription link, node or website in it. Nothing is sent until you send it.'**
+  String get loxReportTip;
+
+  /// No description provided for @loxCheckService.
+  ///
+  /// In en, this message translates to:
+  /// **'LoxCloud service'**
+  String get loxCheckService;
+
+  /// No description provided for @loxCheckCore.
+  ///
+  /// In en, this message translates to:
+  /// **'Core'**
+  String get loxCheckCore;
+
+  /// No description provided for @loxCheckPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get loxCheckPlan;
+
+  /// No description provided for @loxCheckConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection through the proxy'**
+  String get loxCheckConnection;
+
+  /// No description provided for @loxCheckPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'Working'**
+  String get loxCheckPassed;
+
+  /// No description provided for @loxCheckSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked: it is not in use.'**
+  String get loxCheckSkipped;
+
+  /// No description provided for @loxAdviceService.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not be reached. Check this device’s network.'**
+  String get loxAdviceService;
+
+  /// No description provided for @loxAdviceCore.
+  ///
+  /// In en, this message translates to:
+  /// **'Not running. Restart the app.'**
+  String get loxAdviceCore;
+
+  /// No description provided for @loxAdvicePlan.
+  ///
+  /// In en, this message translates to:
+  /// **'No plan can be used right now. See the plans page.'**
+  String get loxAdvicePlan;
+
+  /// No description provided for @loxAdviceConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'The current server does not respond. Choose another one.'**
+  String get loxAdviceConnection;
+
+  /// No description provided for @loxPlanName.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan name'**
+  String get loxPlanName;
+
+  /// No description provided for @loxPlanRenamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan renamed.'**
+  String get loxPlanRenamed;
+
+  /// No description provided for @loxAskAboutPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about this plan'**
+  String get loxAskAboutPlan;
+
+  /// No description provided for @loxRequestTrend.
+  ///
+  /// In en, this message translates to:
+  /// **'Request trend'**
+  String get loxRequestTrend;
+
+  /// No description provided for @loxRequestTrendTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts the requests this plan made on every device. It does not measure traffic.'**
+  String get loxRequestTrendTip;
+
+  /// No description provided for @loxRequestCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 request} other{{count} requests}}'**
+  String loxRequestCount(num count);
+
+  /// No description provided for @loxLastDay.
+  ///
+  /// In en, this message translates to:
+  /// **'24 hours'**
+  String get loxLastDay;
+
+  /// No description provided for @loxLastDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String loxLastDays(num count);
+
+  /// No description provided for @loxTopNodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Most used nodes'**
+  String get loxTopNodes;
 }
 
 class _AppLocalizationsDelegate

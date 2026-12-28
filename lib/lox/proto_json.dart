@@ -77,3 +77,9 @@ DateTime? protoTimestamp(Object? value) {
           parsed.microsecond,
         );
 }
+
+DateTime? protoUnixTime(Object? value) {
+  final seconds = protoInt64(value);
+  if (seconds == null || seconds <= 0) return null;
+  return DateTime.fromMillisecondsSinceEpoch(seconds * 1000, isUtc: true);
+}
