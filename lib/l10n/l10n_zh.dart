@@ -5345,6 +5345,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get loxBuyPlan => '充值 / 购买套餐';
 
   @override
+  String get loxManageOrders => '管理订单';
+
+  @override
+  String get loxPlanNotSynced => '尚未同步，刷新套餐后即可使用。';
+
+  @override
   String get loxStatusActive => '使用中';
 
   @override

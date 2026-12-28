@@ -5398,6 +5398,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get loxBuyPlan => 'チャージ / プランを購入';
 
   @override
+  String get loxManageOrders => '注文を管理';
+
+  @override
+  String get loxPlanNotSynced => 'まだ同期されていません。プランを再読み込みすると使えます。';
+
+  @override
   String get loxStatusActive => '利用中';
 
   @override

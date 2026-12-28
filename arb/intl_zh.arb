@@ -1633,6 +1633,8 @@
   "loxRefreshPlans": "刷新套餐",
   "loxRefreshing": "正在刷新…",
   "loxBuyPlan": "充值 / 购买套餐",
+  "loxManageOrders": "管理订单",
+  "loxPlanNotSynced": "尚未同步，刷新套餐后即可使用。",
   "loxStatusActive": "使用中",
   "loxStatusCancelled": "已取消",
   "loxStatusExpired": "已过期",

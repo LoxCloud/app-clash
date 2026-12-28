@@ -1633,6 +1633,8 @@
   "loxRefreshPlans": "Обновить тарифы",
   "loxRefreshing": "Обновление…",
   "loxBuyPlan": "Пополнить / купить тариф",
+  "loxManageOrders": "Управление заказами",
+  "loxPlanNotSynced": "Ещё не синхронизирован. Обновите тарифы, чтобы использовать его.",
   "loxStatusActive": "Активен",
   "loxStatusCancelled": "Отменён",
   "loxStatusExpired": "Истёк",

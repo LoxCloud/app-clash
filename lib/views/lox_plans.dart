@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/lox/lox.dart';
+import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -57,6 +58,14 @@ class LoxPlansView extends ConsumerWidget {
     final active = state.activeOrders.toList();
     final inactive = state.inactiveOrders.toList();
     final payment = ref.watch(loxConfigProvider).allows('payment');
+    final selectedId = ref.watch(currentProfileIdProvider);
+    final profiles = ref.watch(profilesProvider);
+    // The user can delete a managed profile, which leaves its entry behind.
+    final profileIds = {
+      for (final entry in state.managed)
+        if (profiles.getProfile(entry.profileId) != null)
+          entry.orderId: entry.profileId,
+    };
     return [
       generateSection(
         items: [
@@ -65,7 +74,15 @@ class LoxPlansView extends ConsumerWidget {
             _PlanRow(
               order: order,
               now: now,
-              onTap: () => open(LoxWebPage.orders),
+              synced: profileIds.containsKey(order.id),
+              selected:
+                  selectedId != null && profileIds[order.id] == selectedId,
+              onTap: switch (profileIds[order.id]) {
+                final profileId? =>
+                  () => ref.read(currentProfileIdProvider.notifier).value =
+                      profileId,
+                null => null,
+              },
             ),
           if (state.isEmpty && state.synced)
             ListItem(
@@ -93,6 +110,12 @@ class LoxPlansView extends ConsumerWidget {
                     ref.read(loxOrderStateProvider.notifier).refresh(),
                   ),
           ),
+          if (active.isNotEmpty)
+            ListItem(
+              title: Text(l10n.loxManageOrders),
+              trailing: const GlyphIcon(AppGlyphs.openExternal),
+              onTap: () => open(LoxWebPage.orders),
+            ),
           if (payment)
             ListItem(
               title: Text(l10n.loxBuyPlan),
@@ -121,11 +144,21 @@ String _nameOf(LoxOrder order) =>
     order.label.isEmpty ? 'LoxCloud #${order.id}' : order.label;
 
 class _PlanRow extends StatelessWidget {
-  const _PlanRow({required this.order, required this.now, required this.onTap});
+  const _PlanRow({
+    required this.order,
+    required this.now,
+    required this.synced,
+    required this.selected,
+    required this.onTap,
+  });
 
   final LoxOrder order;
   final DateTime now;
-  final VoidCallback onTap;
+
+  /// Whether the order has a profile to connect through.
+  final bool synced;
+  final bool selected;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -134,7 +167,7 @@ class _PlanRow extends StatelessWidget {
     final exhausted = traffic.isExhausted;
     final metaStyle = AppTextStyle.footnote.of(context).toLight;
     final warningColor = context.colorScheme.error;
-    return ListItem(
+    final row = ListItem(
       title: Text(_nameOf(order)),
       alignment: ListRowAlignment.top,
       subtitle: Column(
@@ -163,10 +196,15 @@ class _PlanRow extends StatelessWidget {
                 ? metaStyle.copyWith(color: warningColor)
                 : metaStyle,
           ),
+          if (!synced) ...[
+            const SizedBox(height: 4),
+            Text(context.appLocalizations.loxPlanNotSynced, style: metaStyle),
+          ],
         ],
       ),
-      trailing: const GlyphIcon(AppGlyphs.openExternal),
+      trailing: selected ? const SelectionCheck() : null,
       onTap: onTap,
     );
+    return Semantics(selected: selected, child: row);
   }
 }

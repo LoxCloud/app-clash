@@ -1633,6 +1633,8 @@
   "loxRefreshPlans": "Actualiser les forfaits",
   "loxRefreshing": "Actualisation…",
   "loxBuyPlan": "Recharger / acheter un forfait",
+  "loxManageOrders": "Gérer les commandes",
+  "loxPlanNotSynced": "Pas encore synchronisé. Actualisez les forfaits pour l’utiliser.",
   "loxStatusActive": "Actif",
   "loxStatusCancelled": "Annulé",
   "loxStatusExpired": "Expiré",

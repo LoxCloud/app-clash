@@ -5708,6 +5708,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get loxBuyPlan => 'Recharger / acheter un forfait';
 
   @override
+  String get loxManageOrders => 'Gérer les commandes';
+
+  @override
+  String get loxPlanNotSynced =>
+      'Pas encore synchronisé. Actualisez les forfaits pour l’utiliser.';
+
+  @override
   String get loxStatusActive => 'Actif';
 
   @override

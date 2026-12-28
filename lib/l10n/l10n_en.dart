@@ -5649,6 +5649,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loxBuyPlan => 'Top up / buy a plan';
 
   @override
+  String get loxManageOrders => 'Manage orders';
+
+  @override
+  String get loxPlanNotSynced => 'Not synced yet. Refresh plans to use it.';
+
+  @override
   String get loxStatusActive => 'Active';
 
   @override

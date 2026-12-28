@@ -1,11 +1,13 @@
 import 'package:fl_clash/lox/lox.dart';
-import 'package:fl_clash/providers/state.dart';
+import 'package:fl_clash/models/models.dart';
+import 'package:fl_clash/providers/providers.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'signed_out_lox.dart';
 import 'test_app.dart';
+import 'test_profiles.dart';
 
 /// A repository whose session is already in place, so the page renders the
 /// signed-in branch without a request.
@@ -56,6 +58,9 @@ final class _SeededOrderState extends LoxOrderController {
 
   @override
   Future<void> refresh() async {}
+
+  @override
+  Future<void> loadManaged() async {}
 }
 
 /// A news state that never loads, for the same reason.
@@ -79,11 +84,13 @@ Future<ProviderContainer> pumpLoxPage(
   LoxNewsState newsState = const LoxNewsState(loaded: true),
   DateTime Function()? clock,
   bool proxyRunning = false,
+  List<Profile> profiles = const [],
   required Widget page,
 }) async {
   final container = ProviderContainer(
     overrides: [
       ...quietLoxClient,
+      profilesProvider.overrideWith(() => TestProfiles(profiles)),
       loxTokenStoreProvider.overrideWithValue(InMemoryLoxTokenStore()),
       loxApiClientProvider.overrideWith(
         (ref) => LoxApiClient(baseUrl: Uri.parse('http://127.0.0.1:9')),
