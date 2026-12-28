@@ -1,28 +1,19 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
-import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
-import 'package:fl_clash/views/about.dart';
 import 'package:fl_clash/views/access.dart';
-import 'package:fl_clash/views/backup_and_restore.dart';
-import 'package:fl_clash/views/config/general.dart';
-import 'package:fl_clash/views/hotkey.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'config/dns.dart';
-import 'package:fl_clash/lox/auth/lox_auth_providers.dart';
-
 import 'config/mitm.dart';
 import 'config/network.dart';
 import 'config/tailscale.dart';
 import 'developer.dart';
-import 'lox_account.dart';
-import 'disclaimer.dart';
-import 'theme.dart';
+import 'lox_connection.dart';
 
 class ToolsView extends ConsumerStatefulWidget {
   const ToolsView({super.key});
@@ -55,17 +46,6 @@ class _ToolViewState extends ConsumerState<ToolsView> {
     );
   }
 
-  Widget _getOtherList(bool enableDeveloperMode) {
-    return generateSection(
-      title: context.appLocalizations.other,
-      items: [
-        const _DisclaimerItem(),
-        if (enableDeveloperMode) const _DeveloperItem(),
-        const _InfoItem(),
-      ],
-    );
-  }
-
   Widget _getCoreList() {
     return generateSection(
       title: context.appLocalizations.coreGroup,
@@ -74,19 +54,6 @@ class _ToolViewState extends ConsumerState<ToolsView> {
         const _DnsItem(),
         if (system.isAndroid) const _AccessItem(),
         const TailscaleEntry(),
-      ],
-    );
-  }
-
-  Widget _getSettingList() {
-    return generateSection(
-      title: context.appLocalizations.settings,
-      items: [
-        const _LocaleItem(),
-        const _ThemeItem(),
-        if (system.isDesktop) const _HotkeyItem(),
-        const _BackupItem(),
-        const _GeneralItem(),
       ],
     );
   }
@@ -102,14 +69,17 @@ class _ToolViewState extends ConsumerState<ToolsView> {
     final items = [
       if (navigation.isNotEmpty)
         generateSection(items: navigation.map(_buildNavigationMenuItem)),
-      const _LoxAccountItem(),
       _getCoreList(),
       const MitmSection(),
-      _getSettingList(),
-      _getOtherList(developerMode),
+      generateSection(
+        items: [
+          const _ApiAddressItem(),
+          if (developerMode) const _DeveloperItem(),
+        ],
+      ),
     ];
     return Scaffold(
-      title: context.appLocalizations.tools,
+      title: context.appLocalizations.advancedSettings,
       isLoading: ref.watch(loadingProvider(LoadingTag.mitm)),
       body: Builder(
         builder: (context) => SectionsView.builder(
@@ -124,78 +94,6 @@ class _ToolViewState extends ConsumerState<ToolsView> {
   }
 }
 
-class _LocaleItem extends ConsumerWidget {
-  const _LocaleItem();
-
-  String _getLocaleString(BuildContext context, Locale? locale) {
-    if (locale == null) return context.appLocalizations.defaultText;
-    return locale.label;
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final locale = ref.watch(
-      appSettingProvider.select((state) => state.locale),
-    );
-    final currentLocale = getLocaleForString(locale);
-    return ListItem<Locale?>.options(
-      leading: const GlyphIcon(AppGlyphs.language),
-      title: Text(context.appLocalizations.language),
-      options: [null, ...AppLocalizations.supportedLocales],
-      onChanged: (Locale? locale) {
-        ref
-            .read(appSettingProvider.notifier)
-            .update((state) => state.copyWith(locale: locale?.toString()));
-      },
-      textBuilder: (locale) => _getLocaleString(context, locale),
-      value: currentLocale == null
-          ? null
-          : basicLocaleListResolution([
-              currentLocale,
-            ], AppLocalizations.supportedLocales),
-    );
-  }
-}
-
-class _ThemeItem extends StatelessWidget {
-  const _ThemeItem();
-
-  @override
-  Widget build(BuildContext context) {
-    return ListItem.open(
-      leading: const GlyphIcon(AppGlyphs.paintbrush),
-      title: Text(context.appLocalizations.theme),
-      widget: const ThemeView(),
-    );
-  }
-}
-
-class _BackupItem extends StatelessWidget {
-  const _BackupItem();
-
-  @override
-  Widget build(BuildContext context) {
-    return ListItem.open(
-      leading: const GlyphIcon(AppGlyphs.backupRestore),
-      title: Text(context.appLocalizations.backupAndRestore),
-      widget: const BackupAndRestore(),
-    );
-  }
-}
-
-class _HotkeyItem extends StatelessWidget {
-  const _HotkeyItem();
-
-  @override
-  Widget build(BuildContext context) {
-    return ListItem.open(
-      leading: const GlyphIcon(AppGlyphs.keyboard),
-      title: Text(context.appLocalizations.hotkeyManagement),
-      widget: const HotKeyView(),
-    );
-  }
-}
-
 class _AccessItem extends StatelessWidget {
   const _AccessItem();
 
@@ -205,19 +103,6 @@ class _AccessItem extends StatelessWidget {
       leading: const GlyphIcon(AppGlyphs.appsList),
       title: Text(context.appLocalizations.accessControl),
       widget: const AccessView(),
-    );
-  }
-}
-
-class _GeneralItem extends StatelessWidget {
-  const _GeneralItem();
-
-  @override
-  Widget build(BuildContext context) {
-    return ListItem.open(
-      leading: const GlyphIcon(AppGlyphs.settings),
-      title: Text(context.appLocalizations.general),
-      widget: const GeneralView(),
     );
   }
 }
@@ -249,54 +134,15 @@ class _DnsItem extends StatelessWidget {
   }
 }
 
-class _DisclaimerItem extends StatelessWidget {
-  const _DisclaimerItem();
+class _ApiAddressItem extends StatelessWidget {
+  const _ApiAddressItem();
 
   @override
   Widget build(BuildContext context) {
     return ListItem.open(
-      leading: const GlyphIcon(AppGlyphs.gavel),
-      title: Text(context.appLocalizations.disclaimer),
-      widget: const DisclaimerView(),
-    );
-  }
-}
-
-class _InfoItem extends StatelessWidget {
-  const _InfoItem();
-
-  @override
-  Widget build(BuildContext context) {
-    return ListItem.open(
-      leading: const GlyphIcon(AppGlyphs.info),
-      title: Text(context.appLocalizations.about),
-      widget: const AboutView(),
-    );
-  }
-}
-
-/// The LoxCloud account entry, above the local tools: it is the one thing on
-/// this page that belongs to the service rather than to the device.
-class _LoxAccountItem extends ConsumerWidget {
-  const _LoxAccountItem();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final auth = ref.watch(loxAuthStateProvider).value;
-    final repository = ref.watch(loxAuthRepositoryProvider);
-    final loggedIn = auth?.isLoggedIn ?? repository.isLoggedIn;
-    final user = auth?.user ?? repository.user;
-    return generateSection(
-      items: [
-        ListItem.open(
-          leading: const GlyphIcon(AppGlyphs.link),
-          title: const Text('LoxCloud'),
-          subtitle: Text(
-            loggedIn ? (user?.email ?? 'Signed in') : 'Not signed in',
-          ),
-          widget: const LoxAccountView(),
-        ),
-      ],
+      leading: const GlyphIcon(AppGlyphs.link),
+      title: Text(context.appLocalizations.loxApiAddress),
+      widget: const LoxConnectionView(),
     );
   }
 }

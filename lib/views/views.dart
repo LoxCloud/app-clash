@@ -6,6 +6,8 @@ export 'dashboard/dashboard.dart';
 export 'developer.dart';
 export 'disclaimer.dart';
 export 'logs.dart';
+export 'lox_account.dart';
+export 'lox_plans.dart';
 export 'profiles/profiles.dart';
 export 'proxies/proxies.dart';
 export 'resources.dart';

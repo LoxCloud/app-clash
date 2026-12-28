@@ -40,6 +40,7 @@ import '../helpers/fake_desktop_window.dart';
 import '../helpers/glyph_finders.dart';
 import '../helpers/host_scaffold.dart';
 import '../helpers/mitm_fakes.dart';
+import '../helpers/profiles_destination.dart';
 import '../helpers/test_app.dart';
 import '../helpers/test_profiles.dart';
 import '../plugins/code_forge/support.dart';
@@ -72,7 +73,7 @@ void main() {
               ),
               NavigationItem(
                 glyph: AppGlyphs.tools,
-                label: PageLabel.tools,
+                label: PageLabel.account,
                 builder: (_) => const SizedBox.shrink(),
               ),
             ],
@@ -150,7 +151,7 @@ void main() {
                 ),
                 NavigationItem(
                   glyph: AppGlyphs.tools,
-                  label: PageLabel.tools,
+                  label: PageLabel.account,
                   builder: (_) => const SizedBox.shrink(),
                 ),
               ],
@@ -266,7 +267,7 @@ void main() {
               ),
               NavigationItem(
                 glyph: AppGlyphs.tools,
-                label: PageLabel.tools,
+                label: PageLabel.account,
                 builder: (_) => const SizedBox.shrink(),
               ),
             ],
@@ -310,7 +311,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(tester.getSize(sidebar).width, 48);
-    expect(find.text('Tools'), findsNWidgets(2));
+    expect(find.text('Account'), findsNWidgets(2));
     expect(container.read(appSettingProvider).sidebarExpanded, isTrue);
     expect(tester.takeException(), isNull);
   });
@@ -330,13 +331,11 @@ void main() {
           profilesProvider.overrideWith(() => _HomeTestProfiles([profile])),
           currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
           versionProvider.overrideWithBuild((_, _) => 15),
+          profilesDestination,
         ],
       );
       addTearDown(container.dispose);
       globalState.container = container;
-      container
-          .read(currentPageLabelProvider.notifier)
-          .toPage(PageLabel.profiles);
 
       await tester.pumpWidget(
         UncontrolledProviderScope(
@@ -515,8 +514,8 @@ void main() {
               ),
               NavigationItem(
                 glyph: AppGlyphs.tools,
-                label: PageLabel.tools,
-                builder: (_) => page('tools'),
+                label: PageLabel.account,
+                builder: (_) => page('account'),
               ),
               NavigationItem(
                 glyph: AppGlyphs.proxies,
@@ -547,9 +546,9 @@ void main() {
 
     await tester.tap(_glyph(AppGlyphs.tools));
     await tester.pumpAndSettle();
-    expect(container.read(currentPageLabelProvider), PageLabel.tools);
+    expect(container.read(currentPageLabelProvider), PageLabel.account);
     expect(navBar().selectedIndex, 2);
-    expect(find.text('page:tools'), findsOneWidget);
+    expect(find.text('page:account'), findsOneWidget);
 
     bool focusInNav() {
       final context = FocusManager.instance.primaryFocus?.context;
@@ -674,7 +673,7 @@ void main() {
     final dashboard = item(AppGlyphs.dashboard, PageLabel.dashboard);
     final proxies = item(AppGlyphs.proxies, PageLabel.proxies);
     final profiles = item(AppGlyphs.profiles, PageLabel.profiles);
-    final tools = item(AppGlyphs.tools, PageLabel.tools);
+    final tools = item(AppGlyphs.tools, PageLabel.account);
     final container = ProviderContainer(
       overrides: [
         navigationItemsStateProvider.overrideWith(
@@ -705,7 +704,7 @@ void main() {
     items.set([dashboard, proxies, profiles, tools]);
     await tester.pumpAndSettle();
 
-    final page = find.text('page:tools');
+    final page = find.text('page:account');
     expect(page.hitTestable(), findsOneWidget);
     expect(
       (tester
@@ -726,63 +725,57 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets(
-    'the page on screen keeps its state when capture moves its item',
-    (tester) async {
-      tester.view.physicalSize = const Size(1200, 800);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+  testWidgets('the page on screen keeps its state when its item moves', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
 
-      List<NavigationItem> items({required bool capturing}) => [
-        for (final item in navigation.getItems(
-          hasProxies: true,
-          capturing: capturing,
-        ))
-          item.copyWith(
-            builder: (_) => Center(child: _TapCounter(label: item.label)),
-          ),
-      ];
-      final container = ProviderContainer(
-        overrides: [
-          navigationItemsStateProvider.overrideWith(
-            (ref) => NavigationItemsState(
-              value: ref.watch(_navigationItemsProvider),
-            ),
-          ),
-        ],
-      );
-      addTearDown(container.dispose);
-      globalState.container = container;
-      container.read(viewSizeProvider.notifier).value = const Size(1200, 800);
-      final shown = container.read(_navigationItemsProvider.notifier)
-        ..set(items(capturing: false));
-      container
-          .read(currentPageLabelProvider.notifier)
-          .toPage(PageLabel.requests);
-
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: const TestApp(includeNavigatorKey: false, child: HomePage()),
+    List<NavigationItem> items({required bool moved}) => [
+      for (final item
+          in moved ? navigation.getItems().reversed : navigation.getItems())
+        item.copyWith(
+          builder: (_) => Center(child: _TapCounter(label: item.label)),
         ),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('requests:0'));
-      await tester.pump();
+    ];
+    final container = ProviderContainer(
+      overrides: [
+        navigationItemsStateProvider.overrideWith(
+          (ref) =>
+              NavigationItemsState(value: ref.watch(_navigationItemsProvider)),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    globalState.container = container;
+    container.read(viewSizeProvider.notifier).value = const Size(1200, 800);
+    final shown = container.read(_navigationItemsProvider.notifier)
+      ..set(items(moved: false));
+    container.read(currentPageLabelProvider.notifier).toPage(PageLabel.plans);
 
-      for (final capturing in [true, false]) {
-        shown.set(items(capturing: capturing));
-        await tester.pumpAndSettle();
-        expect(
-          find.text('requests:1').hitTestable(),
-          findsOneWidget,
-          reason: 'capturing: $capturing',
-        );
-        expect(tester.takeException(), isNull);
-      }
-    },
-  );
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const TestApp(includeNavigatorKey: false, child: HomePage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('plans:0'));
+    await tester.pump();
+
+    for (final moved in [true, false]) {
+      shown.set(items(moved: moved));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('plans:1').hitTestable(),
+        findsOneWidget,
+        reason: 'moved: $moved',
+      );
+      expect(tester.takeException(), isNull);
+    }
+  });
 
   testWidgets('a non-floating bottom bar leaves the page no bottom inset', (
     tester,
@@ -811,8 +804,8 @@ void main() {
               ),
               NavigationItem(
                 glyph: AppGlyphs.tools,
-                label: PageLabel.tools,
-                builder: (_) => page('tools'),
+                label: PageLabel.account,
+                builder: (_) => page('account'),
               ),
             ],
           ),
@@ -839,7 +832,7 @@ void main() {
 
     await tester.tap(_glyph(AppGlyphs.tools));
     await tester.pumpAndSettle();
-    expect(container.read(currentPageLabelProvider), PageLabel.tools);
+    expect(container.read(currentPageLabelProvider), PageLabel.account);
     expect(
       tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
       1,
@@ -851,8 +844,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(NavigationBar), findsNothing);
     expect(find.byType(FloatingNavigationBar), findsOneWidget);
-    expect(find.textContaining('page:tools inset:'), findsOneWidget);
-    expect(find.text('page:tools inset:0.0'), findsNothing);
+    expect(find.textContaining('page:account inset:'), findsOneWidget);
+    expect(find.text('page:account inset:0.0'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -873,7 +866,7 @@ void main() {
             value: [
               for (final (glyph, label) in [
                 (AppGlyphs.dashboard, PageLabel.dashboard),
-                (AppGlyphs.tools, PageLabel.tools),
+                (AppGlyphs.tools, PageLabel.account),
               ])
                 NavigationItem(
                   glyph: glyph,
@@ -936,8 +929,8 @@ void main() {
               ),
               NavigationItem(
                 glyph: AppGlyphs.tools,
-                label: PageLabel.tools,
-                builder: (_) => const Text('page:tools'),
+                label: PageLabel.account,
+                builder: (_) => const Text('page:account'),
               ),
             ],
           ),
@@ -960,7 +953,7 @@ void main() {
     await tester.pump();
     final start = tester.getTopLeft(find.text('page:dashboard')).dx;
 
-    container.read(currentPageLabelProvider.notifier).toPage(PageLabel.tools);
+    container.read(currentPageLabelProvider.notifier).toPage(PageLabel.account);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 60));
 
@@ -978,10 +971,10 @@ void main() {
                 as FadeSnapshotPainter)
             .opacity;
     expect(tester.getTopLeft(find.text('page:dashboard')).dx, start);
-    expect(tester.getTopLeft(find.text('page:tools')).dx, start);
+    expect(tester.getTopLeft(find.text('page:account')).dx, start);
     expect(opacityOf('page:dashboard'), inExclusiveRange(0, 1));
     expect(
-      opacityOf('page:dashboard') + opacityOf('page:tools'),
+      opacityOf('page:dashboard') + opacityOf('page:account'),
       moreOrLessEquals(1),
     );
     expect(
@@ -1025,8 +1018,8 @@ void main() {
     expect(opacityLayers, 0);
 
     await tester.pumpAndSettle();
-    expect(container.read(currentPageLabelProvider), PageLabel.tools);
-    expect(tester.getTopLeft(find.text('page:tools')).dx, start);
+    expect(container.read(currentPageLabelProvider), PageLabel.account);
+    expect(tester.getTopLeft(find.text('page:account')).dx, start);
     expect(tester.takeException(), isNull);
   });
 
@@ -1142,8 +1135,8 @@ void main() {
                 ),
                 NavigationItem(
                   glyph: AppGlyphs.tools,
-                  label: PageLabel.tools,
-                  builder: (_) => const Text('page:tools'),
+                  label: PageLabel.account,
+                  builder: (_) => const Text('page:account'),
                 ),
               ],
             ),
@@ -1179,17 +1172,19 @@ void main() {
 
       expect(snapshots('page:dashboard'), isFalse);
 
-      container.read(currentPageLabelProvider.notifier).toPage(PageLabel.tools);
+      container
+          .read(currentPageLabelProvider.notifier)
+          .toPage(PageLabel.account);
       await tester.pump();
       expect(tester.getTopLeft(find.text('page:dashboard')).dx, 0);
       expect(snapshots('page:dashboard'), isTrue);
 
       await tester.pump(const Duration(milliseconds: 60));
       expect(snapshots('page:dashboard'), isTrue);
-      expect(snapshots('page:tools'), isTrue);
+      expect(snapshots('page:account'), isTrue);
 
       await tester.pumpAndSettle();
-      expect(snapshots('page:tools'), isFalse);
+      expect(snapshots('page:account'), isFalse);
       expect(tester.takeException(), isNull);
     });
   }
@@ -1216,7 +1211,7 @@ void main() {
               ),
               NavigationItem(
                 glyph: AppGlyphs.tools,
-                label: PageLabel.tools,
+                label: PageLabel.account,
                 builder: (_) => const ToolsView(),
               ),
             ],
@@ -1235,7 +1230,7 @@ void main() {
       ),
     );
     await tester.pump();
-    container.read(currentPageLabelProvider.notifier).toPage(PageLabel.tools);
+    container.read(currentPageLabelProvider.notifier).toPage(PageLabel.account);
     await tester.pumpAndSettle();
 
     final primary = PrimaryScrollController.of(
@@ -1266,7 +1261,7 @@ void main() {
                 (AppGlyphs.dashboard, PageLabel.dashboard),
                 (AppGlyphs.proxies, PageLabel.proxies),
                 (AppGlyphs.profiles, PageLabel.profiles),
-                (AppGlyphs.tools, PageLabel.tools),
+                (AppGlyphs.tools, PageLabel.account),
               ])
                 NavigationItem(
                   glyph: glyph,
@@ -1294,16 +1289,16 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('page:dashboard'), findsOneWidget);
-    expect(find.text('page:tools'), findsOneWidget);
+    expect(find.text('page:account'), findsOneWidget);
 
     await tester.pumpAndSettle();
     expect(find.text('page:dashboard'), findsNothing);
-    expect(find.text('page:tools'), findsOneWidget);
+    expect(find.text('page:account'), findsOneWidget);
 
     await tester.tap(_glyph(AppGlyphs.dashboard));
     await tester.pumpAndSettle();
     expect(find.text('page:dashboard'), findsOneWidget);
-    expect(inits.toSet(), {PageLabel.dashboard, PageLabel.tools});
+    expect(inits.toSet(), {PageLabel.dashboard, PageLabel.account});
     expect(tester.takeException(), isNull);
   });
 
@@ -1336,7 +1331,7 @@ void main() {
               ),
               NavigationItem(
                 glyph: AppGlyphs.tools,
-                label: PageLabel.tools,
+                label: PageLabel.account,
                 builder: (_) => const SizedBox.shrink(),
               ),
             ],
@@ -1406,7 +1401,7 @@ void main() {
               ),
               NavigationItem(
                 glyph: AppGlyphs.tools,
-                label: PageLabel.tools,
+                label: PageLabel.account,
                 builder: (_) => const SizedBox.shrink(),
               ),
             ],
@@ -1528,7 +1523,7 @@ void main() {
               ),
               NavigationItem(
                 glyph: AppGlyphs.tools,
-                label: PageLabel.tools,
+                label: PageLabel.account,
                 builder: (_) => const SizedBox.shrink(),
               ),
             ],
@@ -1607,7 +1602,7 @@ void main() {
                 ?desktopItem,
                 NavigationItem(
                   glyph: AppGlyphs.tools,
-                  label: PageLabel.tools,
+                  label: PageLabel.account,
                   builder: (_) => const SizedBox.shrink(),
                 ),
               ],
@@ -2496,7 +2491,7 @@ void main() {
             .read(currentNavigationItemsStateProvider)
             .value
             .map((item) => item.label),
-        [PageLabel.dashboard, PageLabel.tools],
+        [PageLabel.dashboard, PageLabel.account],
       );
       expect(find.text('second').hitTestable(), findsOneWidget);
       expect(focus.canRequestFocus, isFalse);
@@ -2614,7 +2609,7 @@ void main() {
       expect(find.byType(FloatingNavigationBar), findsOneWidget);
       await tester.tap(_glyph(AppGlyphs.tools));
       await tester.pumpAndSettle();
-      expect(container.read(shownPageLabelProvider), PageLabel.tools);
+      expect(container.read(shownPageLabelProvider), PageLabel.account);
     });
   });
 

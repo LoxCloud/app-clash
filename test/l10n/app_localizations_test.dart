@@ -9,7 +9,7 @@ void main() {
       final appLocalizations = loadAppLocalizations(locale);
 
       expect(currentAppLocalizations.localeName, appLocalizations.localeName);
-      expect(appLocalizations.dashboard, isNotEmpty);
+      expect(appLocalizations.navConnect, isNotEmpty);
       expect(appLocalizations.proxies, isNotEmpty);
       expect(appLocalizations.settings, isNotEmpty);
       expect(appLocalizations.secondsCount(30), contains('30'));

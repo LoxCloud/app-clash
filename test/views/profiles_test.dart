@@ -197,7 +197,7 @@ void main() {
                     ),
                     NavigationItem(
                       glyph: AppGlyphs.tools,
-                      label: PageLabel.tools,
+                      label: PageLabel.account,
                       builder: (_) => const Text('other page'),
                     ),
                   ],
@@ -249,7 +249,7 @@ void main() {
             );
           }
           final pages = container.read(currentPageLabelProvider.notifier);
-          pages.toPage(PageLabel.tools);
+          pages.toPage(PageLabel.account);
           await tester.pumpAndSettle();
           expect(find.text('other page'), findsOneWidget);
           expect(download.started, [if (submitted) profile.id]);

@@ -102,7 +102,7 @@ void main() {
               ),
               NavigationItem(
                 glyph: AppGlyphs.tools,
-                label: PageLabel.tools,
+                label: PageLabel.account,
                 builder: (_) => const SizedBox.shrink(),
               ),
             ],

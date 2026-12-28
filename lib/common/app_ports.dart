@@ -40,12 +40,10 @@ abstract interface class TrayPort {
 }
 
 abstract interface class NavigationPort {
-  List<NavigationItem> getItems({
-    bool openLogs,
-    bool hasProxies,
-    bool capturing,
-    bool trafficStatistics,
-  });
+  List<NavigationItem> getItems({bool openLogs});
+
+  /// Opens the profiles page in the account tab, or closes what covers it.
+  void showProfiles();
 
   Future<void> editProfile(BuildContext context, Profile profile);
 }

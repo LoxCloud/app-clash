@@ -1025,6 +1025,17 @@ reject what it leaves out. The app-wide DNS page is that case, a few keys laid o
 profile, so only the profile's DNS spec mixes in `OverrideQuickEdit`. So is the custom profile's TUN page: it picks a
 few keys of a `tun` section the network settings own, so its spec does not mix in `OverrideQuickEdit`.
 
+## Home Destinations
+
+The bottom bar and the sidebar hold the same four destinations at every width: `dashboard`, `proxies`, `plans` and
+`account` (`getItems` in `lib/views/navigation.dart`). None comes or goes with the state of the app. Every other page,
+the profiles included, is a `more` or `moreFull` item listed by `ToolsView`, the advanced settings opened from the
+account tab. Code that has to bring the profiles page up, such as an import, selects the account tab and calls
+`NavigationPort.showProfiles`, since `toPage` only shows destinations in the bar.
+
+The stored LoxCloud session is restored by `loxSessionRestoreProvider`, which every page that shows the account
+watches; a page does not call `restore()` itself.
+
 ## Where A Route Opens
 
 On desktop each navigation destination has its own `Navigator` (`_NavigationPage` in `lib/pages/home.dart`). A mobile

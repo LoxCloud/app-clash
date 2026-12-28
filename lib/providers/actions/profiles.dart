@@ -300,8 +300,7 @@ class ProfilesAction extends _$ProfilesAction {
     final platformFile = await globalState.safeRun(picker.pickerFile);
     if (platformFile == null) return;
     final bytes = await platformFile.readBytes();
-    globalState.navigatorKey.currentState?.popUntil((route) => route.isFirst);
-    ref.read(currentPageLabelProvider.notifier).toProfiles();
+    _showProfiles();
     final profile = await globalState.loadingRun(
       tag: LoadingTag.profiles,
       () => _withAgeSecretKey(
@@ -472,10 +471,8 @@ class ProfilesAction extends _$ProfilesAction {
   }
 
   void _showProfiles() {
-    if (globalState.navigatorKey.currentState?.canPop() ?? false) {
-      globalState.navigatorKey.currentState?.popUntil((route) => route.isFirst);
-    }
-    ref.read(currentPageLabelProvider.notifier).value = PageLabel.profiles;
+    ref.read(currentPageLabelProvider.notifier).toPage(PageLabel.account);
+    navigationPort?.showProfiles();
   }
 
   Future<void> addProfileFromLink(

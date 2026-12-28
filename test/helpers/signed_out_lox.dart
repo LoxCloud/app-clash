@@ -1,0 +1,13 @@
+import 'package:fl_clash/lox/lox.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+final class _NoNews extends LoxNewsController {
+  @override
+  LoxNewsState build() => const LoxNewsState(loaded: true);
+}
+
+/// A signed-out account that makes no request and reads no keystore.
+final signedOutLox = <Override>[
+  loxTokenStoreProvider.overrideWithValue(InMemoryLoxTokenStore()),
+  loxNewsStateProvider.overrideWith(_NoNews.new),
+];

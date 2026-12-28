@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:fl_clash/common/common.dart';
@@ -157,6 +158,14 @@ class LoxOrderController extends Notifier<LoxOrderState> {
 
 final loxOrderStateProvider =
     NotifierProvider<LoxOrderController, LoxOrderState>(LoxOrderController.new);
+
+/// Restores the stored session once for every page that shows the account, and
+/// again when a new API address rebuilds the repository.
+final loxSessionRestoreProvider = FutureProvider<void>((ref) async {
+  final user = await ref.watch(loxAuthRepositoryProvider).restore();
+  if (user == null || !ref.mounted) return;
+  unawaited(ref.read(loxOrderStateProvider.notifier).refresh());
+}, retry: (_, _) => null);
 
 /// Wires the app's session-end cleanup and its managed-subscription port.
 ///

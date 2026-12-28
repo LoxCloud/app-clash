@@ -6,6 +6,7 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/config/general.dart';
+import 'package:fl_clash/views/lox_account.dart';
 import 'package:fl_clash/views/navigation.dart';
 import 'package:fl_clash/views/tools.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -16,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/glyph_finders.dart';
 import '../helpers/mitm_fakes.dart';
+import '../helpers/signed_out_lox.dart';
 import '../helpers/test_app.dart';
 import '../helpers/test_profiles.dart';
 
@@ -48,7 +50,7 @@ void main() {
                 ),
                 NavigationItem(
                   glyph: AppGlyphs.tools,
-                  label: PageLabel.tools,
+                  label: PageLabel.account,
                   builder: (_) => const SizedBox.shrink(),
                 ),
               ],
@@ -116,7 +118,7 @@ void main() {
                 ),
                 NavigationItem(
                   glyph: AppGlyphs.tools,
-                  label: PageLabel.tools,
+                  label: PageLabel.account,
                   builder: (_) => const ToolsView(),
                 ),
               ],
@@ -127,7 +129,9 @@ void main() {
       addTearDown(container.dispose);
       globalState.container = container;
       container.read(viewSizeProvider.notifier).value = const Size(500, 800);
-      container.read(currentPageLabelProvider.notifier).toPage(PageLabel.tools);
+      container
+          .read(currentPageLabelProvider.notifier)
+          .toPage(PageLabel.account);
 
       await tester.pumpWidget(
         UncontrolledProviderScope(
@@ -149,7 +153,7 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.byType(ToolsView), findsOneWidget);
       expect(find.byType(NavigationSidebar), findsOneWidget);
-      expect(container.read(currentPageLabelProvider), PageLabel.tools);
+      expect(container.read(currentPageLabelProvider), PageLabel.account);
 
       for (var width = 1180.0; width >= 500; width -= 20) {
         tester.view.physicalSize = Size(width, 800);
@@ -160,7 +164,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 301));
       expect(tester.takeException(), isNull);
       expect(find.byType(ToolsView), findsOneWidget);
-      expect(container.read(currentPageLabelProvider), PageLabel.tools);
+      expect(container.read(currentPageLabelProvider), PageLabel.account);
     },
   );
 
@@ -172,11 +176,15 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      final container = ProviderContainer(overrides: [noMitmCertificate]);
+      final container = ProviderContainer(
+        overrides: [noMitmCertificate, ...signedOutLox],
+      );
       addTearDown(container.dispose);
       globalState.container = container;
       container.read(viewSizeProvider.notifier).value = const Size(1400, 1000);
-      container.read(currentPageLabelProvider.notifier).toPage(PageLabel.tools);
+      container
+          .read(currentPageLabelProvider.notifier)
+          .toPage(PageLabel.account);
 
       await tester.pumpWidget(
         UncontrolledProviderScope(
@@ -236,13 +244,14 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           noMitmCertificate,
+          ...signedOutLox,
           profilesProvider.overrideWith(TestProfiles.new),
           navigationItemsStateProvider.overrideWithValue(
             NavigationItemsState(
               value: navigation
-                  .getItems(openLogs: true, hasProxies: true)
+                  .getItems(openLogs: true)
                   .map(
-                    (item) => item.label == PageLabel.tools
+                    (item) => item.label == PageLabel.account
                         ? item
                         : item.copyWith(
                             builder: (_) => const SizedBox.shrink(),
@@ -270,13 +279,15 @@ void main() {
       );
       await tester.pump();
 
-      final scrollable = find.descendant(
-        of: find.byType(ToolsView),
-        matching: find.byType(Scrollable),
-      );
+      final scrollable = find
+          .descendant(
+            of: find.byType(LoxAccountView),
+            matching: find.byType(Scrollable),
+          )
+          .first;
       ScrollPosition position() =>
           tester.state<ScrollableState>(scrollable).position;
-      await tester.tap(_glyph(AppGlyphs.tools));
+      await tester.tap(_glyph(AppGlyphs.account));
       await tester.pump();
       for (var frame = 0; frame < 40; frame++) {
         await tester.pump(const Duration(milliseconds: 16));
@@ -289,13 +300,13 @@ void main() {
       expect(position().pixels, 0);
       expect(position().maxScrollExtent, greaterThan(0));
 
-      await tester.drag(find.byType(PrismListView), const Offset(0, -80));
+      await tester.drag(find.byType(LoxAccountView), const Offset(0, -80));
       await tester.pumpAndSettle();
       final savedOffset = position().pixels;
       expect(savedOffset, greaterThan(0));
       await tester.tap(_glyph(AppGlyphs.dashboard));
       await tester.pumpAndSettle();
-      await tester.tap(_glyph(AppGlyphs.tools));
+      await tester.tap(_glyph(AppGlyphs.account));
       await tester.pumpAndSettle();
 
       expect(position().pixels, savedOffset);

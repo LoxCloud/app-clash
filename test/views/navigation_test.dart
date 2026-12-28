@@ -1,7 +1,19 @@
+import 'package:fl_clash/common/app_ports.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/models/models.dart';
+import 'package:fl_clash/pages/home.dart';
+import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/navigation.dart';
+import 'package:fl_clash/views/views.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../helpers/mitm_fakes.dart';
+import '../helpers/signed_out_lox.dart';
+import '../helpers/test_app.dart';
+import '../helpers/test_profiles.dart';
 
 void main() {
   testWidgets('no navigation view carries a global key of its own', (
@@ -17,97 +29,74 @@ void main() {
       ),
     );
 
-    final items = navigation.getItems(openLogs: true, hasProxies: true);
+    final items = navigation.getItems(openLogs: true);
 
     for (final item in items) {
       expect(item.builder(context).key, isNot(isA<GlobalKey>()));
     }
   });
 
-  List<PageLabel> labelsFor(
-    NavigationItemMode mode, {
-    bool capturing = false,
-    bool trafficStatistics = true,
-  }) => [
-    for (final item in navigation.getItems(
-      openLogs: true,
-      hasProxies: true,
-      capturing: capturing,
-      trafficStatistics: trafficStatistics,
-    ))
-      if (item.modes.contains(mode)) item.label,
-  ];
+  test('logs are listed only while they are recorded', () {
+    List<PageLabel> listed({required bool openLogs}) => [
+      for (final item in navigation.getItems(openLogs: openLogs))
+        if (item.modes.isNotEmpty) item.label,
+    ];
 
-  test('the desktop sidebar lists requests before proxies while HTTP is '
-      'captured, and after profiles otherwise', () {
-    expect(labelsFor(NavigationItemMode.desktop), [
-      PageLabel.dashboard,
-      PageLabel.proxies,
-      PageLabel.profiles,
-      PageLabel.requests,
-      PageLabel.logs,
-      PageLabel.usage,
-      PageLabel.tools,
-    ]);
-    expect(labelsFor(NavigationItemMode.desktop, capturing: true), [
-      PageLabel.dashboard,
-      PageLabel.requests,
-      PageLabel.proxies,
-      PageLabel.profiles,
-      PageLabel.logs,
-      PageLabel.usage,
-      PageLabel.tools,
-    ]);
+    expect(listed(openLogs: true), contains(PageLabel.logs));
+    expect(listed(openLogs: false), isNot(contains(PageLabel.logs)));
   });
 
-  test('logs sit in the desktop sidebar and the mobile tools list', () {
-    for (final mode in NavigationItemMode.values) {
-      expect(
-        labelsFor(mode).contains(PageLabel.logs),
-        mode == NavigationItemMode.desktop || mode == NavigationItemMode.more,
-        reason: '$mode',
+  for (final size in [const Size(400, 800), const Size(1200, 800)]) {
+    testWidgets('showing the profiles opens one page over the account tab at '
+        '${size.width.toInt()} dp', (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      navigationPort = navigation;
+      addTearDown(() => navigationPort = null);
+      final container = ProviderContainer(
+        overrides: [
+          noMitmCertificate,
+          ...signedOutLox,
+          profilesProvider.overrideWith(TestProfiles.new),
+          navigationItemsStateProvider.overrideWithValue(
+            NavigationItemsState(
+              value: [
+                for (final item in navigation.getItems())
+                  if (item.label == PageLabel.dashboard)
+                    item.copyWith(builder: (_) => const SizedBox())
+                  else
+                    item,
+              ],
+            ),
+          ),
+        ],
       );
-    }
-  });
-
-  test('usage leaves the desktop sidebar while traffic statistics are off', () {
-    for (final mode in NavigationItemMode.values) {
-      expect(
-        labelsFor(mode).contains(PageLabel.usage),
-        mode == NavigationItemMode.desktop || mode == NavigationItemMode.more,
-        reason: 'recording, $mode',
+      addTearDown(container.dispose);
+      globalState.container = container;
+      container.read(viewSizeProvider.notifier).value = size;
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const TestApp(child: HomePage()),
+        ),
       );
-      expect(
-        labelsFor(mode, trafficStatistics: false).contains(PageLabel.usage),
-        mode == NavigationItemMode.more,
-        reason: 'not recording, $mode',
-      );
-    }
-  });
+      await tester.pumpAndSettle();
 
-  test('requests leaves the tools list for the mobile bar only while HTTP '
-      'is captured', () {
-    expect(labelsFor(NavigationItemMode.mobile), [
-      PageLabel.dashboard,
-      PageLabel.proxies,
-      PageLabel.profiles,
-      PageLabel.tools,
-    ]);
-    expect(
-      labelsFor(NavigationItemMode.moreFull),
-      contains(PageLabel.requests),
-    );
+      for (var i = 0; i < 2; i++) {
+        container
+            .read(currentPageLabelProvider.notifier)
+            .toPage(PageLabel.account);
+        navigation.showProfiles();
+        await tester.pumpAndSettle();
+        expect(find.byType(ProfilesView), findsOneWidget);
+      }
 
-    expect(labelsFor(NavigationItemMode.mobile, capturing: true), [
-      PageLabel.dashboard,
-      PageLabel.requests,
-      PageLabel.proxies,
-      PageLabel.profiles,
-      PageLabel.tools,
-    ]);
-    expect(
-      labelsFor(NavigationItemMode.moreFull, capturing: true),
-      isNot(contains(PageLabel.requests)),
-    );
-  });
+      Navigator.of(tester.element(find.byType(ProfilesView))).pop();
+      await tester.pumpAndSettle();
+      expect(find.byType(ProfilesView), findsNothing);
+      expect(find.byType(LoxAccountView), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

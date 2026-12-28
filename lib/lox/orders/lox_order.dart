@@ -1,3 +1,4 @@
+import 'package:fl_clash/common/app_localizations.dart';
 import 'package:fl_clash/lox/lox.dart';
 
 final class LoxOrder {
@@ -110,11 +111,14 @@ enum LoxOrderStatus {
   }
 
   /// The label the account page shows for an inactive order.
-  String get label => switch (this) {
-    active => 'Active',
-    cancelled => 'Cancelled',
-    expired => 'Expired',
-    failed => 'Failed',
-    unknown => 'Unknown',
-  };
+  String get label {
+    final l10n = currentAppLocalizations;
+    return switch (this) {
+      active => l10n.loxStatusActive,
+      cancelled => l10n.loxStatusCancelled,
+      expired => l10n.loxStatusExpired,
+      failed => l10n.loxStatusFailed,
+      unknown => l10n.loxStatusUnknown,
+    };
+  }
 }

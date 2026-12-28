@@ -129,12 +129,6 @@ abstract class AppLocalizations {
   /// **'Direct'**
   String get direct;
 
-  /// No description provided for @dashboard.
-  ///
-  /// In en, this message translates to:
-  /// **'Dashboard'**
-  String get dashboard;
-
   /// No description provided for @proxies.
   ///
   /// In en, this message translates to:
@@ -152,12 +146,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Profiles'**
   String get profiles;
-
-  /// No description provided for @tools.
-  ///
-  /// In en, this message translates to:
-  /// **'Tools'**
-  String get tools;
 
   /// No description provided for @logs.
   ///
@@ -9543,12 +9531,6 @@ abstract class AppLocalizations {
   /// **'Past plans'**
   String get loxPastPlans;
 
-  /// No description provided for @loxOrdersEnded.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 order has ended.} other{{count} orders have ended.}}'**
-  String loxOrdersEnded(num count);
-
   /// No description provided for @loxApiAddress.
   ///
   /// In en, this message translates to:
@@ -9704,6 +9686,312 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The announcements could not be loaded.'**
   String get loxNewsLoadFailed;
+
+  /// No description provided for @navConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get navConnect;
+
+  /// No description provided for @navNodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Servers'**
+  String get navNodes;
+
+  /// No description provided for @navPlans.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans'**
+  String get navPlans;
+
+  /// No description provided for @navAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get navAccount;
+
+  /// No description provided for @advancedSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced settings'**
+  String get advancedSettings;
+
+  /// No description provided for @loxSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get loxSignIn;
+
+  /// No description provided for @loxSignInForPlans.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to see your plans.'**
+  String get loxSignInForPlans;
+
+  /// No description provided for @loxEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get loxEmail;
+
+  /// No description provided for @loxPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get loxPassword;
+
+  /// No description provided for @loxCode.
+  ///
+  /// In en, this message translates to:
+  /// **'6-digit code'**
+  String get loxCode;
+
+  /// No description provided for @loxEnterCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code from your authenticator app.'**
+  String get loxEnterCode;
+
+  /// No description provided for @loxVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get loxVerify;
+
+  /// No description provided for @loxWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Working…'**
+  String get loxWorking;
+
+  /// No description provided for @loxBadCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Email or password is incorrect.'**
+  String get loxBadCredentials;
+
+  /// No description provided for @loxBadCode.
+  ///
+  /// In en, this message translates to:
+  /// **'That code was not accepted.'**
+  String get loxBadCode;
+
+  /// No description provided for @loxCodeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'A verification code is required.'**
+  String get loxCodeRequired;
+
+  /// No description provided for @loxRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Wait a minute and try again.'**
+  String get loxRateLimited;
+
+  /// No description provided for @loxLoadingAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your account…'**
+  String get loxLoadingAccount;
+
+  /// No description provided for @loxAccountFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your account'**
+  String get loxAccountFailed;
+
+  /// No description provided for @loxAccountFailedTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again.'**
+  String get loxAccountFailedTip;
+
+  /// No description provided for @loxTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get loxTryAgain;
+
+  /// No description provided for @loxSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get loxSignOut;
+
+  /// No description provided for @loxBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get loxBalance;
+
+  /// No description provided for @loxTwoFactor.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-factor authentication'**
+  String get loxTwoFactor;
+
+  /// No description provided for @loxEmailVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Email verified'**
+  String get loxEmailVerified;
+
+  /// No description provided for @loxOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get loxOn;
+
+  /// No description provided for @loxOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get loxOff;
+
+  /// No description provided for @loxYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get loxYes;
+
+  /// No description provided for @loxNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get loxNo;
+
+  /// No description provided for @loxSupportTickets.
+  ///
+  /// In en, this message translates to:
+  /// **'Support tickets'**
+  String get loxSupportTickets;
+
+  /// No description provided for @loxNoPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'No plan yet'**
+  String get loxNoPlan;
+
+  /// No description provided for @loxNoPlanTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a plan on the LoxCloud panel.'**
+  String get loxNoPlanTip;
+
+  /// No description provided for @loxRenewPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew your plan'**
+  String get loxRenewPlan;
+
+  /// No description provided for @loxRenewPlanTip.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no plan in use.'**
+  String get loxRenewPlanTip;
+
+  /// No description provided for @loxRefreshPlans.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh plans'**
+  String get loxRefreshPlans;
+
+  /// No description provided for @loxRefreshing.
+  ///
+  /// In en, this message translates to:
+  /// **'Refreshing…'**
+  String get loxRefreshing;
+
+  /// No description provided for @loxBuyPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Top up / buy a plan'**
+  String get loxBuyPlan;
+
+  /// No description provided for @loxStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get loxStatusActive;
+
+  /// No description provided for @loxStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get loxStatusCancelled;
+
+  /// No description provided for @loxStatusExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get loxStatusExpired;
+
+  /// No description provided for @loxStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get loxStatusFailed;
+
+  /// No description provided for @loxStatusUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get loxStatusUnknown;
+
+  /// No description provided for @loxSubscriptionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not download the subscription for order {id}.'**
+  String loxSubscriptionFailed(Object id);
+
+  /// No description provided for @loxNoSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'The order has no Clash subscription.'**
+  String get loxNoSubscription;
+
+  /// No description provided for @loxAddressSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Address source'**
+  String get loxAddressSource;
+
+  /// No description provided for @loxSaveAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Save address'**
+  String get loxSaveAddress;
+
+  /// No description provided for @loxResetAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to default'**
+  String get loxResetAddress;
+
+  /// No description provided for @loxAddressSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'API address saved.'**
+  String get loxAddressSaved;
+
+  /// No description provided for @loxAddressReset.
+  ///
+  /// In en, this message translates to:
+  /// **'API address reset to the default.'**
+  String get loxAddressReset;
+
+  /// No description provided for @loxAddressInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That is not an http(s) address.'**
+  String get loxAddressInvalid;
+
+  /// No description provided for @loxProxyFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Fall back to the proxy'**
+  String get loxProxyFallback;
 }
 
 class _AppLocalizationsDelegate
