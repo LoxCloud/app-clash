@@ -1851,5 +1851,29 @@
   "loxAddressSaved": "API address saved.",
   "loxAddressReset": "API address reset to the default.",
   "loxAddressInvalid": "That is not an http(s) address.",
-  "loxProxyFallback": "Fall back to the proxy"
+  "loxProxyFallback": "Fall back to the proxy",
+  "loxSignInToConnect": "Sign in to connect with your plan.",
+  "loxPlanLoading": "Loading your plan…",
+  "loxPlanFailed": "Could not update your plan",
+  "loxPlanLeft": "{left} of {total} left across all devices",
+  "@loxPlanLeft": {
+    "placeholders": {
+      "left": {},
+      "total": {}
+    }
+  },
+  "loxPlanUsed": "{used} used across all devices",
+  "loxPlanStale": "Not updated",
+  "loxTopUpTip": "Top up or buy a plan to keep connecting.",
+  "loxUsePlan": "Use {plan}",
+  "loxUsePlanTip": "A profile of your own is selected.",
+  "loxMaintenance": "LoxCloud is under maintenance",
+  "loxMaintenanceTip": "Some features may be unavailable for now.",
+  "loxUpdateRequired": "Update required",
+  "loxUpdateRequiredTip": "This version is no longer supported. Install version {version}.",
+  "loxUpdateAvailable": "Version {version} is available",
+  "loxUpToDate": "This is the newest version.",
+  "loxCheckingUpdate": "Checking…",
+  "loxCheckUpdateFailed": "Could not check for updates.",
+  "loxApiSourceBackup": "Backup address from LoxCloud"
 }

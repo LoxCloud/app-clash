@@ -223,6 +223,16 @@ class Preferences {
     await store?.setString(loxManagedProfilesKey, value);
   }
 
+  Future<String?> getLoxApiEndpoints() async {
+    final store = await _store.value;
+    return store?.getString(loxApiEndpointsKey);
+  }
+
+  Future<void> setLoxApiEndpoints(String value) async {
+    final store = await _store.value;
+    await store?.setString(loxApiEndpointsKey, value);
+  }
+
   Future<void> clearPreferences() async {
     final sharedPreferencesIns = await _store.value;
     await sharedPreferencesIns?.clear();

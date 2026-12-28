@@ -1034,7 +1034,17 @@ account tab. Code that has to bring the profiles page up, such as an import, sel
 `NavigationPort.showProfiles`, since `toPage` only shows destinations in the bar.
 
 The stored LoxCloud session is restored by `loxSessionRestoreProvider`, which every page that shows the account
-watches; a page does not call `restore()` itself.
+watches; a page does not call `restore()` itself. The home page watches it through `LoxPlanStrip`, so a launch restores
+the session with nothing in `bootstrap.dart`, and the sync that follows waits for `initProvider`, since the Core checks
+every new config.
+
+`LoxPlanStrip` is the `header` of the home page's `DashboardView`, above the cards and outside what an edit arranges.
+`loxPlanStatusOf` decides what it says. The figures of the selected plan come from its profile's `subscriptionInfo`,
+which every refresh updates and which is there offline, not from the last bootstrap.
+
+`GetClientConfig` and `CheckUpdate` answer through `loxClientConfigProvider` and `loxClientUpdateProvider`. Neither ever
+opens a dialog: maintenance and a required update are rows of the strip, any other update a row of the account tab. The
+upstream self-update flow behind `loxUpdateChecker` stays off, because it downloads from the upstream repository.
 
 ## Where A Route Opens
 

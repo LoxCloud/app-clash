@@ -112,7 +112,10 @@ class _LoxConnectionViewState extends ConsumerState<LoxConnectionView> {
 
   String _source(AppLocalizations l10n) {
     final live = ref.watch(loxApiBaseUrlProvider);
-    if (live != resolveApiBaseUrl()) return l10n.loxApiSourceSaved;
+    if (ref.read(loxApiBaseUrlProvider.notifier).isSaved) {
+      return l10n.loxApiSourceSaved;
+    }
+    if (live != resolveApiBaseUrl()) return l10n.loxApiSourceBackup;
     if (compiledApiBaseUrl != null) return l10n.loxApiSourceBuild;
     return l10n.loxApiSourceDefault;
   }

@@ -42,10 +42,13 @@ enum _Layout {
 }
 
 class DashboardView extends ConsumerStatefulWidget {
-  const DashboardView({super.key, this.platform});
+  const DashboardView({super.key, this.platform, this.header});
 
   /// The host's platform when null.
   final SupportPlatform? platform;
+
+  /// Stays above the cards, outside what an edit arranges.
+  final Widget? header;
 
   @override
   ConsumerState<DashboardView> createState() => _DashboardViewState();
@@ -93,6 +96,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
     return Scaffold(
       backgroundColor: DashboardColors.of(context).page,
       title: PageLabel.dashboard.label,
+      header: widget.header,
       statusActions: [if (!editing) const LiveStatusButton()],
       confirmationAction: editing
           ? IconButtonData(

@@ -5526,4 +5526,68 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get loxProxyFallback => '프록시로 대체';
+
+  @override
+  String get loxSignInToConnect => '로그인하면 요금제로 연결할 수 있습니다.';
+
+  @override
+  String get loxPlanLoading => '요금제를 불러오는 중…';
+
+  @override
+  String get loxPlanFailed => '요금제를 업데이트하지 못했습니다';
+
+  @override
+  String loxPlanLeft(Object left, Object total) {
+    return '$left / $total 남음(모든 기기 합계)';
+  }
+
+  @override
+  String loxPlanUsed(Object used) {
+    return '$used 사용(모든 기기 합계)';
+  }
+
+  @override
+  String get loxPlanStale => '업데이트되지 않음';
+
+  @override
+  String get loxTopUpTip => '충전하거나 요금제를 구매하면 계속 사용할 수 있습니다.';
+
+  @override
+  String loxUsePlan(Object plan) {
+    return '$plan 사용';
+  }
+
+  @override
+  String get loxUsePlanTip => '직접 추가한 프로필이 선택되어 있습니다.';
+
+  @override
+  String get loxMaintenance => 'LoxCloud 점검 중';
+
+  @override
+  String get loxMaintenanceTip => '일부 기능을 일시적으로 사용할 수 없습니다.';
+
+  @override
+  String get loxUpdateRequired => '업데이트 필요';
+
+  @override
+  String loxUpdateRequiredTip(Object version) {
+    return '이 버전은 더 이상 지원되지 않습니다. $version 버전을 설치하세요.';
+  }
+
+  @override
+  String loxUpdateAvailable(Object version) {
+    return '$version 버전을 사용할 수 있습니다';
+  }
+
+  @override
+  String get loxUpToDate => '최신 버전입니다.';
+
+  @override
+  String get loxCheckingUpdate => '확인 중…';
+
+  @override
+  String get loxCheckUpdateFailed => '업데이트를 확인하지 못했습니다.';
+
+  @override
+  String get loxApiSourceBackup => 'LoxCloud가 제공한 예비 주소';
 }

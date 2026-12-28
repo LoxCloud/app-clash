@@ -127,7 +127,8 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
             _buildLoadingAccount(context, loading: _busy || restoring)
           else
             _buildLogin(context),
-          const _SupportSection(),
+          if (ref.watch(loxConfigProvider).allows('ticket'))
+            const _SupportSection(),
           const AppSettingsSection(),
           const AppInfoSection(),
         ],
