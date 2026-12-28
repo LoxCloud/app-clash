@@ -1075,6 +1075,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get showNotificationStopAction => 'Кнопка остановки в уведомлении';
 
   @override
+  String get notificationPermission => 'Разрешение на уведомления';
+
+  @override
+  String get notificationPermissionDesc =>
+      'Туннель работает и без него. Разрешите, чтобы видеть состояние и кнопку остановки в уведомлении.';
+
+  @override
   String get pureBlackMode => 'Чисто чёрный режим';
 
   @override
@@ -1371,7 +1378,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get disclaimerDesc =>
-      'Перед использованием LoxCloud («Программа») внимательно прочитайте это заявление и убедитесь, что понимаете его. Нажимая «Согласен», вы подтверждаете, что прочитали и поняли изложенное ниже. Если не хотите продолжать, нажмите «Выход».';
+      'Перед использованием LoxCloud («Программа») внимательно прочитайте это заявление и убедитесь, что понимаете его.';
 
   @override
   String get disclaimerSoftwareTitle => 'Характер программы';
@@ -1446,33 +1453,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get disclaimerAcceptContent =>
       'Это заявление описывает характер, риски и ответственность при использовании Программы. Оно не является дополнительным условием к GPL-3.0 и не ограничивает никаких прав, которые даёт вам эта лицензия, включая право запускать, копировать, изменять и распространять Программу. При расхождении действует GPL-3.0.';
-
-  @override
-  String get disclaimerRestateTitle => 'Повторите заявление';
-
-  @override
-  String get disclaimerRestateTip =>
-      'Чтобы подтвердить, что вы ознакомились с ним, полностью введите следующее заявление в поле ниже:';
-
-  @override
-  String get disclaimerRestateHint => 'Введите заявление выше';
-
-  @override
-  String get disclaimerRestateMismatch => 'Не совпадает с текстом заявления';
-
-  @override
-  String get disclaimerAcknowledgeTitle => 'Подтвердите заявление';
-
-  @override
-  String get disclaimerAcknowledgeTip =>
-      'Чтобы подтвердить, что вы ознакомились с ним, прочитайте следующее заявление и отметьте пункт ниже:';
-
-  @override
-  String get disclaimerAcknowledgeLabel =>
-      'Я прочитал(а) и понимаю это заявление';
-
-  @override
-  String get agree => 'Согласен';
 
   @override
   String get hotkeyManagement => 'Горячие клавиши';

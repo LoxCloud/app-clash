@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/features/form/form.dart';
@@ -5,6 +7,7 @@ import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/mitm.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/config/on_demand.dart';
 import 'package:fl_clash/views/config/override.dart';
 import 'package:fl_clash/views/config/user_agents.dart';
@@ -46,6 +49,38 @@ class DelayTestTimeoutItem extends ConsumerWidget {
       onChanged: (ref, value) => ref
           .read(appSettingProvider.notifier)
           .update((state) => state.copyWith(delayTestTimeout: value)),
+    );
+  }
+}
+
+final _notificationPermissionProvider = FutureProvider.autoDispose<bool>((ref) {
+  // The system settings can grant it while the page is open.
+  final listener = AppLifecycleListener(onResume: ref.invalidateSelf);
+  ref.onDispose(listener.dispose);
+  return ref
+      .read(systemActionProvider.notifier)
+      .isNotificationPermissionGranted();
+});
+
+/// Shown only while the OS reports the permission missing.
+class NotificationPermissionItem extends ConsumerWidget {
+  const NotificationPermissionItem({super.key});
+
+  Future<void> _request(WidgetRef ref) async {
+    await ref
+        .read(systemActionProvider.notifier)
+        .requestNotificationPermission();
+    if (ref.context.mounted) ref.invalidate(_notificationPermissionProvider);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final appLocalizations = context.appLocalizations;
+    return ListItem(
+      title: Text(appLocalizations.notificationPermission),
+      subtitle: Text(appLocalizations.notificationPermissionDesc),
+      trailing: const GlyphIcon(AppGlyphs.openExternal),
+      onTap: () => unawaited(_request(ref)),
     );
   }
 }
@@ -264,7 +299,10 @@ ConfigToggleItem _appSettingToggle({
 class GeneralView extends ConsumerWidget {
   const GeneralView({super.key});
 
-  List<Widget> _startupItems(AppLocalizations appLocalizations) {
+  List<Widget> _startupItems(
+    AppLocalizations appLocalizations, {
+    required bool needsNotificationPermission,
+  }) {
     return [
       if (system.isDesktop || system.isAndroid)
         _appSettingToggle(
@@ -305,6 +343,7 @@ class GeneralView extends ConsumerWidget {
               state.copyWith(showNotificationStopAction: value),
         ),
       ],
+      if (needsNotificationPermission) const NotificationPermissionItem(),
     ];
   }
 
@@ -424,7 +463,11 @@ class GeneralView extends ConsumerWidget {
         children: [
           generateSection(
             title: appLocalizations.startupAndBackground,
-            items: _startupItems(appLocalizations),
+            items: _startupItems(
+              appLocalizations,
+              needsNotificationPermission:
+                  ref.watch(_notificationPermissionProvider).value == false,
+            ),
             footer: appLocalizations.autoRunDesc,
           ),
           generateSection(

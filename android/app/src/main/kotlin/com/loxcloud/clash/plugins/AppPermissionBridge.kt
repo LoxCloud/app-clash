@@ -18,6 +18,7 @@ internal class AppPermissionBridge(
     private val packageResolver: () -> PackageResolver,
     private val currentActivity: () -> Activity?,
     private val onMainThread: (() -> Unit) -> Unit,
+    private val openAppSettings: () -> Unit,
 ) {
     private val vpnConsent = VpnConsent(onMainThread, ::showVpnConsent)
 
@@ -31,7 +32,7 @@ internal class AppPermissionBridge(
 
     private var isRequestingLocalNetworkPermission = false
 
-    private var skipNotificationPermissionRequest = false
+    private var couldExplainNotification = false
 
     private var skipLocalNetworkPermissionRequest = false
 
@@ -42,7 +43,7 @@ internal class AppPermissionBridge(
                 application,
                 Manifest.permission.POST_NOTIFICATIONS,
             )
-            if (permission == PackageManager.PERMISSION_GRANTED || skipNotificationPermissionRequest) {
+            if (permission == PackageManager.PERMISSION_GRANTED) {
                 resolveNotification(true)
                 return@onMainThread
             }
@@ -51,16 +52,26 @@ internal class AppPermissionBridge(
             }
             isRequestingNotificationPermission = true
             currentActivity()?.let {
+                couldExplainNotification = canExplainNotification(it)
                 ActivityCompat.requestPermissions(
                     it,
                     arrayOf(Manifest.permission.POST_NOTIFICATIONS),
                     NOTIFICATION_PERMISSION_REQUEST_CODE,
                 )
-            } ?: resolveNotification(true)
+            } ?: resolveNotification(false)
             return@onMainThread
         }
         resolveNotification(true)
     }
+
+    /// False only where the OS has the permission and the user has not granted
+    /// it, so a page can show the row that asks.
+    fun isNotificationPermissionGranted(): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(
+                application,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) == PackageManager.PERMISSION_GRANTED
 
     fun requestLocalNetworkPermission(callback: (Boolean) -> Unit) = onMainThread {
         requestLocalNetworkCallback.replace(callback, supersededValue = false)
@@ -134,8 +145,13 @@ internal class AppPermissionBridge(
         grantResults: IntArray,
     ): Boolean = when (requestCode) {
         NOTIFICATION_PERMISSION_REQUEST_CODE -> {
-            skipNotificationPermissionRequest = true
-            resolveNotification(true)
+            val granted = isPermissionGranted(grantResults)
+            val activity = currentActivity()
+            // Android answers a blocked request by itself, with no prompt and no rationale before or after it.
+            if (!granted && !couldExplainNotification && activity != null && !canExplainNotification(activity)) {
+                openAppSettings()
+            }
+            resolveNotification(granted)
             true
         }
 
@@ -158,9 +174,12 @@ internal class AppPermissionBridge(
         Manifest.permission.ACCESS_LOCAL_NETWORK,
     ) == PackageManager.PERMISSION_GRANTED
 
-    private fun resolveNotification(shouldStart: Boolean) {
+    private fun canExplainNotification(activity: Activity): Boolean =
+        ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.POST_NOTIFICATIONS)
+
+    private fun resolveNotification(granted: Boolean) {
         isRequestingNotificationPermission = false
-        requestNotificationCallback.resolve(shouldStart)
+        requestNotificationCallback.resolve(granted)
     }
 
     private fun resolveLocalNetwork(granted: Boolean) {

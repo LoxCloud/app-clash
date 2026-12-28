@@ -613,16 +613,19 @@ class ServiceStateMachineTest {
     }
 
     @Test
-    fun `a denied notification permission cancels the start`() = runTest {
+    fun `a start never asks for the notification or local network permission`() = runTest {
         val host = FakeHost(backgroundScope)
-        host.app = FakeApp(notificationGranted = false)
+        val app = FakeApp(notificationGranted = false, localNetworkGranted = false)
+        host.app = app
         val machine = host.machine
         machine.sync(configuredState())
 
         machine.startAsFlutter().await()
-        assertEquals(0, host.startCalls)
-        assertEquals(RunState.STOPPED, machine.runState.value)
-        assertEquals(1, host.stoppedNotifications)
+
+        assertEquals(1, host.startCalls)
+        assertEquals(0, app.notifications)
+        assertEquals(0, app.localNetworkRequests)
+        assertEquals(RunState.STARTED, machine.runState.value)
     }
 
     @Test
@@ -722,7 +725,7 @@ class ServiceStateMachineTest {
     }
 
     @Test
-    fun `the local network prompt is asked once and never blocks the start`() = runTest {
+    fun `the local network permission is left to the features that reach the LAN`() = runTest {
         val host = FakeHost(backgroundScope)
         val app = FakeApp(localNetworkGranted = false)
         host.app = app
@@ -730,7 +733,7 @@ class ServiceStateMachineTest {
         machine.sync(configuredState())
 
         machine.startAsFlutter().await()
-        assertEquals(1, app.localNetworkRequests)
+        assertEquals(0, app.localNetworkRequests)
         assertEquals(1, host.startCalls)
     }
 
@@ -1468,7 +1471,8 @@ class ServiceStateMachineTest {
         host.app = app
         val machine = host.machine
         machine.sync(configuredState())
-        host.onApp = { call -> if (call == 2) machine.requestStop() }
+        // The one app lookup left in a start is the VPN consent it is about to wait on.
+        host.onApp = { call -> if (call == 1) machine.requestStop() }
 
         machine.startAsFlutter().await()
         testScheduler.runCurrent()
@@ -3488,7 +3492,7 @@ class ServiceStateMachineTest {
             machine.handleBootCompleted()
             machine.handleStartAction()
             assertEquals(2, wire.outbound.size)
-            assertEquals(1, app.notifications)
+            assertEquals(0, app.notifications)
             requireNotNull(app.held).settle(true)
             run.await()
             assertEquals(1, host.system.listenerStarts)
@@ -3510,7 +3514,7 @@ class ServiceStateMachineTest {
         host.vpnPermissionGranted = false
         wire.command("resume", 3, 2).await()
         wire.command("start", 3, options = vpnOptions()).await()
-        assertEquals(1, app.notifications)
+        assertEquals(0, app.notifications)
         assertEquals(RunState.STARTED, host.machine.runState.value)
     }
 

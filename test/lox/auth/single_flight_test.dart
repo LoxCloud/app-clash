@@ -336,4 +336,64 @@ void main() {
       expect(server.requests, isEmpty);
     });
   });
+
+  group('the launch gate reads the keystore without a request', () {
+    test('answers the stored session and sends nothing', () async {
+      final store = InMemoryLoxTokenStore(_liveSession());
+      final auth = _repository(server: server, store: store);
+      addTearDown(auth.dispose);
+
+      expect(await auth.peekStoredSession(), isNotNull);
+      expect(server.requests, isEmpty);
+      expect(
+        auth.isLoggedIn,
+        isFalse,
+        reason: 'the token is not made usable before restore runs',
+      );
+    });
+
+    test('answers nothing when nothing is stored', () async {
+      final auth = _repository(server: server, store: InMemoryLoxTokenStore());
+      addTearDown(auth.dispose);
+
+      expect(await auth.peekStoredSession(), isNull);
+      expect(server.requests, isEmpty);
+    });
+
+    test('answers nothing for a session whose refresh token expired', () async {
+      final store = InMemoryLoxTokenStore(
+        LoxSession(
+          accessToken: 'a',
+          refreshToken: 'r',
+          expiredAt: DateTime.utc(2000),
+          refreshTokenExpiredAt: DateTime.utc(2000),
+        ),
+      );
+      final auth = _repository(server: server, store: store);
+      addTearDown(auth.dispose);
+
+      expect(await auth.peekStoredSession(), isNull);
+    });
+
+    test('a keystore that cannot be read leaves the gate closed', () async {
+      final auth = LoxAuthRepository(
+        client: LoxApiClient(baseUrl: server.baseUrl),
+        store: _BrokenStore(),
+      );
+      addTearDown(auth.dispose);
+
+      expect(await auth.peekStoredSession(), isNull);
+    });
+  });
+}
+
+class _BrokenStore implements LoxTokenStore {
+  @override
+  Future<LoxSession?> read() => Future.error(StateError('keystore gone'));
+
+  @override
+  Future<void> write(LoxSession session) async {}
+
+  @override
+  Future<void> clear() async {}
 }

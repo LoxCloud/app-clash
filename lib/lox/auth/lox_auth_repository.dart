@@ -204,6 +204,22 @@ class LoxAuthRepository {
     return loadUser();
   }
 
+  /// Reads the stored session without a request, for the gate that decides
+  /// which page a launch opens on. Null when nothing is stored, when the
+  /// refresh token has expired, or when the keystore cannot be read.
+  ///
+  /// The token is not made usable here: [restore] is what refreshes an access
+  /// token that is about to expire and ends a session the backend refuses.
+  Future<LoxSession?> peekStoredSession() async {
+    try {
+      final stored = await _store.read();
+      if (stored == null || stored.isRefreshExpired(_now())) return null;
+      return stored;
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// Logs in with a password, and with a TOTP code when the account needs one.
   ///
   /// Returns [LoxLoginNeedsTwoFactor] when the backend asks for a code, so the

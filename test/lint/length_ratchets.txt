@@ -19,7 +19,6 @@ file-lines plugins/prism_ui/test/widgets/open_container_test.dart 984
 file-lines plugins/prism_ui/test/widgets/popup_test.dart 2527
 file-lines plugins/prism_ui/test/widgets/segmented_control_test.dart 1064
 file-lines plugins/prism_ui/test/widgets/text_selection_menu_test.dart 916
-file-lines test/common/dialog_test.dart 650
 file-lines test/common/recipe_test.dart 706
 file-lines test/common/request_test.dart 716
 file-lines test/core/api/core_client_test.dart 1549
@@ -40,7 +39,7 @@ file-lines test/features/profile_views_test.dart 1060
 file-lines test/manager/core_manager_test.dart 3097
 file-lines test/manager/window_header_test.dart 791
 file-lines test/manager/window_manager_test.dart 792
-file-lines test/models/config_test.dart 1786
+file-lines test/models/config_test.dart 1781
 file-lines test/pages/editor_keyboard_test.dart 710
 file-lines test/pages/editor_load_test.dart 836
 file-lines test/pages/home_test.dart 2858
@@ -48,7 +47,7 @@ file-lines test/pages/scan_test.dart 850
 file-lines test/plugins/code_forge/editing_test.dart 1697
 file-lines test/plugins/code_forge/folding_test.dart 855
 file-lines test/plugins/code_forge/painting_test.dart 654
-file-lines test/providers/action_test.dart 1406
+file-lines test/providers/action_test.dart 1400
 file-lines test/providers/app_test.dart 677
 file-lines test/providers/backup_action_test.dart 989
 file-lines test/providers/clash_providers_action_test.dart 909

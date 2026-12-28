@@ -82,6 +82,7 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
             packageResolver = { packageResolver },
             currentActivity = { activity },
             onMainThread = ::onMainThread,
+            openAppSettings = { systemActions.openAppSettings() },
         )
     }
 
@@ -201,6 +202,10 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
                 permissions.requestInstalledAppsPermission { granted -> result.success(granted) }
             "requestLocalNetworkPermission" ->
                 permissions.requestLocalNetworkPermission { granted -> result.success(granted) }
+            "isNotificationPermissionGranted" ->
+                permissions.isNotificationPermissionGranted().let(result::success)
+            "requestNotificationPermission" ->
+                permissions.requestNotificationPermission { granted -> result.success(granted) }
             "getPackageIcon" -> reply(result) {
                 GlobalState.application.packageManager.getPackageIconPath(
                     call.argument<String>("packageName") ?: "",

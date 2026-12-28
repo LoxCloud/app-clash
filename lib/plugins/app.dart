@@ -133,6 +133,23 @@ class App extends AppIconSource {
         false;
   }
 
+  /// False only while the OS has the notification permission and the user has
+  /// not granted it; every other platform answers true.
+  Future<bool> isNotificationPermissionGranted() async {
+    return await methodChannel.invokeMethod<bool>(
+          'isNotificationPermissionGranted',
+        ) ??
+        true;
+  }
+
+  /// Asks once and answers what the user chose.
+  Future<bool> requestNotificationPermission() async {
+    return await methodChannel.invokeMethod<bool>(
+          'requestNotificationPermission',
+        ) ??
+        true;
+  }
+
   Future<List<String>> getChinaPackageNames() async {
     final packageNamesString = await methodChannel.invokeMethod<String>(
       'getChinaPackageNames',

@@ -33,6 +33,14 @@ class SystemAction extends _$SystemAction {
     return await app?.requestLocalNetworkPermission() ?? true;
   }
 
+  Future<bool> isNotificationPermissionGranted() async {
+    return await app?.isNotificationPermissionGranted() ?? true;
+  }
+
+  Future<bool> requestNotificationPermission() async {
+    return await app?.requestNotificationPermission() ?? true;
+  }
+
   Future<bool?> openAppSettings() async {
     return app?.openAppSettings();
   }

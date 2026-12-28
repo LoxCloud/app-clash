@@ -492,6 +492,10 @@ Quick Settings, notification, revoke, and Always-on VPN paths converge on the sa
   or stop is under way, which includes a stop intent published while a run still exists. A start still waiting on
   setup or a permission dialog reads as whether a run exists.
   A proxy run asks for no consent.
+- A start asks nothing beyond what the run needs: the VPN consent above is the one prompt in its path. The
+  notification permission is not a condition of running, so `ordinary` no longer asks for it; the General settings
+  offer it as a row that appears only while the OS reports it missing, which asks it where the setting it belongs to
+  lives. The local network permission belongs to the features that reach the LAN, so no start asks for it either.
 - `ServiceBroadcastReceiver` uses `goAsync()` and an atomic one-shot completion. Normal completion or a nine-second
   watchdog calls `PendingResult.finish()` exactly once; the watchdog releases Android's broadcast lease and does not
   cancel or redefine the underlying lifecycle intent.
@@ -1038,6 +1042,10 @@ watches; a page does not call `restore()` itself. The home page watches it throu
 the session with nothing in `bootstrap.dart`, and the sync that follows waits for `initProvider`, since the Core checks
 every new config.
 
+A launch opens on the account tab only when it has neither a stored session nor any profile; `openLoxSignInOnLaunch`
+decides that in `bootstrap.init`, reading the keystore without a request, and goes to the home page once someone signs in
+there. It only picks the tab: the destinations stay usable signed out, because a profile of one's own needs no account.
+
 `LoxPlanStrip` is the `header` of the home page's `DashboardView`, above the cards and outside what an edit arranges.
 `loxPlanStatusOf` decides what it says. The figures of the selected plan come from its profile's `subscriptionInfo`,
 which every refresh updates and which is there offline, not from the last bootstrap.
@@ -1064,7 +1072,6 @@ paged sheet's own `SheetPagesNavigator`, never past the destination.
 The root navigator is only for what belongs to no single destination:
 
 - dialogs, which `dialogs` in `lib/common/dialog.dart` hosts on the root unless it is given a context, and the notifier;
-- a gate in front of the whole app, such as `requestDisclaimerConsent`;
 - work that starts with no page behind it: a deep link, the tray, a hotkey, the update check.
 
 Never reach for the root to open a page or sheet from a page, whether through `rootNavigatorKey`,

@@ -259,6 +259,7 @@ class UpdateAction extends _$UpdateAction {
       await _showUpdateFailure(
         tag,
         userFacingErrorMessage(error, currentAppLocalizations),
+        asked: true,
       );
     } finally {
       if (identical(_cancelToken, cancelToken)) {
@@ -299,6 +300,7 @@ class UpdateAction extends _$UpdateAction {
         await _showUpdateFailure(
           download.tag,
           currentAppLocalizations.updateInstallFailed,
+          asked: true,
         );
       }
     }
@@ -330,6 +332,7 @@ class UpdateAction extends _$UpdateAction {
       await _showUpdateFailure(
         download.tag,
         currentAppLocalizations.updateInstallFailed,
+        asked: true,
       );
     }
   }
@@ -351,7 +354,11 @@ class UpdateAction extends _$UpdateAction {
       _logInstallFailure(error);
     }
     unawaited(
-      _showUpdateFailure(tag, currentAppLocalizations.updateInstallFailed),
+      _showUpdateFailure(
+        tag,
+        currentAppLocalizations.updateInstallFailed,
+        asked: true,
+      ),
     );
     return false;
   }
@@ -379,6 +386,7 @@ class UpdateAction extends _$UpdateAction {
       await _showUpdateFailure(
         download.tag,
         currentAppLocalizations.updateInstallFailed,
+        asked: true,
       );
       return;
     }
@@ -403,7 +411,21 @@ class UpdateAction extends _$UpdateAction {
     );
   }
 
-  Future<void> _showUpdateFailure(String tag, String message) async {
+  /// A failure the user did not just ask to install is reported on a banner
+  /// that opens the release page, so a launch never waits on it.
+  Future<void> _showUpdateFailure(
+    String tag,
+    String message, {
+    bool asked = false,
+  }) async {
+    if (!asked) {
+      dialogs.showBanner(
+        message,
+        level: BannerLevel.warning,
+        onTap: () => _openReleasePage(tag),
+      );
+      return;
+    }
     final res = await _ask(
       title: currentAppLocalizations.updateFailed,
       message: TextSpan(text: message),

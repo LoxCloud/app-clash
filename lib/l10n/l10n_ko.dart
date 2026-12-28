@@ -1046,6 +1046,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get showNotificationStopAction => '알림에 중지 버튼 표시';
 
   @override
+  String get notificationPermission => '알림 권한';
+
+  @override
+  String get notificationPermissionDesc =>
+      '허용하지 않아도 연결됩니다. 허용하면 알림 창에 실행 상태와 중지 버튼이 표시됩니다.';
+
+  @override
   String get pureBlackMode => '퓨어 블랙 모드';
 
   @override
@@ -1335,7 +1342,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get disclaimerDesc =>
-      'LoxCloud(이하 \"본 소프트웨어\")를 사용하기 전에 본 고지를 주의 깊게 읽고 충분히 이해해 주세요. \"동의\"를 누르면 아래 내용을 읽고 이해했음을 뜻합니다. 계속하지 않으려면 \"종료\"를 누르세요.';
+      'LoxCloud(이하 \"본 소프트웨어\")를 사용하기 전에 본 고지를 주의 깊게 읽고 충분히 이해해 주세요.';
 
   @override
   String get disclaimerSoftwareTitle => '소프트웨어의 성격';
@@ -1410,32 +1417,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get disclaimerAcceptContent =>
       '본 고지는 소프트웨어의 성격, 위험, 책임을 설명하는 것으로, GPL-3.0에 더해지는 추가 조항이 아니며 해당 라이선스가 부여하는 실행, 복제, 수정, 배포 등 어떤 권리도 제한하지 않습니다. 둘이 다를 경우 GPL-3.0이 우선합니다.';
-
-  @override
-  String get disclaimerRestateTitle => '문구 다시 입력';
-
-  @override
-  String get disclaimerRestateTip =>
-      '내용을 이해했는지 확인하기 위해 아래 입력란에 다음 문구를 그대로 입력하세요.';
-
-  @override
-  String get disclaimerRestateHint => '위 문구를 입력하세요';
-
-  @override
-  String get disclaimerRestateMismatch => '문구와 일치하지 않습니다';
-
-  @override
-  String get disclaimerAcknowledgeTitle => '문구 확인';
-
-  @override
-  String get disclaimerAcknowledgeTip =>
-      '내용을 이해했는지 확인하기 위해 다음 문구를 읽고 아래 항목에 체크하세요.';
-
-  @override
-  String get disclaimerAcknowledgeLabel => '이 문구를 읽고 이해했습니다';
-
-  @override
-  String get agree => '동의';
 
   @override
   String get hotkeyManagement => '단축키 관리';
