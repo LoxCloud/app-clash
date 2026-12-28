@@ -20,6 +20,13 @@ final class _ManagedAbandoned extends _ManagedRefresh {
   const _ManagedAbandoned();
 }
 
+/// Managed, and only its traffic and expiry are new.
+final class _ManagedUnchanged extends _ManagedRefresh {
+  const _ManagedUnchanged(this.profile);
+
+  final Profile profile;
+}
+
 /// Managed, and refreshed.
 final class _ManagedDone extends _ManagedRefresh {
   const _ManagedDone(this.profile);
@@ -200,7 +207,8 @@ class ProfilesAction extends _$ProfilesAction {
     }
   }
 
-  /// Null, nothing written, once [profile] is gone or reads from another URL.
+  /// Null when the config file was left as it was: [profile] is gone, reads from
+  /// another URL, or is current already.
   Future<Profile?> _refresh(Profile profile, {bool ifMissing = false}) async {
     final keys = ref.read(updatingKeysProvider.notifier);
     final operation = keys.start(profile.updatingKey);
@@ -215,15 +223,14 @@ class ProfilesAction extends _$ProfilesAction {
       // download through the Core's proxy, which is exactly what cannot work
       // when the node is down or the plan has expired — and this path is the
       // Profiles page's refresh button and the scheduled auto-update.
-      final updated = switch (await _refreshManaged(
-        profile,
-        isCurrent: isCurrent,
-      )) {
+      final managed = await _refreshManaged(profile, isCurrent: isCurrent);
+      final updated = switch (managed) {
         _NotManaged() => await profile.refresh(
           validate: _validateProfile,
           accept: isCurrent,
         ),
         _ManagedAbandoned() => null,
+        _ManagedUnchanged(:final profile) ||
         _ManagedDone(:final profile) => profile,
       };
       final latest = ref.read(profilesProvider).getProfile(profile.id);
@@ -238,7 +245,7 @@ class ProfilesAction extends _$ProfilesAction {
         lastUpdateDate: updated.lastUpdateDate,
       );
       ref.read(profilesProvider.notifier).put(saved);
-      return saved;
+      return managed is _ManagedUnchanged ? null : saved;
     } finally {
       keys.stop(profile.updatingKey, operation);
     }
@@ -253,17 +260,16 @@ class ProfilesAction extends _$ProfilesAction {
     if (port == null) return const _NotManaged();
     if (!await port.isManaged(profile.id)) return const _NotManaged();
     if (profile.url.isEmpty) return const _ManagedAbandoned();
-    final fetched = await port.fetch(Uri.parse(profile.url));
+    final fetched = await port.fetch(profile.id);
     if (!isCurrent()) return const _ManagedAbandoned();
-    final saved = await profile.saveFile(
-      decompressUnlabeled(fetched.bytes),
-      validate: _validateProfile,
+    final refreshed = profile.copyWith(
+      subscriptionInfo: fetched.info,
+      lastUpdateDate: DateTime.now(),
     );
+    final bytes = fetched.bytes;
+    if (bytes == null) return _ManagedUnchanged(refreshed);
     return _ManagedDone(
-      saved.copyWith(
-        subscriptionInfo: fetched.info,
-        lastUpdateDate: DateTime.now(),
-      ),
+      await refreshed.saveFile(bytes, validate: _validateProfile),
     );
   }
 

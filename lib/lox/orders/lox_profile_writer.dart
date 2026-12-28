@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import 'package:fl_clash/lox/orders/order_sync.dart';
+import 'package:fl_clash/lox/rpc_exception.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/config.dart';
@@ -22,12 +25,27 @@ final class LoxRiverpodProfileWriter implements LoxProfileWriter {
   ProfilesAction get _profiles => _ref.read(profilesActionProvider.notifier);
 
   @override
+  Future<Uint8List?> read(int profileId) async {
+    final profile = _ref.read(profilesProvider).getProfile(profileId);
+    if (profile == null) return null;
+    final file = await profile.file;
+    return await file.exists() ? file.readAsBytes() : null;
+  }
+
+  @override
   Future<int> write(LoxProfileDraft draft) async {
     final existingId = draft.profileId;
+    final bytes = draft.subscription.bytes;
     final current = existingId == null
         ? null
         : _ref.read(profilesProvider).getProfile(existingId);
     if (current == null) {
+      if (bytes == null) {
+        throw const LoxRpcException(
+          connectCode: LoxConnectCode.aborted,
+          message: 'The profile was deleted while it was syncing.',
+        );
+      }
       final created =
           Profile.normal(
             url: draft.url.toString(),
@@ -41,7 +59,7 @@ final class LoxRiverpodProfileWriter implements LoxProfileWriter {
           );
       // saveContent validates through the Core and writes the config file, so
       // the profile is usable the moment it lands.
-      await _profiles.saveContent(created, draft.subscription.bytes);
+      await _profiles.saveContent(created, bytes);
       _applyIfSelected(created.id);
       return created.id;
     }
@@ -53,7 +71,11 @@ final class LoxRiverpodProfileWriter implements LoxProfileWriter {
       subscriptionInfo: draft.subscription.info,
       lastUpdateDate: DateTime.now(),
     );
-    await _profiles.saveContent(updated, draft.subscription.bytes);
+    if (bytes == null) {
+      _profiles.putProfile(updated);
+      return updated.id;
+    }
+    await _profiles.saveContent(updated, bytes);
     _applyIfSelected(updated.id);
     return updated.id;
   }

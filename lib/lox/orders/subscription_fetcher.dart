@@ -1,14 +1,16 @@
+import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:crypto/crypto.dart';
 import 'package:fl_clash/lox/lox.dart';
 import 'package:fl_clash/models/models.dart';
 
-/// A subscription as the backend serves it: the Clash YAML, and the
-/// `Subscription-Userinfo` header that carries traffic and expiry.
 final class LoxSubscription {
   const LoxSubscription({required this.bytes, required this.info});
 
-  final Uint8List bytes;
+  /// Null when the copy the caller holds is still current.
+  final Uint8List? bytes;
   final SubscriptionInfo info;
 
   /// What is left of the plan's traffic, in bytes, or null when the backend did
@@ -24,7 +26,11 @@ final class LoxSubscription {
   DateTime? get expiresAt => info.expireDate;
 }
 
-/// Downloads a managed subscription through the DIRECT-first transport.
+/// The backend's ETag is the SHA-256 of the profile. Derived from the file, not
+/// stored, so one that is gone or edited by hand is downloaded in full.
+String loxProfileEtag(List<int> bytes) => '"${sha256.convert(bytes)}"';
+
+/// Downloads a managed profile through the DIRECT-first transport.
 ///
 /// This is deliberately not `request.getFileResponseForUrl`. That one honours
 /// `FlClashHttpOverrides`, so while the proxy runs a subscription refresh would
@@ -32,21 +38,43 @@ final class LoxSubscription {
 /// has expired, that is exactly the path that cannot work. The whole point of a
 /// managed subscription is that the app can still fetch it then.
 final class LoxSubscriptionFetcher {
-  LoxSubscriptionFetcher({required LoxApiClient client}) : _client = client;
+  LoxSubscriptionFetcher({
+    required LoxApiClient client,
+    FutureOr<String?> Function()? accessToken,
+  }) : _client = client,
+       _accessToken = accessToken;
 
   final LoxApiClient _client;
+  final FutureOr<String?> Function()? _accessToken;
 
-  /// Fetches [url]. Throws a [LoxRpcException] when it cannot.
-  ///
-  /// The `Subscription-Userinfo` header is parsed with FlClash's own
-  /// [SubscriptionInfo.formHString], so the traffic and expiry the profile shows
-  /// come from the same parser the rest of the app uses.
-  Future<LoxSubscription> fetch(Uri url) async {
-    final response = await _client.fetchBytesWithHeaders(url);
+  /// Throws a [LoxRpcException] when it cannot.
+  Future<LoxSubscription> fetch(String orderId, {Uint8List? held}) async {
+    final body = await _client.unary(
+      loxClientService,
+      'FetchClashProfile',
+      body: {
+        'orderId': orderId,
+        if (held != null) 'ifNoneMatch': loxProfileEtag(held),
+        'profileMode': 'CLIENT_PROFILE_MODE_APP_MANAGED',
+      },
+      accessToken: await _accessToken?.call(),
+    );
+    final info = protoMessage(body['subscriptionInfo']);
+    final notModified = protoBool(body['notModified']) ?? false;
+    final yaml = protoString(body['profileYaml']) ?? '';
+    if (!notModified && yaml.isEmpty) {
+      throw const LoxRpcException(
+        connectCode: LoxConnectCode.internal,
+        message: 'The server sent an empty profile.',
+      );
+    }
     return LoxSubscription(
-      bytes: response.bytes,
-      info: SubscriptionInfo.formHString(
-        response.header('subscription-userinfo'),
+      bytes: notModified ? null : utf8.encode(yaml),
+      info: SubscriptionInfo(
+        upload: protoInt64(info['upload']) ?? 0,
+        download: protoInt64(info['download']) ?? 0,
+        total: protoInt64(info['total']) ?? 0,
+        expire: protoInt64(info['expireAt']) ?? 0,
       ),
     );
   }

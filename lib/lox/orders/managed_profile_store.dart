@@ -88,6 +88,14 @@ final class LoxManagedProfileStore {
     return null;
   }
 
+  /// The order [profileId] was created from, or null when it is not ours.
+  Future<String?> orderIdFor(int profileId) async {
+    for (final entry in await read()) {
+      if (entry.profileId == profileId) return entry.orderId;
+    }
+    return null;
+  }
+
   /// Adds or replaces the entry for [profile]'s order.
   Future<void> put(LoxManagedProfile profile) async {
     final entries = [...await read()];
@@ -115,10 +123,6 @@ final class LoxManagedProfileStore {
   Future<void> clear() => _preferences.setLoxManagedProfiles(null);
 
   /// Whether [profileId] is one of ours.
-  Future<bool> isManaged(int profileId) async {
-    for (final entry in await read()) {
-      if (entry.profileId == profileId) return true;
-    }
-    return false;
-  }
+  Future<bool> isManaged(int profileId) async =>
+      await orderIdFor(profileId) != null;
 }

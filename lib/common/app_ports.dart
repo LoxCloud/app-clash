@@ -60,9 +60,9 @@ abstract interface class ManagedSubscriptionPort {
   /// Whether [profileId] is a profile this app manages.
   Future<bool> isManaged(int profileId);
 
-  /// Downloads the subscription at [url] and returns the bytes and the
-  /// `Subscription-Userinfo` header, or throws when it cannot.
-  Future<({Uint8List bytes, SubscriptionInfo? info})> fetch(Uri url);
+  /// Downloads the config of [profileId] with its traffic and expiry, or throws
+  /// when it cannot. The bytes are null when the config on disk is current.
+  Future<({Uint8List? bytes, SubscriptionInfo info})> fetch(int profileId);
 }
 
 typedef LogPort = void Function(Log log);
