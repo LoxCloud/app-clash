@@ -171,7 +171,7 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
       searchActions: [if (_isTab) delay ?? locate],
       iconActions: [?delay, if (_isTab && !picker) locate],
       menuItems: picker ? const [] : _buildMenuItems(context, style),
-      title: context.appLocalizations.proxies,
+      title: PageLabel.proxies.label,
       searchState: AppBarSearchState(onSearch: _onSearch),
       body: switch (style.type) {
         _ when isUnlisted => const SizedBox.shrink(),

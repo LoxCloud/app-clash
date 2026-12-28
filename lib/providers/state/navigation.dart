@@ -5,31 +5,8 @@ NavigationItemsState navigationItemsState(Ref ref) {
   final openLogs = ref.watch(
     appSettingProvider.select((state) => state.openLogs),
   );
-  final trafficStatistics = ref.watch(
-    appSettingProvider.select((state) => state.trafficStatistics),
-  );
-  final isInit = ref.watch(initProvider);
-  final hasProfiles = ref.watch(
-    profilesProvider.select((state) => state.isNotEmpty),
-  );
-  final mode = ref.watch(
-    patchClashConfigProvider.select((state) => state.mode),
-  );
-  final hasGroups = ref.watch(
-    groupsProvider.select((groups) => _shownGroups(mode, groups).isNotEmpty),
-  );
-  final capturing = ref.watch(
-    patchClashConfigProvider.select((state) => state.mitm.capturesHttp),
-  );
   return NavigationItemsState(
-    value:
-        navigationPort?.getItems(
-          openLogs: openLogs,
-          hasProxies: isInit ? hasGroups : mode != Mode.direct && hasProfiles,
-          capturing: capturing,
-          trafficStatistics: trafficStatistics,
-        ) ??
-        const [],
+    value: navigationPort?.getItems(openLogs: openLogs) ?? const [],
   );
 }
 

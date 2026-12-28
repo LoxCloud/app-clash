@@ -21,9 +21,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get direct => 'Directo';
 
   @override
-  String get dashboard => 'Panel';
-
-  @override
   String get proxies => 'Proxies';
 
   @override
@@ -31,9 +28,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get profiles => 'Perfiles';
-
-  @override
-  String get tools => 'Herramientas';
 
   @override
   String get logs => 'Registros';
@@ -5513,17 +5507,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get loxPastPlans => 'Planes anteriores';
 
   @override
-  String loxOrdersEnded(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count pedidos han finalizado.',
-      one: '1 pedido ha finalizado.',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get loxApiAddress => 'Dirección de la API';
 
   @override
@@ -5607,4 +5590,163 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get loxNewsLoadFailed => 'No se pudieron cargar los anuncios.';
+
+  @override
+  String get navConnect => 'Conexión';
+
+  @override
+  String get navNodes => 'Servidores';
+
+  @override
+  String get navPlans => 'Planes';
+
+  @override
+  String get navAccount => 'Cuenta';
+
+  @override
+  String get advancedSettings => 'Ajustes avanzados';
+
+  @override
+  String get loxSignIn => 'Iniciar sesión';
+
+  @override
+  String get loxSignInForPlans => 'Inicia sesión para ver tus planes.';
+
+  @override
+  String get loxEmail => 'Correo electrónico';
+
+  @override
+  String get loxPassword => 'Contraseña';
+
+  @override
+  String get loxCode => 'Código de 6 dígitos';
+
+  @override
+  String get loxEnterCode =>
+      'Introduce el código de 6 dígitos de tu aplicación de autenticación.';
+
+  @override
+  String get loxVerify => 'Verificar';
+
+  @override
+  String get loxWorking => 'Procesando…';
+
+  @override
+  String get loxBadCredentials => 'El correo o la contraseña no son correctos.';
+
+  @override
+  String get loxBadCode => 'El código no es válido.';
+
+  @override
+  String get loxCodeRequired => 'Se necesita un código de verificación.';
+
+  @override
+  String get loxRateLimited =>
+      'Demasiados intentos. Espera un minuto e inténtalo de nuevo.';
+
+  @override
+  String get loxLoadingAccount => 'Cargando tu cuenta…';
+
+  @override
+  String get loxAccountFailed => 'No se pudo cargar tu cuenta';
+
+  @override
+  String get loxAccountFailedTip =>
+      'Comprueba tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get loxTryAgain => 'Reintentar';
+
+  @override
+  String get loxSignOut => 'Cerrar sesión';
+
+  @override
+  String get loxBalance => 'Saldo';
+
+  @override
+  String get loxTwoFactor => 'Autenticación en dos pasos';
+
+  @override
+  String get loxEmailVerified => 'Correo verificado';
+
+  @override
+  String get loxOn => 'Activada';
+
+  @override
+  String get loxOff => 'Desactivada';
+
+  @override
+  String get loxYes => 'Sí';
+
+  @override
+  String get loxNo => 'No';
+
+  @override
+  String get loxSupportTickets => 'Tickets de soporte';
+
+  @override
+  String get loxNoPlan => 'Aún no tienes un plan';
+
+  @override
+  String get loxNoPlanTip => 'Consigue un plan en el panel de LoxCloud.';
+
+  @override
+  String get loxRenewPlan => 'Renueva tu plan';
+
+  @override
+  String get loxRenewPlanTip => 'No tienes ningún plan activo.';
+
+  @override
+  String get loxRefreshPlans => 'Actualizar planes';
+
+  @override
+  String get loxRefreshing => 'Actualizando…';
+
+  @override
+  String get loxBuyPlan => 'Recargar / comprar un plan';
+
+  @override
+  String get loxStatusActive => 'Activo';
+
+  @override
+  String get loxStatusCancelled => 'Cancelado';
+
+  @override
+  String get loxStatusExpired => 'Caducado';
+
+  @override
+  String get loxStatusFailed => 'Fallido';
+
+  @override
+  String get loxStatusUnknown => 'Desconocido';
+
+  @override
+  String loxSubscriptionFailed(Object id) {
+    return 'No se pudo descargar la suscripción del pedido $id.';
+  }
+
+  @override
+  String get loxNoSubscription =>
+      'El pedido no tiene una suscripción de Clash.';
+
+  @override
+  String get loxAddressSource => 'Origen de la dirección';
+
+  @override
+  String get loxSaveAddress => 'Guardar dirección';
+
+  @override
+  String get loxResetAddress => 'Restablecer';
+
+  @override
+  String get loxAddressSaved => 'Dirección de la API guardada.';
+
+  @override
+  String get loxAddressReset => 'Dirección de la API restablecida.';
+
+  @override
+  String get loxAddressInvalid => 'No es una dirección http(s).';
+
+  @override
+  String get loxProxyFallback => 'Recurrir al proxy';
 }

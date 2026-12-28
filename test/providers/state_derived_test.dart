@@ -442,192 +442,27 @@ void main() {
     expect(identical(state.value.single.all, shared), isTrue);
   });
 
-  test('the navigation learns of proxies without keeping the groups shown', () {
-    container.read(initProvider.notifier).value = true;
-    container
-        .read(patchClashConfigProvider.notifier)
-        .update((state) => state.copyWith(mode: Mode.rule));
-    container
-        .read(groupsProvider.notifier)
-        .update(
-          (_) => const [
-            Group(name: 'Hidden', type: GroupType.Selector, hidden: true),
-          ],
-        );
-    final subscription = container.listen(
-      navigationItemsStateProvider,
-      (_, _) {},
-    );
-    addTearDown(subscription.close);
-    bool listsProxies() => subscription.read().value.any(
-      (item) => item.label == PageLabel.proxies && item.modes.isNotEmpty,
-    );
-
-    expect(listsProxies(), isFalse);
-    container
-        .read(groupsProvider.notifier)
-        .update(
-          (groups) => [
-            ...groups,
-            const Group(name: 'Shown', type: GroupType.Selector, hidden: false),
-          ],
-        );
-    expect(listsProxies(), isTrue);
-    expect(container.read(currentGroupsStateProvider.exists), isFalse);
-  });
-
-  group('the dock while the app starts', () {
-    Group group(String name, {bool hidden = false}) =>
-        Group(name: name, type: GroupType.Selector, hidden: hidden);
-
-    ({ProviderContainer container, List<List<PageLabel>> dock}) startUp({
-      Mode mode = Mode.rule,
-    }) {
-      final started = ProviderContainer(
-        overrides: [
-          ...buildConfigOverrides(
-            Config(
-              themeProps: const ThemeProps(),
-              appSettingProps: const AppSettingProps(openLogs: true),
-              patchClashConfig: defaultClashConfig.copyWith(mode: mode),
-            ),
-          ),
-          profilesProvider.overrideWith(
-            () => TestProfiles([Profile.normal(label: 'saved')]),
-          ),
-        ],
-      );
-      addTearDown(started.dispose);
-      started.read(viewSizeProvider.notifier).value = const Size(400, 800);
-      final dock = <List<PageLabel>>[];
-      started.listen(currentNavigationItemsStateProvider, (_, next) {
-        dock.add([for (final item in next.value) item.label]);
-      }, fireImmediately: true);
-      return (container: started, dock: dock);
-    }
-
-    test('keeps the proxies item from the saved profile until init ends, by '
-        'which time the groups are in', () async {
-      final run = startUp();
-      expect(run.dock.single, contains(PageLabel.proxies));
-
-      await pumpEventQueue();
-      run.container.read(groupsProvider.notifier).value = [group('Proxy')];
-      await pumpEventQueue();
-      run.container.read(initProvider.notifier).value = true;
-      await pumpEventQueue();
-
-      expect(
-        run.dock.every((items) => items.contains(PageLabel.proxies)),
-        isTrue,
-      );
-      expect(run.dock.last, run.dock.first);
-    });
-
-    test('drops the proxies item when init ends without any group', () async {
-      final run = startUp();
-
-      await pumpEventQueue();
-      run.container.read(initProvider.notifier).value = true;
-      await pumpEventQueue();
-
-      expect(run.dock.map((items) => items.contains(PageLabel.proxies)), [
-        true,
-        false,
-      ]);
-    });
-
-    test('never shows the proxies item in direct mode', () async {
-      final run = startUp(mode: Mode.direct);
-
-      await pumpEventQueue();
-      run.container.read(initProvider.notifier).value = true;
-      await pumpEventQueue();
-      run.container.read(groupsProvider.notifier).value = [group('Proxy')];
-      await pumpEventQueue();
-
-      expect(
-        run.dock.any((items) => items.contains(PageLabel.proxies)),
-        isFalse,
-      );
-    });
-
-    test('a rejected config, for which the core reports only the hidden '
-        'GLOBAL, hides the proxies item in rule mode once init ends', () async {
-      final run = startUp();
-
-      await pumpEventQueue();
-      run.container.read(groupsProvider.notifier).value = [
-        group('GLOBAL', hidden: true),
-      ];
-      await pumpEventQueue();
-      expect(run.dock.last, contains(PageLabel.proxies));
-      run.container.read(initProvider.notifier).value = true;
-      await pumpEventQueue();
-
-      expect(run.dock.map((items) => items.contains(PageLabel.proxies)), [
-        true,
-        false,
-      ]);
-    });
-
-    for (final (mode, kept) in [(Mode.rule, false), (Mode.global, true)]) {
-      test('switching to a config without groups, for which the core reports '
-          'only GLOBAL, ${kept ? 'keeps' : 'drops'} the proxies item in '
-          '${mode.name} mode', () async {
-        final run = startUp(mode: mode);
-        run.container.read(initProvider.notifier).value = true;
-        run.container.read(groupsProvider.notifier).value = [group('Proxy')];
-        await pumpEventQueue();
-        expect(run.dock.last, contains(PageLabel.proxies));
-        run.dock.clear();
-
-        run.container.read(groupsProvider.notifier).value = [
-          group('GLOBAL', hidden: true),
-        ];
-        await pumpEventQueue();
-
-        expect(
-          run.dock.map((items) => items.contains(PageLabel.proxies)),
-          kept ? isEmpty : [false],
-        );
-        expect(
-          run.container
-              .read(currentNavigationItemsStateProvider)
-              .value
-              .any((item) => item.label == PageLabel.proxies),
-          kept,
-        );
-      });
-    }
-  });
-
   test('navigation providers select items for width and current page', () {
     container
         .read(viewSizeProvider.notifier)
         .update((_) => Size(maxMobileWidth.toDouble(), 800));
     final mobile = container.read(currentNavigationItemsStateProvider).value;
-    expect(
-      mobile.map((item) => item.label),
-      containsAll([PageLabel.dashboard, PageLabel.profiles, PageLabel.tools]),
-    );
-    expect(
-      mobile.map((item) => item.label),
-      isNot(contains(PageLabel.requests)),
-    );
-
+    expect(mobile.map((item) => item.label), [
+      PageLabel.dashboard,
+      PageLabel.proxies,
+      PageLabel.plans,
+      PageLabel.account,
+    ]);
     container
         .read(viewSizeProvider.notifier)
         .update((_) => const Size(1200, 800));
-    container
-        .read(currentPageLabelProvider.notifier)
-        .toPage(PageLabel.requests);
+    container.read(currentPageLabelProvider.notifier).toPage(PageLabel.plans);
     final desktop = container.read(navigationStateProvider);
     expect(desktop.viewMode, ViewMode.desktop);
     expect(desktop.currentIndex, greaterThan(0));
     expect(
       desktop.navigationItems[desktop.currentIndex].label,
-      PageLabel.requests,
+      PageLabel.plans,
     );
 
     container
@@ -636,118 +471,56 @@ void main() {
     expect(container.read(navigationStateProvider).currentIndex, 0);
   });
 
-  test('home pages keep desktop stacks only while the destination exists', () {
+  test('home pages keep one page for a destination with an open stack', () {
     container.listen(homePagesProvider, (_, _) {});
-    final stacks = container.read(stackedDestinationsProvider.notifier);
+    container
+        .read(stackedDestinationsProvider.notifier)
+        .setStacked(PageLabel.account, true);
+    container.read(viewSizeProvider.notifier).value = const Size(500, 800);
+
+    expect(
+      container
+          .read(homePagesProvider)
+          .value
+          .where((item) => item.label == PageLabel.account),
+      hasLength(1),
+    );
+  });
+
+  test('the bar is the same at every width, and the rest is in the advanced '
+      'settings', () {
     container
         .read(appSettingProvider.notifier)
         .update((state) => state.copyWith(openLogs: true));
-    stacks.setStacked(PageLabel.logs, true);
-    stacks.setStacked(PageLabel.tools, true);
-    container.read(viewSizeProvider.notifier).value = const Size(500, 800);
-    List<PageLabel> pages() => [
-      for (final item in container.read(homePagesProvider).value) item.label,
-    ];
-    expect(pages(), contains(PageLabel.logs));
-    expect(pages().where((label) => label == PageLabel.tools), hasLength(1));
-    container
-        .read(appSettingProvider.notifier)
-        .update((state) => state.copyWith(openLogs: false));
-    expect(pages(), isNot(contains(PageLabel.logs)));
-    expect(container.read(stackedDestinationsProvider), {PageLabel.tools});
-  });
-
-  test('requests joins the mobile bar only while HTTP is captured, and '
-      'stays in the desktop sidebar either way', () {
-    container
-        .read(currentPageLabelProvider.notifier)
-        .toPage(PageLabel.requests);
-    List<PageLabel> bar() => [
-      for (final item
-          in container.read(currentNavigationItemsStateProvider).value)
-        item.label,
-    ];
-    List<PageLabel> tools() => [
-      for (final item
-          in container.read(moreToolsSelectorStateProvider).navigationItems)
-        item.label,
-    ];
-
-    for (final enable in [false, true]) {
-      for (final capture in [false, true]) {
-        container
-            .read(patchClashConfigProvider.notifier)
-            .update(
-              (state) => state.copyWith(
-                mitm: state.mitm.copyWith(enable: enable, capture: capture),
-              ),
-            );
-        final reason = 'decrypting: $enable, capturing: $capture';
-        final joinsBar = enable && capture;
-
-        container
-            .read(viewSizeProvider.notifier)
-            .update((_) => Size(maxMobileWidth.toDouble(), 800));
-        expect(bar().contains(PageLabel.requests), joinsBar, reason: reason);
-        expect(tools().contains(PageLabel.requests), !joinsBar, reason: reason);
-        expect(
-          container.read(shownPageLabelProvider),
-          joinsBar ? PageLabel.requests : bar().first,
-          reason: reason,
-        );
-
-        container
-            .read(viewSizeProvider.notifier)
-            .update((_) => const Size(1200, 800));
-        expect(bar(), contains(PageLabel.requests), reason: reason);
-        expect(
-          container.read(shownPageLabelProvider),
-          PageLabel.requests,
-          reason: reason,
-        );
-      }
-    }
-  });
-
-  test('usage leaves the desktop sidebar for the tools list while traffic '
-      'statistics are off', () {
-    final subscription = container.listen(
-      currentNavigationItemsStateProvider,
-      (_, _) {},
-    );
-    addTearDown(subscription.close);
-    List<PageLabel> bar() => [
-      for (final item in subscription.read().value) item.label,
-    ];
-    List<PageLabel> tools() => [
-      for (final item
-          in container.read(moreToolsSelectorStateProvider).navigationItems)
-        item.label,
-    ];
-    container.read(currentPageLabelProvider.notifier).toPage(PageLabel.usage);
-
-    for (final recording in [true, false, true]) {
-      container
-          .read(appSettingProvider.notifier)
-          .update((state) => state.copyWith(trafficStatistics: recording));
-      final reason = 'recording: $recording';
-
-      container
-          .read(viewSizeProvider.notifier)
-          .update((_) => const Size(1200, 800));
-      expect(bar().contains(PageLabel.usage), recording, reason: reason);
-      expect(tools().contains(PageLabel.usage), !recording, reason: reason);
+    for (final width in [maxMobileWidth.toDouble(), 1200.0]) {
+      container.read(viewSizeProvider.notifier).update((_) => Size(width, 800));
       expect(
-        container.read(shownPageLabelProvider),
-        recording ? PageLabel.usage : PageLabel.dashboard,
-        reason: reason,
+        [
+          for (final item
+              in container.read(currentNavigationItemsStateProvider).value)
+            item.label,
+        ],
+        [
+          PageLabel.dashboard,
+          PageLabel.proxies,
+          PageLabel.plans,
+          PageLabel.account,
+        ],
       );
-
-      container
-          .read(viewSizeProvider.notifier)
-          .update((_) => Size(maxMobileWidth.toDouble(), 800));
-      expect(bar(), isNot(contains(PageLabel.usage)), reason: reason);
-      expect(tools(), contains(PageLabel.usage), reason: reason);
+      expect(
+        [
+          for (final item
+              in container.read(moreToolsSelectorStateProvider).navigationItems)
+            item.label,
+        ],
+        [
+          PageLabel.profiles,
+          PageLabel.requests,
+          PageLabel.resources,
+          PageLabel.logs,
+          PageLabel.usage,
+        ],
+      );
     }
   });
 

@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:fl_clash/common/app_localizations.dart';
 import 'package:fl_clash/common/exception.dart';
 import 'package:fl_clash/lox/lox.dart';
 
@@ -167,7 +168,7 @@ final class LoxOrderSync {
       return LoxOrderState(
         managed: await _store.read(),
         error: error.isTransportFailure
-            ? 'Could not reach LoxCloud. Check your connection.'
+            ? currentAppLocalizations.loxNewsUnreachable
             : error.message,
       );
     }
@@ -191,7 +192,7 @@ final class LoxOrderSync {
         kept.add(entry);
       } on LoxRpcException catch (error) {
         failure ??= error.isTransportFailure
-            ? 'Could not download the subscription for order ${order.id}.'
+            ? currentAppLocalizations.loxSubscriptionFailed(order.id)
             : error.message;
         // The profile keeps whatever it had; the order is not dropped.
         if (existing[order.id] case final entry?) kept.add(entry);
@@ -248,9 +249,9 @@ final class LoxOrderSync {
     LoxManagedProfile? existing,
   ) async {
     if (order.clashUrl.isEmpty) {
-      throw const LoxRpcException(
+      throw LoxRpcException(
         connectCode: LoxConnectCode.notFound,
-        message: 'The order has no Clash subscription.',
+        message: currentAppLocalizations.loxNoSubscription,
       );
     }
     final profileId = existing?.profileId;

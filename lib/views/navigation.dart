@@ -1,50 +1,53 @@
+import 'dart:async';
+
 import 'package:fl_clash/common/app_ports.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
+import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/app_glyphs.dart';
 import 'package:fl_clash/views/profiles/edit.dart';
 import 'package:fl_clash/views/views.dart';
-import 'package:flutter/widgets.dart' show BuildContext;
+import 'package:flutter/widgets.dart';
+import 'package:prism_ui/prism_ui.dart' show BaseNavigator;
 
 class Navigation implements NavigationPort {
   static Navigation? _instance;
 
   @override
-  List<NavigationItem> getItems({
-    bool openLogs = false,
-    bool hasProxies = false,
-    bool capturing = false,
-    bool trafficStatistics = false,
-  }) {
-    final requests = NavigationItem(
-      glyph: AppGlyphs.requests,
-      label: PageLabel.requests,
-      builder: (_) => const RequestsView(),
-      modes: capturing
-          ? [NavigationItemMode.desktop, NavigationItemMode.mobile]
-          : [NavigationItemMode.desktop, NavigationItemMode.moreFull],
-    );
+  List<NavigationItem> getItems({bool openLogs = false}) {
     return [
       NavigationItem(
         glyph: AppGlyphs.dashboard,
         label: PageLabel.dashboard,
         builder: (_) => const DashboardView(),
       ),
-      if (capturing) requests,
       NavigationItem(
         glyph: AppGlyphs.proxies,
         label: PageLabel.proxies,
         builder: (_) => const ProxiesView(),
-        modes: hasProxies
-            ? [NavigationItemMode.mobile, NavigationItemMode.desktop]
-            : [],
+      ),
+      NavigationItem(
+        glyph: AppGlyphs.layers,
+        label: PageLabel.plans,
+        builder: (_) => const LoxPlansView(),
+      ),
+      NavigationItem(
+        glyph: AppGlyphs.account,
+        label: PageLabel.account,
+        builder: (_) => const LoxAccountView(),
       ),
       NavigationItem(
         glyph: AppGlyphs.profiles,
         label: PageLabel.profiles,
         builder: (_) => const ProfilesView(),
+        modes: [NavigationItemMode.moreFull],
       ),
-      if (!capturing) requests,
+      NavigationItem(
+        glyph: AppGlyphs.requests,
+        label: PageLabel.requests,
+        builder: (_) => const RequestsView(),
+        modes: [NavigationItemMode.moreFull],
+      ),
       NavigationItem(
         glyph: AppGlyphs.resources,
         label: PageLabel.resources,
@@ -55,25 +58,37 @@ class Navigation implements NavigationPort {
         glyph: AppGlyphs.logs,
         label: PageLabel.logs,
         builder: (_) => const LogsView(),
-        modes: openLogs
-            ? [NavigationItemMode.desktop, NavigationItemMode.more]
-            : [],
+        modes: openLogs ? [NavigationItemMode.moreFull] : [],
       ),
       NavigationItem(
         glyph: AppGlyphs.dataUsage,
         label: PageLabel.usage,
         builder: (_) => const UsageView(),
-        modes: trafficStatistics
-            ? [NavigationItemMode.desktop, NavigationItemMode.more]
-            : [NavigationItemMode.more],
-      ),
-      NavigationItem(
-        glyph: AppGlyphs.tools,
-        label: PageLabel.tools,
-        builder: (_) => const ToolsView(),
-        modes: [NavigationItemMode.desktop, NavigationItemMode.mobile],
+        modes: [NavigationItemMode.moreFull],
       ),
     ];
+  }
+
+  @override
+  void showProfiles() {
+    final root = globalState.navigatorKey.currentState;
+    final open = ProfilesView.openContext;
+    final route = open == null ? null : ModalRoute.of(open);
+    final isOpen = route?.isActive ?? false;
+    root?.popUntil((item) => item.isFirst || (isOpen && item == route));
+    if (isOpen) {
+      Navigator.of(open!).popUntil((item) => item == route);
+      return;
+    }
+    // The account tab has no navigator to push on until it is built.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final host =
+          const GlobalObjectKey(PageLabel.account).currentContext ??
+          globalState.navigatorKey.currentContext;
+      if (host == null || !host.mounted) return;
+      unawaited(BaseNavigator.push(host, const ProfilesView()));
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   @override

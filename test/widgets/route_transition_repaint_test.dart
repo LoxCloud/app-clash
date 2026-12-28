@@ -46,7 +46,7 @@ Future<void> _pumpTools(WidgetTester tester, WidgetBuilder builder) async {
           value: [
             NavigationItem(
               glyph: AppGlyphs.tools,
-              label: PageLabel.tools,
+              label: PageLabel.account,
               builder: builder,
             ),
             NavigationItem(
@@ -79,7 +79,7 @@ Future<void> _pumpTools(WidgetTester tester, WidgetBuilder builder) async {
     ),
   );
   await tester.pumpAndSettle();
-  container.read(currentPageLabelProvider.notifier).toPage(PageLabel.tools);
+  container.read(currentPageLabelProvider.notifier).toPage(PageLabel.account);
   await tester.pumpAndSettle();
 }
 

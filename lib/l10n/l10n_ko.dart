@@ -21,9 +21,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get direct => '직접';
 
   @override
-  String get dashboard => '대시보드';
-
-  @override
   String get proxies => '프록시';
 
   @override
@@ -31,9 +28,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get profiles => '프로필';
-
-  @override
-  String get tools => '도구';
 
   @override
   String get logs => '로그';
@@ -5297,16 +5291,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get loxPastPlans => '지난 요금제';
 
   @override
-  String loxOrdersEnded(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '주문 $count건이 종료되었습니다.',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get loxApiAddress => 'API 주소';
 
   @override
@@ -5387,4 +5371,159 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get loxNewsLoadFailed => '공지사항을 불러오지 못했습니다.';
+
+  @override
+  String get navConnect => '연결';
+
+  @override
+  String get navNodes => '서버';
+
+  @override
+  String get navPlans => '요금제';
+
+  @override
+  String get navAccount => '내 정보';
+
+  @override
+  String get advancedSettings => '고급 설정';
+
+  @override
+  String get loxSignIn => '로그인';
+
+  @override
+  String get loxSignInForPlans => '로그인하면 요금제를 볼 수 있습니다.';
+
+  @override
+  String get loxEmail => '이메일';
+
+  @override
+  String get loxPassword => '비밀번호';
+
+  @override
+  String get loxCode => '6자리 코드';
+
+  @override
+  String get loxEnterCode => '인증 앱에 표시된 6자리 코드를 입력하세요.';
+
+  @override
+  String get loxVerify => '확인';
+
+  @override
+  String get loxWorking => '처리 중…';
+
+  @override
+  String get loxBadCredentials => '이메일 또는 비밀번호가 올바르지 않습니다.';
+
+  @override
+  String get loxBadCode => '코드가 올바르지 않습니다.';
+
+  @override
+  String get loxCodeRequired => '인증 코드가 필요합니다.';
+
+  @override
+  String get loxRateLimited => '시도 횟수가 너무 많습니다. 1분 후 다시 시도하세요.';
+
+  @override
+  String get loxLoadingAccount => '계정을 불러오는 중…';
+
+  @override
+  String get loxAccountFailed => '계정을 불러오지 못했습니다';
+
+  @override
+  String get loxAccountFailedTip => '연결을 확인한 뒤 다시 시도하세요.';
+
+  @override
+  String get loxTryAgain => '다시 시도';
+
+  @override
+  String get loxSignOut => '로그아웃';
+
+  @override
+  String get loxBalance => '잔액';
+
+  @override
+  String get loxTwoFactor => '2단계 인증';
+
+  @override
+  String get loxEmailVerified => '이메일 인증됨';
+
+  @override
+  String get loxOn => '켜짐';
+
+  @override
+  String get loxOff => '꺼짐';
+
+  @override
+  String get loxYes => '예';
+
+  @override
+  String get loxNo => '아니요';
+
+  @override
+  String get loxSupportTickets => '지원 티켓';
+
+  @override
+  String get loxNoPlan => '아직 요금제가 없습니다';
+
+  @override
+  String get loxNoPlanTip => 'LoxCloud 패널에서 요금제를 구매하세요.';
+
+  @override
+  String get loxRenewPlan => '요금제 갱신';
+
+  @override
+  String get loxRenewPlanTip => '사용 가능한 요금제가 없습니다.';
+
+  @override
+  String get loxRefreshPlans => '요금제 새로 고침';
+
+  @override
+  String get loxRefreshing => '새로 고치는 중…';
+
+  @override
+  String get loxBuyPlan => '충전 / 요금제 구매';
+
+  @override
+  String get loxStatusActive => '사용 중';
+
+  @override
+  String get loxStatusCancelled => '취소됨';
+
+  @override
+  String get loxStatusExpired => '만료됨';
+
+  @override
+  String get loxStatusFailed => '실패';
+
+  @override
+  String get loxStatusUnknown => '알 수 없음';
+
+  @override
+  String loxSubscriptionFailed(Object id) {
+    return '주문 $id의 구독을 내려받지 못했습니다.';
+  }
+
+  @override
+  String get loxNoSubscription => '이 주문에는 Clash 구독이 없습니다.';
+
+  @override
+  String get loxAddressSource => '주소 출처';
+
+  @override
+  String get loxSaveAddress => '주소 저장';
+
+  @override
+  String get loxResetAddress => '기본값으로 재설정';
+
+  @override
+  String get loxAddressSaved => 'API 주소를 저장했습니다.';
+
+  @override
+  String get loxAddressReset => 'API 주소를 기본값으로 되돌렸습니다.';
+
+  @override
+  String get loxAddressInvalid => 'http(s) 주소가 아닙니다.';
+
+  @override
+  String get loxProxyFallback => '프록시로 대체';
 }

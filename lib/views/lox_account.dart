@@ -1,22 +1,17 @@
 import 'dart:async';
 
 import 'package:fl_clash/common/common.dart';
-import 'package:fl_clash/l10n/l10n.dart';
+import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/lox/lox.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
-import 'package:fl_clash/ui/ui.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'app_settings.dart';
 import 'lox_news.dart';
 
-/// The LoxCloud account page: sign in, TOTP, the account itself, and where the
-/// API it talks to is configured.
-///
-/// It reads as one page rather than a wizard: the login form, the TOTP step and
-/// the signed-in summary are all sections of the same scroll view, so switching
-/// between them does not push and pop routes.
+/// The account tab: signing in, the account itself and the app's settings.
 class LoxAccountView extends ConsumerStatefulWidget {
   const LoxAccountView({super.key});
 
@@ -28,40 +23,12 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _code = TextEditingController();
-  final _apiUrl = TextEditingController();
 
   var _needsCode = false;
   var _busy = false;
   String? _error;
   String? _notice;
-  var _apiUrlLoaded = false;
 
-  @override
-  void initState() {
-    super.initState();
-    // Load a stored session the first time the page is opened. It reads the
-    // keystore and runs GetMe, so the account section has something to show
-    // instead of staying on "Loading".
-    unawaited(_restore());
-  }
-
-  Future<void> _restore() async {
-    final repository = ref.read(loxAuthRepositoryProvider);
-    setState(() => _busy = true);
-    try {
-      final user = await repository.restore();
-      if (user != null) _syncOrders();
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  /// Pulls the account's orders, once, after a session starts.
-  ///
-  /// Without this the page shows the empty state until the user finds "Refresh
-  /// plans", which reads as "you have no plan" to someone who has one. The
-  /// controller ignores a call while a sync is already running, so login and
-  /// restore can both ask without stacking requests.
   void _syncOrders() {
     unawaited(ref.read(loxOrderStateProvider.notifier).refresh());
   }
@@ -71,7 +38,6 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
     _email.dispose();
     _password.dispose();
     _code.dispose();
-    _apiUrl.dispose();
     super.dispose();
   }
 
@@ -101,7 +67,7 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
         case LoxLoginNeedsTwoFactor():
           setState(() {
             _needsCode = true;
-            _notice = 'Enter the 6-digit code from your authenticator app.';
+            _notice = context.appLocalizations.loxEnterCode;
           });
         case LoxLoginFailed(:final failure, :final message):
           setState(() {
@@ -118,14 +84,14 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
   }
 
   String _failureText(LoxAuthFailure failure, String message) {
+    final l10n = context.appLocalizations;
     return switch (failure) {
-      LoxAuthFailure.badCredentials => 'Email or password is incorrect.',
-      LoxAuthFailure.invalidTwoFactorCode => 'That code was not accepted.',
-      LoxAuthFailure.twoFactorRequired => 'A verification code is required.',
-      LoxAuthFailure.rateLimited =>
-        'Too many attempts. Wait a minute and try again.',
+      LoxAuthFailure.badCredentials => l10n.loxBadCredentials,
+      LoxAuthFailure.invalidTwoFactorCode => l10n.loxBadCode,
+      LoxAuthFailure.twoFactorRequired => l10n.loxCodeRequired,
+      LoxAuthFailure.rateLimited => l10n.loxRateLimited,
       LoxAuthFailure.unavailable =>
-        message.isEmpty ? 'Could not reach the server.' : message,
+        message.isEmpty ? l10n.loxNewsUnreachable : message,
     };
   }
 
@@ -145,58 +111,34 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
     }
   }
 
-  Future<void> _saveApiUrl() async {
-    final accepted = await ref
-        .read(loxApiBaseUrlProvider.notifier)
-        .set(_apiUrl.text);
-    if (!mounted) return;
-    setState(() {
-      _error = accepted ? null : 'That is not an http(s) address.';
-      _notice = accepted ? 'API address saved.' : null;
-    });
-    if (accepted) {
-      _apiUrl.text = ref.read(loxApiBaseUrlProvider).toString();
-    }
-  }
-
-  Future<void> _resetApiUrl() async {
-    await ref.read(loxApiBaseUrlProvider.notifier).set(null);
-    if (!mounted) return;
-    setState(() {
-      _apiUrl.text = ref.read(loxApiBaseUrlProvider).toString();
-      _error = null;
-      _notice = 'API address reset to the default.';
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
-    final auth = ref.watch(loxAuthStateProvider).value;
-    final repository = ref.watch(loxAuthRepositoryProvider);
-    final loggedIn = auth?.isLoggedIn ?? repository.isLoggedIn;
-    final user = auth?.user ?? repository.user;
-    return BaseScaffold(
-      title: 'LoxCloud',
+    final restoring = ref.watch(loxSessionRestoreProvider).isLoading;
+    final (:loggedIn, :user) = ref.watch(loxAccountProvider);
+    return Scaffold(
+      title: PageLabel.account.label,
       body: SectionsView(
         children: [
           // Someone who cannot sign in still has to see a maintenance notice.
           const LoxNewsView(),
-          if (loggedIn && user != null) ...[
-            _buildAccount(context, user),
-            _buildOrders(context),
-          ] else if (loggedIn)
-            _buildLoadingAccount(context)
+          if (loggedIn && user != null)
+            _buildAccount(context, user)
+          else if (loggedIn || restoring)
+            _buildLoadingAccount(context, loading: _busy || restoring)
           else
             _buildLogin(context),
-          _buildApiSection(context),
+          const _SupportSection(),
+          const AppSettingsSection(),
+          const AppInfoSection(),
         ],
       ),
     );
   }
 
   Widget _buildLogin(BuildContext context) {
+    final l10n = context.appLocalizations;
     return generateSection(
-      title: 'Sign in',
+      title: l10n.loxSignIn,
       items: [
         ListItem(
           title: TextField(
@@ -204,7 +146,7 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
             keyboardType: TextInputType.emailAddress,
             autocorrect: false,
             enabled: !_busy,
-            decoration: const InputDecoration(hintText: 'Email'),
+            decoration: InputDecoration(hintText: l10n.loxEmail),
           ),
         ),
         ListItem(
@@ -212,7 +154,7 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
             controller: _password,
             obscureText: true,
             enabled: !_busy,
-            decoration: const InputDecoration(hintText: 'Password'),
+            decoration: InputDecoration(hintText: l10n.loxPassword),
             onSubmitted: (_) => unawaited(_submit()),
           ),
         ),
@@ -222,52 +164,46 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
               controller: _code,
               keyboardType: TextInputType.number,
               enabled: !_busy,
-              decoration: const InputDecoration(hintText: '6-digit code'),
+              decoration: InputDecoration(hintText: l10n.loxCode),
               onSubmitted: (_) => unawaited(_submit()),
             ),
           ),
-        if (_error case final error?)
-          ListItem(title: Text(error), subtitle: const Text('')),
+        if (_error case final error?) ListItem(title: Text(error)),
         if (_notice case final notice?) ListItem(title: Text(notice)),
         ListItem(
           title: Text(
             _busy
-                ? 'Working…'
+                ? l10n.loxWorking
                 : _needsCode
-                ? 'Verify'
-                : 'Sign in',
+                ? l10n.loxVerify
+                : l10n.loxSignIn,
           ),
-          trailing: const GlyphIcon(AppGlyphs.openExternal),
           onTap: _busy ? null : () => unawaited(_submit()),
         ),
       ],
     );
   }
 
-  Widget _buildLoadingAccount(BuildContext context) {
+  Widget _buildLoadingAccount(BuildContext context, {required bool loading}) {
+    final l10n = context.appLocalizations;
     // `loggedIn && user == null` means the session exists but `GetMe` did not
     // come back — a network blip, or a token the backend refused. Left as a
     // spinner the page would be a dead end, so it offers both ways out.
     return generateSection(
-      title: 'Account',
+      title: l10n.account,
       items: [
         ListItem(
-          title: Text(
-            _busy ? 'Loading your account…' : 'Could not load your account',
-          ),
-          subtitle: _busy
-              ? null
-              : const Text('Check your connection and try again.'),
+          title: Text(loading ? l10n.loxLoadingAccount : l10n.loxAccountFailed),
+          subtitle: loading ? null : Text(l10n.loxAccountFailedTip),
         ),
-        if (!_busy)
+        if (!loading)
           ListItem(
-            title: const Text('Try again'),
+            title: Text(l10n.loxTryAgain),
             onTap: () => unawaited(_reloadAccount()),
           ),
-        if (!_busy)
+        if (!loading)
           ListItem(
-            title: const Text('Sign out'),
-            trailing: const GlyphIcon(AppGlyphs.openExternal),
+            title: Text(l10n.loxSignOut),
             onTap: () => unawaited(_logout()),
           ),
       ],
@@ -289,233 +225,46 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
   }
 
   Widget _buildAccount(BuildContext context, LoxUser user) {
+    final l10n = context.appLocalizations;
     return generateSection(
-      title: 'Account',
+      title: l10n.account,
       items: [
         ListItem(title: Text(user.displayName), subtitle: Text(user.email)),
         if (user.money case final money?)
-          ListItem(title: const Text('Balance'), subtitle: Text('$money')),
+          ListItem(title: Text(l10n.loxBalance), subtitle: Text('$money')),
         ListItem(
-          title: const Text('Two-factor authentication'),
-          subtitle: Text(user.is2faEnabled ? 'On' : 'Off'),
+          title: Text(l10n.loxTwoFactor),
+          subtitle: Text(user.is2faEnabled ? l10n.loxOn : l10n.loxOff),
         ),
         ListItem(
-          title: const Text('Email verified'),
-          subtitle: Text(user.isEmailVerify ? 'Yes' : 'No'),
+          title: Text(l10n.loxEmailVerified),
+          subtitle: Text(user.isEmailVerify ? l10n.loxYes : l10n.loxNo),
         ),
         ListItem(
-          title: const Text('Sign out'),
-          trailing: const GlyphIcon(AppGlyphs.openExternal),
+          title: Text(l10n.loxSignOut),
           onTap: _busy ? null : () => unawaited(_logout()),
         ),
       ],
     );
   }
+}
 
-  Widget _buildOrders(BuildContext context) {
-    final state = ref.watch(loxOrderStateProvider);
+class _SupportSection extends ConsumerWidget {
+  const _SupportSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     final web = ref.watch(loxWebBaseUrlProvider);
-    final clock = ref.watch(loxClockProvider);
-    final controller = ref.read(loxOrderStateProvider.notifier);
-    void open(LoxWebPage page) => dialogs.openUrl(page.resolve(web).toString());
-
-    final items = <Widget>[];
-    if (state.error case final error?) {
-      items.add(ListItem(title: Text(error)));
-    }
-    final active = state.activeOrders.toList();
-    for (final order in active) {
-      final managed = state.managed
-          .where((entry) => entry.orderId == order.id)
-          .firstOrNull;
-      items.add(
-        _buildOrderRow(
-          context,
-          order,
-          label: managed?.label ?? 'LoxCloud #${order.id}',
-          now: clock(),
-          onTap: () => open(LoxWebPage.orders),
-        ),
-      );
-    }
-    if (state.isEmpty) {
-      items.add(
-        ListItem(
-          title: const Text('No plan yet'),
-          subtitle: const Text('Get a plan on the LoxCloud panel.'),
-          trailing: const GlyphIcon(AppGlyphs.openExternal),
-          onTap: () => open(LoxWebPage.dashboard),
-        ),
-      );
-    } else if (state.hasOnlyInactive) {
-      items.add(
-        ListItem(
-          title: const Text('Renew your plan'),
-          subtitle: const Text('Your plans have expired.'),
-          trailing: const GlyphIcon(AppGlyphs.openExternal),
-          onTap: () => open(LoxWebPage.orders),
-        ),
-      );
-    }
-    final inactive = state.inactiveOrders.toList();
-    if (inactive.isNotEmpty && active.isNotEmpty) {
-      items.add(
-        ListItem(
-          title: Text(context.appLocalizations.loxPastPlans),
-          subtitle: Text(
-            context.appLocalizations.loxOrdersEnded(inactive.length),
-          ),
-        ),
-      );
-      for (final order in inactive) {
-        items.add(
-          ListItem(
-            title: Text('Order #${order.id}'),
-            subtitle: Text(order.status.label),
-            onTap: () => open(LoxWebPage.orders),
-          ),
-        );
-      }
-    }
-    items.add(
-      ListItem(
-        title: Text(state.syncing ? 'Refreshing…' : 'Refresh plans'),
-        onTap: state.syncing ? null : () => unawaited(controller.refresh()),
-      ),
-    );
-    items.add(
-      ListItem(
-        title: const Text('Top up / buy a plan'),
-        trailing: const GlyphIcon(AppGlyphs.openExternal),
-        onTap: () => open(LoxWebPage.dashboard),
-      ),
-    );
-    items.add(
-      ListItem(
-        title: const Text('Support tickets'),
-        trailing: const GlyphIcon(AppGlyphs.openExternal),
-        onTap: () => open(LoxWebPage.tickets),
-      ),
-    );
-    return generateSection(title: 'Plans', items: items);
-  }
-
-  Widget _buildOrderRow(
-    BuildContext context,
-    LoxOrder order, {
-    required String label,
-    required DateTime now,
-    required VoidCallback onTap,
-  }) {
-    final traffic = LoxTrafficSummary.of(order);
-    final expiry = LoxExpirySummary.of(order, now: now);
-    final exhausted = traffic.isExhausted;
-    final metaStyle = AppTextStyle.footnote.of(context).toLight;
-    final warningColor = context.colorScheme.error;
-    return ListItem(
-      title: Text(label),
-      alignment: ListRowAlignment.top,
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            traffic.label,
-            style: exhausted ? metaStyle.copyWith(color: warningColor) : null,
-          ),
-          if (traffic.isCapped) ...[
-            const SizedBox(height: 4),
-            LinearProgressIndicator(
-              minHeight: 4,
-              value: traffic.progress,
-              backgroundColor: exhausted
-                  ? warningColor.opacity15
-                  : context.colorScheme.primary.opacity15,
-            ),
-          ],
-          const SizedBox(height: 4),
-          Text(
-            exhausted
-                ? '${expiry.label} · ${context.appLocalizations.loxOutOfTraffic}'
-                : expiry.label,
-            style: exhausted
-                ? metaStyle.copyWith(color: warningColor)
-                : metaStyle,
-          ),
-        ],
-      ),
-      trailing: const GlyphIcon(AppGlyphs.arrowUp),
-      onTap: onTap,
-    );
-  }
-
-  Widget _buildApiSection(BuildContext context) {
-    if (!_apiUrlLoaded) {
-      _apiUrlLoaded = true;
-      _apiUrl.text = ref.read(loxApiBaseUrlProvider).toString();
-    }
-    final fallback = ref.watch(loxProxyFallbackProvider);
-    final status = ref.watch(loxConnectionStatusProvider);
-    final l10n = context.appLocalizations;
     return generateSection(
-      title: 'Connection',
       items: [
         ListItem(
-          title: TextField(
-            controller: _apiUrl,
-            autocorrect: false,
-            keyboardType: TextInputType.url,
-            decoration: const InputDecoration(hintText: defaultApiBaseUrl),
-          ),
-        ),
-        ListItem(
-          title: Text(l10n.loxApiAddress),
-          subtitle: Text(_apiSource(l10n)),
-        ),
-        ListItem(
-          title: const Text('Save address'),
-          onTap: () => unawaited(_saveApiUrl()),
-        ),
-        ListItem(
-          title: const Text('Reset to default'),
-          onTap: () => unawaited(_resetApiUrl()),
-        ),
-        ListItem(
-          title: Text(l10n.loxLastRequest),
-          subtitle: Text(_transportText(l10n, status, fallback: fallback)),
-        ),
-        ListItem.toggle(
-          title: const Text('Fall back to the proxy'),
-          subtitle: Text(
-            status.proxyRunning
-                ? l10n.loxProxyFallbackTip
-                : l10n.loxProxyFallbackIdleTip,
-          ),
-          value: fallback,
-          onChanged: (value) =>
-              ref.read(loxProxyFallbackProvider.notifier).set(value),
+          leading: const GlyphIcon(AppGlyphs.info),
+          title: Text(context.appLocalizations.loxSupportTickets),
+          trailing: const GlyphIcon(AppGlyphs.openExternal),
+          onTap: () =>
+              dialogs.openUrl(LoxWebPage.tickets.resolve(web).toString()),
         ),
       ],
     );
-  }
-
-  String _apiSource(AppLocalizations l10n) {
-    final live = ref.watch(loxApiBaseUrlProvider);
-    if (live != resolveApiBaseUrl()) return l10n.loxApiSourceSaved;
-    if (compiledApiBaseUrl != null) return l10n.loxApiSourceBuild;
-    return l10n.loxApiSourceDefault;
-  }
-
-  String _transportText(
-    AppLocalizations l10n,
-    LoxConnectionStatus status, {
-    required bool fallback,
-  }) {
-    return switch (status.lastTransport) {
-      LoxTransport.direct => l10n.loxTransportDirect,
-      LoxTransport.proxy => l10n.loxTransportProxy,
-      null when !fallback => l10n.loxTransportPendingDirect,
-      null when status.proxyRunning => l10n.loxTransportPendingFallback,
-      null => l10n.loxTransportPendingNoProxy,
-    };
   }
 }
