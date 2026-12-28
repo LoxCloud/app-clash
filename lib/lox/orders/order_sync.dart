@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
-import 'package:fl_clash/common/app_localizations.dart';
-import 'package:fl_clash/common/exception.dart';
+import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/core/error_message.dart';
 import 'package:fl_clash/lox/lox.dart';
 
 /// What the account page shows about orders, after a sync.
@@ -12,6 +12,7 @@ final class LoxOrderState {
     this.announcements = const [],
     this.managed = const [],
     this.syncing = false,
+    this.synced = false,
     this.error,
   });
 
@@ -26,6 +27,10 @@ final class LoxOrderState {
   final List<LoxManagedProfile> managed;
 
   final bool syncing;
+
+  /// Whether [orders] is what the backend answered, so an empty list means no
+  /// plan.
+  final bool synced;
 
   /// A message safe to show. Never carries a subscription URL.
   final String? error;
@@ -46,6 +51,7 @@ final class LoxOrderState {
     List<LoxNewsPost>? announcements,
     List<LoxManagedProfile>? managed,
     bool? syncing,
+    bool? synced,
     String? error,
     bool clearError = false,
   }) {
@@ -55,6 +61,7 @@ final class LoxOrderState {
       announcements: announcements ?? this.announcements,
       managed: managed ?? this.managed,
       syncing: syncing ?? this.syncing,
+      synced: synced ?? this.synced,
       error: clearError ? null : (error ?? this.error),
     );
   }
@@ -196,8 +203,8 @@ final class LoxOrderSync {
             : error.message;
         // The profile keeps whatever it had; the order is not dropped.
         if (existing[order.id] case final entry?) kept.add(entry);
-      } on MessageException catch (error) {
-        failure ??= error.message;
+      } on Exception catch (error) {
+        failure ??= userFacingErrorMessage(error, currentAppLocalizations);
         if (existing[order.id] case final entry?) kept.add(entry);
       }
     }
@@ -215,6 +222,7 @@ final class LoxOrderSync {
       unreadMessages: bootstrap.unreadMessages,
       announcements: bootstrap.announcements,
       managed: managed,
+      synced: true,
       error: failure,
     );
   }

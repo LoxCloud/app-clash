@@ -1,5 +1,6 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/l10n/l10n.dart';
+import 'package:fl_clash/lox/lox.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -9,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'about.dart';
 import 'backup_and_restore.dart';
 import 'config/general.dart';
+import 'dashboard/widgets/lox_plan_strip.dart';
 import 'disclaimer.dart';
 import 'hotkey.dart';
 import 'theme.dart';
@@ -40,7 +42,36 @@ class AppInfoSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return generateSection(
       title: context.appLocalizations.other,
-      items: const [_DisclaimerItem(), _InfoItem()],
+      items: const [_UpdateItem(), _DisclaimerItem(), _InfoItem()],
+    );
+  }
+}
+
+class _UpdateItem extends ConsumerWidget {
+  const _UpdateItem();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.appLocalizations;
+    final check = ref.watch(loxClientUpdateProvider);
+    final update = check.value;
+    final open = update == null ? null : openLoxUpdate(update);
+    return ListItem(
+      leading: const GlyphIcon(AppGlyphs.updateChannel),
+      title: Text(l10n.checkUpdate),
+      subtitle: Text(
+        check.isLoading
+            ? l10n.loxCheckingUpdate
+            : check.hasError
+            ? l10n.loxCheckUpdateFailed
+            : update == null
+            ? l10n.loxUpToDate
+            : l10n.loxUpdateAvailable(update.version),
+      ),
+      trailing: open == null ? null : const GlyphIcon(AppGlyphs.openExternal),
+      onTap: check.isLoading
+          ? null
+          : open ?? () => ref.invalidate(loxClientUpdateProvider),
     );
   }
 }

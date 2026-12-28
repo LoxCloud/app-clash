@@ -5750,4 +5750,70 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get loxProxyFallback => 'Recourir au proxy en secours';
+
+  @override
+  String get loxSignInToConnect =>
+      'Connectez-vous pour utiliser votre forfait.';
+
+  @override
+  String get loxPlanLoading => 'Chargement de votre forfait…';
+
+  @override
+  String get loxPlanFailed => 'Impossible de mettre à jour votre forfait';
+
+  @override
+  String loxPlanLeft(Object left, Object total) {
+    return 'Reste $left sur $total, tous appareils confondus';
+  }
+
+  @override
+  String loxPlanUsed(Object used) {
+    return '$used utilisés, tous appareils confondus';
+  }
+
+  @override
+  String get loxPlanStale => 'Non actualisé';
+
+  @override
+  String get loxTopUpTip => 'Rechargez ou achetez un forfait pour continuer.';
+
+  @override
+  String loxUsePlan(Object plan) {
+    return 'Utiliser $plan';
+  }
+
+  @override
+  String get loxUsePlanTip => 'Un de vos propres profils est sélectionné.';
+
+  @override
+  String get loxMaintenance => 'LoxCloud est en maintenance';
+
+  @override
+  String get loxMaintenanceTip =>
+      'Certaines fonctions peuvent être indisponibles pour le moment.';
+
+  @override
+  String get loxUpdateRequired => 'Mise à jour requise';
+
+  @override
+  String loxUpdateRequiredTip(Object version) {
+    return 'Cette version n’est plus prise en charge. Installez la version $version.';
+  }
+
+  @override
+  String loxUpdateAvailable(Object version) {
+    return 'La version $version est disponible';
+  }
+
+  @override
+  String get loxUpToDate => 'Vous avez la dernière version.';
+
+  @override
+  String get loxCheckingUpdate => 'Vérification…';
+
+  @override
+  String get loxCheckUpdateFailed => 'Impossible de vérifier les mises à jour.';
+
+  @override
+  String get loxApiSourceBackup => 'Adresse de secours fournie par LoxCloud';
 }

@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../helpers/signed_out_lox.dart';
 import '../helpers/test_app.dart';
 
 /// A repository that answers from memory.
@@ -65,6 +66,7 @@ Future<ProviderContainer> pumpNews(
 ) async {
   final container = ProviderContainer(
     overrides: [
+      ...quietLoxClient,
       loxTokenStoreProvider.overrideWithValue(InMemoryLoxTokenStore()),
       loxNewsRepositoryProvider.overrideWithValue(repository),
     ],

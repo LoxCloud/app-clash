@@ -10,10 +10,11 @@ const defaultWebBaseUrl = 'https://panel.loxcloud.com';
 /// `--dart-define=LOX_WEB_BASE_URL=https://panel.example.com`.
 const _compiledWebBaseUrl = String.fromEnvironment('LOX_WEB_BASE_URL');
 
-/// The panel base, without a trailing slash.
-Uri resolveWebBaseUrl() {
+/// The panel base, without a trailing slash: the build's own, else the one the
+/// backend names, else the default.
+Uri resolveWebBaseUrl({Uri? published}) {
   final compiled = parseWebBaseUrl(_compiledWebBaseUrl);
-  return compiled ?? Uri.parse(defaultWebBaseUrl);
+  return compiled ?? published ?? Uri.parse(defaultWebBaseUrl);
 }
 
 /// Reads a panel base URL, or returns null when [value] is not one.

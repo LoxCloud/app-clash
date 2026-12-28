@@ -5691,4 +5691,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loxProxyFallback => 'Fall back to the proxy';
+
+  @override
+  String get loxSignInToConnect => 'Sign in to connect with your plan.';
+
+  @override
+  String get loxPlanLoading => 'Loading your plan…';
+
+  @override
+  String get loxPlanFailed => 'Could not update your plan';
+
+  @override
+  String loxPlanLeft(Object left, Object total) {
+    return '$left of $total left across all devices';
+  }
+
+  @override
+  String loxPlanUsed(Object used) {
+    return '$used used across all devices';
+  }
+
+  @override
+  String get loxPlanStale => 'Not updated';
+
+  @override
+  String get loxTopUpTip => 'Top up or buy a plan to keep connecting.';
+
+  @override
+  String loxUsePlan(Object plan) {
+    return 'Use $plan';
+  }
+
+  @override
+  String get loxUsePlanTip => 'A profile of your own is selected.';
+
+  @override
+  String get loxMaintenance => 'LoxCloud is under maintenance';
+
+  @override
+  String get loxMaintenanceTip => 'Some features may be unavailable for now.';
+
+  @override
+  String get loxUpdateRequired => 'Update required';
+
+  @override
+  String loxUpdateRequiredTip(Object version) {
+    return 'This version is no longer supported. Install version $version.';
+  }
+
+  @override
+  String loxUpdateAvailable(Object version) {
+    return 'Version $version is available';
+  }
+
+  @override
+  String get loxUpToDate => 'This is the newest version.';
+
+  @override
+  String get loxCheckingUpdate => 'Checking…';
+
+  @override
+  String get loxCheckUpdateFailed => 'Could not check for updates.';
+
+  @override
+  String get loxApiSourceBackup => 'Backup address from LoxCloud';
 }

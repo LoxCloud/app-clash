@@ -1425,9 +1425,9 @@ void main() {
         ipQualityProvider.overrideWith((_, _) async => _residential),
         setupActionProvider.overrideWith(_RecordingSetupAction.new),
         suspendProvider.overrideWithValue(suspended),
+        currentProfileIdProvider.overrideWithBuild((_, _) => 1),
       ],
     );
-
     tearDown(() => container.dispose());
 
     Future<void> pumpCard(

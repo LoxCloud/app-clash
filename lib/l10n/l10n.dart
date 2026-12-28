@@ -9992,6 +9992,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fall back to the proxy'**
   String get loxProxyFallback;
+
+  /// No description provided for @loxSignInToConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to connect with your plan.'**
+  String get loxSignInToConnect;
+
+  /// No description provided for @loxPlanLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your plan…'**
+  String get loxPlanLoading;
+
+  /// No description provided for @loxPlanFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update your plan'**
+  String get loxPlanFailed;
+
+  /// No description provided for @loxPlanLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{left} of {total} left across all devices'**
+  String loxPlanLeft(Object left, Object total);
+
+  /// No description provided for @loxPlanUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} used across all devices'**
+  String loxPlanUsed(Object used);
+
+  /// No description provided for @loxPlanStale.
+  ///
+  /// In en, this message translates to:
+  /// **'Not updated'**
+  String get loxPlanStale;
+
+  /// No description provided for @loxTopUpTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Top up or buy a plan to keep connecting.'**
+  String get loxTopUpTip;
+
+  /// No description provided for @loxUsePlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {plan}'**
+  String loxUsePlan(Object plan);
+
+  /// No description provided for @loxUsePlanTip.
+  ///
+  /// In en, this message translates to:
+  /// **'A profile of your own is selected.'**
+  String get loxUsePlanTip;
+
+  /// No description provided for @loxMaintenance.
+  ///
+  /// In en, this message translates to:
+  /// **'LoxCloud is under maintenance'**
+  String get loxMaintenance;
+
+  /// No description provided for @loxMaintenanceTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Some features may be unavailable for now.'**
+  String get loxMaintenanceTip;
+
+  /// No description provided for @loxUpdateRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Update required'**
+  String get loxUpdateRequired;
+
+  /// No description provided for @loxUpdateRequiredTip.
+  ///
+  /// In en, this message translates to:
+  /// **'This version is no longer supported. Install version {version}.'**
+  String loxUpdateRequiredTip(Object version);
+
+  /// No description provided for @loxUpdateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} is available'**
+  String loxUpdateAvailable(Object version);
+
+  /// No description provided for @loxUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the newest version.'**
+  String get loxUpToDate;
+
+  /// No description provided for @loxCheckingUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get loxCheckingUpdate;
+
+  /// No description provided for @loxCheckUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check for updates.'**
+  String get loxCheckUpdateFailed;
+
+  /// No description provided for @loxApiSourceBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup address from LoxCloud'**
+  String get loxApiSourceBackup;
 }
 
 class _AppLocalizationsDelegate

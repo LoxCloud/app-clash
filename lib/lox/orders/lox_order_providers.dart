@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/lox/auth/lox_auth_providers.dart';
+import 'package:fl_clash/lox/client/client_config.dart';
 import 'package:fl_clash/lox/lox_providers.dart';
 import 'package:fl_clash/lox/orders/lox_profile_writer.dart';
 import 'package:fl_clash/lox/orders/managed_profile_store.dart';
@@ -21,7 +22,9 @@ final loxManagedProfileStoreProvider = Provider<LoxManagedProfileStore>(
 );
 
 /// Where the web panel lives, for the renew and buy links.
-final loxWebBaseUrlProvider = Provider<Uri>((ref) => resolveWebBaseUrl());
+final loxWebBaseUrlProvider = Provider<Uri>(
+  (ref) => resolveWebBaseUrl(published: ref.watch(loxConfigProvider).dashUrl),
+);
 
 final loxClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 
@@ -142,8 +145,20 @@ class LoxOrderController extends Notifier<LoxOrderState> {
   Future<void> refresh() async {
     if (state.syncing) return;
     state = state.copyWith(syncing: true, clearError: true);
-    final next = await ref.read(loxOrderSyncProvider).sync();
-    state = next;
+    try {
+      final next = await ref.read(loxOrderSyncProvider).sync();
+      state = next.synced
+          ? next
+          : state.copyWith(managed: next.managed, error: next.error);
+    } finally {
+      state = state.copyWith(syncing: false);
+    }
+  }
+
+  /// Reads which profiles are managed, which a launch knows before any sync.
+  Future<void> loadManaged() async {
+    final managed = await ref.read(loxManagedProfileStoreProvider).read();
+    state = state.copyWith(managed: managed);
   }
 
   /// Forgets the orders, for a logout.
@@ -162,9 +177,19 @@ final loxOrderStateProvider =
 /// Restores the stored session once for every page that shows the account, and
 /// again when a new API address rebuilds the repository.
 final loxSessionRestoreProvider = FutureProvider<void>((ref) async {
-  final user = await ref.watch(loxAuthRepositoryProvider).restore();
-  if (user == null || !ref.mounted) return;
-  unawaited(ref.read(loxOrderStateProvider.notifier).refresh());
+  final repository = ref.watch(loxAuthRepositoryProvider);
+  await ref.read(loxOrderStateProvider.notifier).loadManaged();
+  await repository.restore();
+  if (!ref.mounted || !repository.isLoggedIn) return;
+  void sync() => unawaited(ref.read(loxOrderStateProvider.notifier).refresh());
+  // A new config is checked by the Core, which is not up before this.
+  if (ref.read(initProvider)) {
+    sync();
+  } else {
+    ref.listen(initProvider, (_, ready) {
+      if (ready) sync();
+    });
+  }
 }, retry: (_, _) => null);
 
 /// Wires the app's session-end cleanup and its managed-subscription port.

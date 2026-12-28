@@ -5387,4 +5387,68 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get loxProxyFallback => '直连失败时使用代理';
+
+  @override
+  String get loxSignInToConnect => '登录后即可使用套餐连接。';
+
+  @override
+  String get loxPlanLoading => '正在加载套餐…';
+
+  @override
+  String get loxPlanFailed => '无法更新套餐';
+
+  @override
+  String loxPlanLeft(Object left, Object total) {
+    return '套餐剩余 $left / $total（所有设备合计）';
+  }
+
+  @override
+  String loxPlanUsed(Object used) {
+    return '套餐已用 $used（所有设备合计）';
+  }
+
+  @override
+  String get loxPlanStale => '未能更新';
+
+  @override
+  String get loxTopUpTip => '充值或购买套餐后可继续使用。';
+
+  @override
+  String loxUsePlan(Object plan) {
+    return '使用 $plan';
+  }
+
+  @override
+  String get loxUsePlanTip => '当前选中的是个人配置。';
+
+  @override
+  String get loxMaintenance => 'LoxCloud 正在维护';
+
+  @override
+  String get loxMaintenanceTip => '部分功能可能暂时不可用。';
+
+  @override
+  String get loxUpdateRequired => '需要更新';
+
+  @override
+  String loxUpdateRequiredTip(Object version) {
+    return '当前版本已不受支持，请安装 $version 版本。';
+  }
+
+  @override
+  String loxUpdateAvailable(Object version) {
+    return '有新版本 $version';
+  }
+
+  @override
+  String get loxUpToDate => '已是最新版本。';
+
+  @override
+  String get loxCheckingUpdate => '正在检查…';
+
+  @override
+  String get loxCheckUpdateFailed => '无法检查更新。';
+
+  @override
+  String get loxApiSourceBackup => 'LoxCloud 提供的备用地址';
 }

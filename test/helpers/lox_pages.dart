@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'signed_out_lox.dart';
 import 'test_app.dart';
 
 /// A repository whose session is already in place, so the page renders the
@@ -74,7 +75,7 @@ Future<ProviderContainer> pumpLoxPage(
   WidgetTester tester, {
   LoxUser? user,
   bool loggedIn = false,
-  LoxOrderState orderState = const LoxOrderState(),
+  LoxOrderState orderState = const LoxOrderState(synced: true),
   LoxNewsState newsState = const LoxNewsState(loaded: true),
   DateTime Function()? clock,
   bool proxyRunning = false,
@@ -82,6 +83,7 @@ Future<ProviderContainer> pumpLoxPage(
 }) async {
   final container = ProviderContainer(
     overrides: [
+      ...quietLoxClient,
       loxTokenStoreProvider.overrideWithValue(InMemoryLoxTokenStore()),
       loxApiClientProvider.overrideWith(
         (ref) => LoxApiClient(baseUrl: Uri.parse('http://127.0.0.1:9')),

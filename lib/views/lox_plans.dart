@@ -56,7 +56,7 @@ class LoxPlansView extends ConsumerWidget {
 
     final active = state.activeOrders.toList();
     final inactive = state.inactiveOrders.toList();
-    final settled = !state.syncing && state.error == null;
+    final payment = ref.watch(loxConfigProvider).allows('payment');
     return [
       generateSection(
         items: [
@@ -67,12 +67,14 @@ class LoxPlansView extends ConsumerWidget {
               now: now,
               onTap: () => open(LoxWebPage.orders),
             ),
-          if (state.isEmpty && settled)
+          if (state.isEmpty && state.synced)
             ListItem(
               title: Text(l10n.loxNoPlan),
               subtitle: Text(l10n.loxNoPlanTip),
-              trailing: const GlyphIcon(AppGlyphs.openExternal),
-              onTap: () => open(LoxWebPage.dashboard),
+              trailing: payment
+                  ? const GlyphIcon(AppGlyphs.openExternal)
+                  : null,
+              onTap: payment ? () => open(LoxWebPage.dashboard) : null,
             ),
           if (state.hasOnlyInactive)
             ListItem(
@@ -91,11 +93,12 @@ class LoxPlansView extends ConsumerWidget {
                     ref.read(loxOrderStateProvider.notifier).refresh(),
                   ),
           ),
-          ListItem(
-            title: Text(l10n.loxBuyPlan),
-            trailing: const GlyphIcon(AppGlyphs.openExternal),
-            onTap: () => open(LoxWebPage.dashboard),
-          ),
+          if (payment)
+            ListItem(
+              title: Text(l10n.loxBuyPlan),
+              trailing: const GlyphIcon(AppGlyphs.openExternal),
+              onTap: () => open(LoxWebPage.dashboard),
+            ),
         ],
       ),
       if (inactive.isNotEmpty && active.isNotEmpty)

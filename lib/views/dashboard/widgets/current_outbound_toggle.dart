@@ -12,6 +12,7 @@ import 'package:prism_ui/prism_ui.dart';
 import 'package:prism_ui/shapes/shapes.dart' hide Cubic;
 
 import 'card.dart';
+import 'lox_plan_strip.dart';
 
 const outboundMorphDuration = Duration(milliseconds: 450);
 const _stateDuration = Duration(milliseconds: 150);
@@ -72,7 +73,10 @@ class _StartPressState extends ConsumerState<_StartPress> {
         enabled: true,
         label: tooltip,
         child: PressRegion(
-          onTap: () => ref.read(commonActionProvider.notifier).toggleRunning(),
+          onTap: () {
+            if (!requested && openPlansWithoutProfile(ref)) return;
+            ref.read(commonActionProvider.notifier).toggleRunning();
+          },
           onHover: (value) => setState(() => _hovered = value),
           onFocusChange: (value) => setState(() => _focused = value),
           child: ElasticPress(
