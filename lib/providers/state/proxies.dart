@@ -111,6 +111,21 @@ GroupsState _hideTimeoutProxies(Ref ref, GroupsState groups) {
   );
 }
 
+/// The proxies the page is narrowed to, or null for all of them. The LoxCloud
+/// line filter answers it, which this layer knows nothing of.
+final shownProxyNamesProvider = Provider<Set<String>?>((_) => null);
+
+List<Group> _onlyShownProxies(Ref ref, List<Group> groups) {
+  final names = ref.watch(shownProxyNamesProvider);
+  if (names == null) return groups;
+  return EqualUnmodifiableListView<Group>([
+    for (final group in groups)
+      if (group.all.where((proxy) => names.contains(proxy.name)).toList()
+          case final shown when shown.isNotEmpty)
+        group.copyWith(all: EqualUnmodifiableListView<Proxy>(shown)),
+  ]);
+}
+
 final _proxySearchCache = ProxySearchCache();
 
 /// Searches before hiding, so a group whose matches all timed out keeps them,
@@ -135,7 +150,7 @@ ProxiesListState proxiesListState(Ref ref) {
     proxiesStyleSettingProvider.select((state) => state.cardType),
   );
   return ProxiesListState(
-    groups: currentGroups.value,
+    groups: _onlyShownProxies(ref, currentGroups.value),
     currentUnfoldSet: currentUnfoldSet,
     proxyCardType: cardType,
   );
@@ -152,7 +167,7 @@ ProxiesTabState proxiesTabState(Ref ref) {
     proxiesStyleSettingProvider.select((state) => state.cardType),
   );
   return ProxiesTabState(
-    groups: currentGroups.value,
+    groups: _onlyShownProxies(ref, currentGroups.value),
     currentGroupName: currentGroupName,
     proxyCardType: cardType,
   );

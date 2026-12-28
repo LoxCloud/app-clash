@@ -1068,6 +1068,11 @@ panel. The backend cannot tell a repeated payment from a second one, so a page w
 retry. An upgrade is the exception: its preview token carries it out once however often it is sent, so
 `LoxUpgradeView` keeps the token and sends it again to learn the result.
 
+`FetchClashProfile` describes each proxy of a managed profile, also when the profile itself is unchanged. Every refresh
+keeps that in `loxLinesProvider`, by profile and proxy name, for the proxy cards and the region filter. The filter
+reaches the page through `shownProxyNamesProvider`, which `loxLineOverrides` answers in `bootstrap.dart`, so the
+providers of the proxies page know nothing of LoxCloud. A delay test of a group covers only the lines the filter shows.
+
 ## Where A Route Opens
 
 On desktop each navigation destination has its own `Navigator` (`_NavigationPage` in `lib/pages/home.dart`). A mobile

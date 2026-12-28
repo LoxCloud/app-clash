@@ -4,6 +4,8 @@ import 'dart:typed_data';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/lox/auth/lox_auth_providers.dart';
 import 'package:fl_clash/lox/client/client_config.dart';
+import 'package:fl_clash/lox/lines/lox_line.dart';
+import 'package:fl_clash/lox/lines/lox_line_providers.dart';
 import 'package:fl_clash/lox/lox_providers.dart';
 import 'package:fl_clash/lox/orders/lox_profile_writer.dart';
 import 'package:fl_clash/lox/orders/managed_profile_store.dart';
@@ -89,6 +91,7 @@ final loxManagedSubscriptionPortProvider = Provider<ManagedSubscriptionPort>((
     store: store,
     fetcher: fetcher,
     writer: ref.watch(loxProfileWriterProvider),
+    saveLines: ref.read(loxLinesProvider.notifier).save,
   );
   ref.onDispose(() {
     if (identical(managedSubscriptionPort, port)) {
@@ -103,11 +106,14 @@ final class _LoxManagedSubscriptionPort implements ManagedSubscriptionPort {
     required this.store,
     required this.fetcher,
     required this.writer,
+    required this.saveLines,
   });
 
   final LoxManagedProfileStore store;
   final LoxSubscriptionFetcher fetcher;
   final LoxProfileWriter writer;
+  final Future<void> Function(int profileId, Map<String, LoxLine> lines)
+  saveLines;
 
   @override
   Future<bool> isManaged(int profileId) => store.isManaged(profileId);
@@ -127,6 +133,7 @@ final class _LoxManagedSubscriptionPort implements ManagedSubscriptionPort {
       orderId,
       held: await writer.read(profileId),
     );
+    await saveLines(profileId, subscription.lines);
     return (bytes: subscription.bytes, info: subscription.info);
   }
 }

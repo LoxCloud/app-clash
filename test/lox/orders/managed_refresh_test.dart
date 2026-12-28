@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/lox/lox.dart';
+import 'package:fl_clash/providers/database.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/fake_lox_writer.dart';
 import '../../helpers/lox_order_fixtures.dart';
 import '../../helpers/lox_test_server.dart';
+import '../../helpers/test_profiles.dart';
 
 /// A global override that would send everything to a dead port.
 final class _HostileHttpOverrides extends HttpOverrides {
@@ -59,6 +61,7 @@ void main() {
     ]);
     final container = ProviderContainer(
       overrides: [
+        profilesProvider.overrideWith(() => TestProfiles(const [])),
         loxManagedProfileStoreProvider.overrideWithValue(store),
         loxTokenStoreProvider.overrideWithValue(InMemoryLoxTokenStore(session)),
         loxProfileWriterProvider.overrideWithValue(
@@ -95,9 +98,13 @@ void main() {
     final writer = FakeLoxProfileWriter();
     writer.files[100] = utf8.encode(loxTestProfile);
 
-    final fetched = await (await bind(writer: writer)).port.fetch(100);
+    final bound = await bind(writer: writer);
+    final fetched = await bound.port.fetch(100);
 
     expect(fetched.bytes, isNull);
+    expect(bound.container.read(loxLinesProvider)[100], {
+      'HK 1': const LoxLine(region: 'HK'),
+    });
     expect(fetched.info.total, 10737418240);
   });
 

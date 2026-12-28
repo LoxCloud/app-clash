@@ -1,5 +1,6 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/lox/lox.dart';
 import 'package:fl_clash/models/custom_proxy_names.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
@@ -8,6 +9,8 @@ import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'lox_line_filter.dart';
 
 void selectGroupProxy(
   WidgetRef ref, {
@@ -103,6 +106,7 @@ class ProxyCard extends ConsumerWidget {
     required bool inUse,
     required bool pinned,
     required bool addable,
+    required bool favorite,
   }) {
     final appLocalizations = context.appLocalizations;
     return [
@@ -120,6 +124,8 @@ class ProxyCard extends ConsumerWidget {
           checked: pinned,
           onPressed: () => _handleSelect(ref),
         ),
+      if (!reservedCustomProxyNames.contains(proxy.name))
+        loxFavoriteMenuItem(context, ref, proxy.name, favorite: favorite),
       if (addable)
         PopupMenuItem(
           glyph: AppGlyphs.listAdd,
@@ -129,29 +135,35 @@ class ProxyCard extends ConsumerWidget {
     ];
   }
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final measure = globalState.measure;
+  Widget _buildDetails(BuildContext context, WidgetRef ref) {
     final isLoose = type == ProxyCardType.loose;
     final delayText = _DelayText(
       proxy: proxy,
       testUrl: testUrl,
       alignment: isLoose ? Alignment.centerLeft : Alignment.centerRight,
     );
-    final proxyNameText = _buildProxyNameText(context);
     final typeStyle = AppTextStyle.footnote
         .of(context)
         .copyWith(
           overflow: TextOverflow.ellipsis,
           color: context.colorScheme.onSurface.opacity80,
         );
-    final details = isLoose
+    final typeLabel = loxLineLabel(
+      context.appLocalizations,
+      ref.watch(loxCurrentLinesProvider.select((lines) => lines[proxy.name])),
+      proxy.type,
+    );
+    return isLoose
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SizedBox(
                 height: measure.textHeight(AppTextStyle.footnote),
-                child: _ProxyDesc(proxy: proxy, style: typeStyle),
+                child: _ProxyDesc(
+                  proxy: proxy,
+                  type: typeLabel,
+                  style: typeStyle,
+                ),
               ),
               const SizedBox(height: 6),
               delayText,
@@ -166,13 +178,19 @@ class ProxyCard extends ConsumerWidget {
                 Flexible(
                   flex: 1,
                   child: TooltipText(
-                    text: Text(proxy.type, maxLines: 1, style: typeStyle),
+                    text: Text(typeLabel, maxLines: 1, style: typeStyle),
                   ),
                 ),
                 delayText,
               ],
             ),
           );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final proxyNameText = _buildProxyNameText(context);
+    final details = _buildDetails(context, ref);
     return Consumer(
       builder: (context, ref, _) {
         final inUse = ref.watch(
@@ -185,6 +203,11 @@ class ProxyCard extends ConsumerWidget {
             ref.watch(
               proxyNameProvider(groupName).select((name) => name == proxy.name),
             );
+        final favorite = ref.watch(
+          loxCurrentFavoritesProvider.select(
+            (names) => names.contains(proxy.name),
+          ),
+        );
         final isCustomProfile = ref.watch(
           currentProfileProvider.select(
             (profile) => profile?.type == ProfileType.custom,
@@ -196,6 +219,7 @@ class ProxyCard extends ConsumerWidget {
             ref,
             inUse: inUse,
             pinned: pinned,
+            favorite: favorite,
             addable: _isAddableToLocal(proxy, isCustomProfile: isCustomProfile),
           ),
           child: Card(
@@ -214,6 +238,13 @@ class ProxyCard extends ConsumerWidget {
                   spacing: 4,
                   children: [
                     Expanded(child: proxyNameText),
+                    if (favorite)
+                      GlyphIcon(
+                        AppGlyphs.star,
+                        size: 16,
+                        fill: 1,
+                        color: context.colorScheme.primary,
+                      ),
                     if (pinned)
                       SelectionBadge(glyph: Glyphs.pin, tonal: !inUse)
                     else if (inUse)
@@ -232,9 +263,14 @@ class ProxyCard extends ConsumerWidget {
 }
 
 class _ProxyDesc extends ConsumerWidget {
-  const _ProxyDesc({required this.proxy, required this.style});
+  const _ProxyDesc({
+    required this.proxy,
+    required this.type,
+    required this.style,
+  });
 
   final Proxy proxy;
+  final String type;
   final TextStyle style;
 
   @override
@@ -248,7 +284,7 @@ class _ProxyDesc extends ConsumerWidget {
           )
         : proxy.name;
     return EmojiText(
-      nodeName == proxy.name ? proxy.type : '${proxy.type}($nodeName)',
+      nodeName == proxy.name ? type : '$type($nodeName)',
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: style,

@@ -20,6 +20,8 @@ export 'billing/lox_billing.dart';
 export 'client/client_config.dart';
 export 'error_text.dart';
 export 'messages/lox_messages.dart';
+export 'lines/lox_line.dart';
+export 'lines/lox_line_providers.dart';
 export 'orders/client_bootstrap.dart';
 export 'orders/lox_order.dart';
 export 'orders/lox_order_actions.dart';

@@ -407,10 +407,14 @@ class ProxiesAction extends _$ProxiesAction {
       final query = SearchQuery(
         matchSearch ? ref.read(queryProvider(QueryTag.proxies)) : '',
       );
-      await delayTest(
-        group.all.whereMatches(query, (proxy) => proxy.searchFields).toList(),
-        group.testUrl,
-      );
+      final shown = matchSearch ? ref.read(shownProxyNamesProvider) : null;
+      await delayTest([
+        for (final proxy in group.all.whereMatches(
+          query,
+          (proxy) => proxy.searchFields,
+        ))
+          if (shown == null || shown.contains(proxy.name)) proxy,
+      ], group.testUrl);
     } finally {
       testing.stop(groupName);
     }

@@ -2588,7 +2588,7 @@ final class ProxiesListStateProvider
   }
 }
 
-String _$proxiesListStateHash() => r'212d21f79e9c149076e13d1d19ccd83ccb4b471b';
+String _$proxiesListStateHash() => r'0e4066a41d6a065bcc73ec970210f22d572460af';
 
 @ProviderFor(proxiesTabState)
 final proxiesTabStateProvider = ProxiesTabStateProvider._();
@@ -2630,7 +2630,7 @@ final class ProxiesTabStateProvider
   }
 }
 
-String _$proxiesTabStateHash() => r'e4eccd77c3848489c8ec620f4e515cec7cdd5a31';
+String _$proxiesTabStateHash() => r'a7387c91391674ce3cd9c053792b4250618e026e';
 
 @ProviderFor(isStart)
 final isStartProvider = IsStartProvider._();

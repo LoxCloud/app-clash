@@ -5909,4 +5909,70 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get loxUnknownDevice => '不明なデバイス';
+
+  @override
+  String get loxFilterLines => '回線を絞り込む';
+
+  @override
+  String get loxAllLines => 'すべての回線';
+
+  @override
+  String get loxFavorites => 'お気に入り';
+
+  @override
+  String get loxFavorite => 'お気に入り';
+
+  @override
+  String get loxRelay => '中継';
+
+  @override
+  String get regionHK => '香港';
+
+  @override
+  String get regionTW => '台湾';
+
+  @override
+  String get regionCN => '中国本土';
+
+  @override
+  String get regionJP => '日本';
+
+  @override
+  String get regionKR => '韓国';
+
+  @override
+  String get regionSG => 'シンガポール';
+
+  @override
+  String get regionUS => 'アメリカ';
+
+  @override
+  String get regionCA => 'カナダ';
+
+  @override
+  String get regionGB => 'イギリス';
+
+  @override
+  String get regionFR => 'フランス';
+
+  @override
+  String get regionDE => 'ドイツ';
+
+  @override
+  String get regionNL => 'オランダ';
+
+  @override
+  String get regionRU => 'ロシア';
+
+  @override
+  String get regionTR => 'トルコ';
+
+  @override
+  String get regionAU => 'オーストラリア';
+
+  @override
+  String get regionIN => 'インド';
+
+  @override
+  String get regionBR => 'ブラジル';
 }

@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:fl_clash/lox/lines/lox_line_providers.dart';
 import 'package:fl_clash/lox/orders/order_sync.dart';
 import 'package:fl_clash/lox/rpc_exception.dart';
 import 'package:fl_clash/models/models.dart';
@@ -34,6 +35,14 @@ final class LoxRiverpodProfileWriter implements LoxProfileWriter {
 
   @override
   Future<int> write(LoxProfileDraft draft) async {
+    final profileId = await _write(draft);
+    await _ref
+        .read(loxLinesProvider.notifier)
+        .save(profileId, draft.subscription.lines);
+    return profileId;
+  }
+
+  Future<int> _write(LoxProfileDraft draft) async {
     final existingId = draft.profileId;
     final bytes = draft.subscription.bytes;
     final current = existingId == null

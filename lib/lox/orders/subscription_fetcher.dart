@@ -7,11 +7,18 @@ import 'package:fl_clash/lox/lox.dart';
 import 'package:fl_clash/models/models.dart';
 
 final class LoxSubscription {
-  const LoxSubscription({required this.bytes, required this.info});
+  const LoxSubscription({
+    required this.bytes,
+    required this.info,
+    this.lines = const {},
+  });
 
   /// Null when the copy the caller holds is still current.
   final Uint8List? bytes;
   final SubscriptionInfo info;
+
+  /// By proxy name. Sent even when [bytes] is null.
+  final Map<String, LoxLine> lines;
 
   /// What is left of the plan's traffic, in bytes, or null when the backend did
   /// not report a cap.
@@ -76,6 +83,7 @@ final class LoxSubscriptionFetcher {
         total: protoInt64(info['total']) ?? 0,
         expire: protoInt64(info['expireAt']) ?? 0,
       ),
+      lines: LoxLine.fromNodeMeta(body['nodeMeta']),
     );
   }
 }
