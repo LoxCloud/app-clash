@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'fake_lox_api.dart';
 import 'signed_out_lox.dart';
 import 'test_app.dart';
 import 'test_profiles.dart';
@@ -85,6 +86,7 @@ Future<ProviderContainer> pumpLoxPage(
   DateTime Function()? clock,
   bool proxyRunning = false,
   List<Profile> profiles = const [],
+  FakeLoxApi? api,
   required Widget page,
 }) async {
   final container = ProviderContainer(
@@ -100,6 +102,7 @@ Future<ProviderContainer> pumpLoxPage(
       // what the page draws, so the state is seeded directly and the sync never
       // runs.
       loxOrderStateProvider.overrideWith(() => _SeededOrderState(orderState)),
+      loxSessionApiProvider.overrideWithValue(api ?? FakeLoxApi()),
       loxNewsStateProvider.overrideWith(() => _SeededNewsState(newsState)),
       if (proxyRunning) isStartProvider.overrideWithValue(true),
       if (clock != null) loxClockProvider.overrideWithValue(clock),

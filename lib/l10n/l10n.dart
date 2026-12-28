@@ -10076,6 +10076,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Backup address from LoxCloud'**
   String get loxApiSourceBackup;
+
+  /// No description provided for @loxMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get loxMessages;
+
+  /// No description provided for @loxMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get loxMessage;
+
+  /// No description provided for @loxNoMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet'**
+  String get loxNoMessages;
+
+  /// No description provided for @loxMessageNoText.
+  ///
+  /// In en, this message translates to:
+  /// **'This message has no text.'**
+  String get loxMessageNoText;
+
+  /// No description provided for @loxUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread'**
+  String get loxUnread;
+
+  /// No description provided for @loxUnreadCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} unread'**
+  String loxUnreadCount(Object count);
+
+  /// No description provided for @loxNoUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'No unread messages'**
+  String get loxNoUnread;
+
+  /// No description provided for @loxMarkAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all as read'**
+  String get loxMarkAllRead;
+
+  /// No description provided for @loxLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get loxLoadMore;
+
+  /// No description provided for @loxDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete message'**
+  String get loxDeleteMessage;
+
+  /// No description provided for @loxDeleteMessageTip.
+  ///
+  /// In en, this message translates to:
+  /// **'It is deleted from your account on every device.'**
+  String get loxDeleteMessageTip;
+
+  /// No description provided for @loxOpenInPanel.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in the panel'**
+  String get loxOpenInPanel;
+
+  /// No description provided for @loxPlanDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan details'**
+  String get loxPlanDetails;
+
+  /// No description provided for @loxPlanGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This plan is no longer in your account.'**
+  String get loxPlanGone;
+
+  /// No description provided for @loxSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription link'**
+  String get loxSubscription;
+
+  /// No description provided for @loxResetLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset link'**
+  String get loxResetLink;
+
+  /// No description provided for @loxResetLinkConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'The current subscription link stops working at once. This device updates itself; other devices and apps that imported the link have to import the new one.'**
+  String get loxResetLinkConfirm;
+
+  /// No description provided for @loxResetCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset link and node credentials'**
+  String get loxResetCredentials;
+
+  /// No description provided for @loxResetCredentialsConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'The subscription link and the node credentials stop working at once, and connections that use them drop. This device updates itself; every other device has to import the new link.'**
+  String get loxResetCredentialsConfirm;
+
+  /// No description provided for @loxResetFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset the link if someone else may have it. Reset the node credentials too if they may be using your plan.'**
+  String get loxResetFooter;
+
+  /// No description provided for @loxResetDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset. This device uses the new link.'**
+  String get loxResetDone;
+
+  /// No description provided for @loxChangeNotSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'The change was made, but your plans could not be refreshed. Refresh them again later.'**
+  String get loxChangeNotSynced;
+
+  /// No description provided for @loxChangeUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'The server’s answer was lost, so the change may already have been made. Check your plan before you try again.'**
+  String get loxChangeUnconfirmed;
+
+  /// No description provided for @loxSessionEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has ended. Sign in again.'**
+  String get loxSessionEnded;
+
+  /// No description provided for @loxRequestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Try again later.'**
+  String get loxRequestFailed;
 }
 
 class _AppLocalizationsDelegate

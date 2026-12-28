@@ -140,6 +140,14 @@ final class LoxTransportStack {
     }
   }
 
+  Future<T> sendOn<T>(
+    LoxTransport route,
+    Future<T> Function(Dio client, LoxTransport used) send,
+  ) => switch (route) {
+    LoxTransport.direct => send(direct, LoxTransport.direct),
+    LoxTransport.proxy => _fallBack(send),
+  };
+
   Future<T> _fallBack<T>(
     Future<T> Function(Dio client, LoxTransport used) send, {
     Object? original,
@@ -155,6 +163,7 @@ final class LoxTransportStack {
         connectCode: LoxConnectCode.unavailable,
         message: 'could not reach the server, and no proxy is available',
         isTransportFailure: true,
+        neverSent: true,
       );
     }
     // The old adapter owns a connection pool; close it before swapping so the

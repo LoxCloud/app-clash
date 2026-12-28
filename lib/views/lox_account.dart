@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app_settings.dart';
+import 'lox_messages.dart';
 import 'lox_news.dart';
 
 /// The account tab: signing in, the account itself and the app's settings.
@@ -231,6 +232,7 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
       title: l10n.account,
       items: [
         ListItem(title: Text(user.displayName), subtitle: Text(user.email)),
+        const _MessagesItem(),
         if (user.money case final money?)
           ListItem(title: Text(l10n.loxBalance), subtitle: Text('$money')),
         ListItem(
@@ -246,6 +248,25 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
           onTap: _busy ? null : () => unawaited(_logout()),
         ),
       ],
+    );
+  }
+}
+
+class _MessagesItem extends ConsumerWidget {
+  const _MessagesItem();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.appLocalizations;
+    final unread = ref.watch(
+      loxOrderStateProvider.select((state) => state.unreadMessages),
+    );
+    return ListItem.open(
+      title: Text(l10n.loxMessages),
+      subtitle: Text(
+        unread > 0 ? l10n.loxUnreadCount(unread) : l10n.loxNoUnread,
+      ),
+      builder: (_) => const LoxMessagesView(),
     );
   }
 }

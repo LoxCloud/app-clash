@@ -5577,4 +5577,86 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get loxApiSourceBackup => 'LoxCloud가 제공한 예비 주소';
+
+  @override
+  String get loxMessages => '메시지';
+
+  @override
+  String get loxMessage => '메시지';
+
+  @override
+  String get loxNoMessages => '아직 메시지가 없습니다';
+
+  @override
+  String get loxMessageNoText => '이 메시지에는 본문이 없습니다.';
+
+  @override
+  String get loxUnread => '읽지 않음';
+
+  @override
+  String loxUnreadCount(Object count) {
+    return '읽지 않음 $count개';
+  }
+
+  @override
+  String get loxNoUnread => '읽지 않은 메시지가 없습니다';
+
+  @override
+  String get loxMarkAllRead => '모두 읽음으로 표시';
+
+  @override
+  String get loxLoadMore => '더 불러오기';
+
+  @override
+  String get loxDeleteMessage => '메시지 삭제';
+
+  @override
+  String get loxDeleteMessageTip => '계정에서 삭제되어 모든 기기에서 표시되지 않습니다.';
+
+  @override
+  String get loxOpenInPanel => '패널에서 열기';
+
+  @override
+  String get loxPlanDetails => '요금제 상세';
+
+  @override
+  String get loxPlanGone => '이 요금제는 더 이상 계정에 없습니다.';
+
+  @override
+  String get loxSubscription => '구독 링크';
+
+  @override
+  String get loxResetLink => '링크 재설정';
+
+  @override
+  String get loxResetLinkConfirm =>
+      '현재 구독 링크는 즉시 작동하지 않게 됩니다. 이 기기는 자동으로 업데이트되지만, 링크를 가져온 다른 기기와 앱에서는 새 링크를 가져와야 합니다.';
+
+  @override
+  String get loxResetCredentials => '링크와 노드 인증 정보 재설정';
+
+  @override
+  String get loxResetCredentialsConfirm =>
+      '구독 링크와 노드 인증 정보가 즉시 작동하지 않게 되고, 이를 사용하는 연결이 끊어집니다. 이 기기는 자동으로 업데이트되지만, 다른 모든 기기에서는 새 링크를 가져와야 합니다.';
+
+  @override
+  String get loxResetFooter =>
+      '다른 사람이 링크를 알고 있을 수 있다면 재설정하세요. 요금제를 사용 중일 가능성이 있다면 노드 인증 정보도 재설정하세요.';
+
+  @override
+  String get loxResetDone => '재설정했습니다. 이 기기는 새 링크를 사용합니다.';
+
+  @override
+  String get loxChangeNotSynced =>
+      '변경은 완료되었지만 요금제를 새로 고치지 못했습니다. 나중에 다시 새로 고치세요.';
+
+  @override
+  String get loxChangeUnconfirmed =>
+      '서버 응답을 받지 못했습니다. 변경이 이미 적용되었을 수 있으니 다시 시도하기 전에 요금제를 확인하세요.';
+
+  @override
+  String get loxSessionEnded => '세션이 종료되었습니다. 다시 로그인하세요.';
+
+  @override
+  String get loxRequestFailed => '문제가 발생했습니다. 나중에 다시 시도하세요.';
 }

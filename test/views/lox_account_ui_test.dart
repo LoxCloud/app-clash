@@ -76,6 +76,8 @@ void main() {
     });
 
     testWidgets('signing out returns to the form', (tester) async {
+      tester.view.physicalSize = const Size(1200, 3000);
+      addTearDown(tester.view.resetPhysicalSize);
       await pumpLoxPage(tester, page: const LoxAccountView(), user: user);
       expect(find.text('Sign out'), findsOneWidget);
 

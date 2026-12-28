@@ -5491,4 +5491,85 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get loxApiSourceBackup => 'LoxCloud が提供する予備アドレス';
+
+  @override
+  String get loxMessages => 'メッセージ';
+
+  @override
+  String get loxMessage => 'メッセージ';
+
+  @override
+  String get loxNoMessages => 'メッセージはありません';
+
+  @override
+  String get loxMessageNoText => 'このメッセージには本文がありません。';
+
+  @override
+  String get loxUnread => '未読';
+
+  @override
+  String loxUnreadCount(Object count) {
+    return '未読 $count 件';
+  }
+
+  @override
+  String get loxNoUnread => '未読メッセージはありません';
+
+  @override
+  String get loxMarkAllRead => 'すべて既読にする';
+
+  @override
+  String get loxLoadMore => 'さらに読み込む';
+
+  @override
+  String get loxDeleteMessage => 'メッセージを削除';
+
+  @override
+  String get loxDeleteMessageTip => 'アカウントから削除され、すべてのデバイスで表示されなくなります。';
+
+  @override
+  String get loxOpenInPanel => 'パネルで開く';
+
+  @override
+  String get loxPlanDetails => 'プランの詳細';
+
+  @override
+  String get loxPlanGone => 'このプランはアカウントにありません。';
+
+  @override
+  String get loxSubscription => 'サブスクリプションリンク';
+
+  @override
+  String get loxResetLink => 'リンクをリセット';
+
+  @override
+  String get loxResetLinkConfirm =>
+      '現在のサブスクリプションリンクはすぐに使えなくなります。このデバイスは自動で更新されますが、リンクをインポートした他のデバイスやアプリでは新しいリンクのインポートが必要です。';
+
+  @override
+  String get loxResetCredentials => 'リンクとノードの認証情報をリセット';
+
+  @override
+  String get loxResetCredentialsConfirm =>
+      'サブスクリプションリンクとノードの認証情報はすぐに使えなくなり、使用中の接続は切断されます。このデバイスは自動で更新されますが、他のすべてのデバイスで新しいリンクのインポートが必要です。';
+
+  @override
+  String get loxResetFooter =>
+      'リンクが他人に知られた可能性がある場合はリセットしてください。プランを使われている可能性がある場合は、ノードの認証情報もリセットしてください。';
+
+  @override
+  String get loxResetDone => 'リセットしました。このデバイスは新しいリンクを使用しています。';
+
+  @override
+  String get loxChangeNotSynced => '変更は完了しましたが、プランを更新できませんでした。後でもう一度更新してください。';
+
+  @override
+  String get loxChangeUnconfirmed =>
+      'サーバーの応答を受信できませんでした。変更はすでに反映されている可能性があります。再試行する前にプランを確認してください。';
+
+  @override
+  String get loxSessionEnded => 'セッションが終了しました。もう一度サインインしてください。';
+
+  @override
+  String get loxRequestFailed => '問題が発生しました。後でもう一度お試しください。';
 }
