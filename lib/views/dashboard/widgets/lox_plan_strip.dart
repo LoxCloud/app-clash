@@ -6,6 +6,7 @@ import 'package:fl_clash/lox/lox.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/views/lox_billing.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -88,15 +89,14 @@ class LoxPlanStrip extends ConsumerWidget {
     required bool payment,
   }) {
     final l10n = context.appLocalizations;
-    final web = ref.watch(loxWebBaseUrlProvider);
     void show(PageLabel page) =>
         ref.read(currentPageLabelProvider.notifier).toPage(page);
     void plans() => show(PageLabel.plans);
     void refresh() =>
         unawaited(ref.read(loxOrderStateProvider.notifier).refresh());
-    VoidCallback buy(LoxWebPage page) => payment
-        ? () => unawaited(dialogs.openUrl(page.resolve(web).toString()))
-        : plans;
+    void store() => unawaited(
+      showNestedExtend<void>(context, builder: (_) => const LoxStoreView()),
+    );
     return switch (status.phase) {
       LoxPlanPhase.signedOut => (
         glyph: AppGlyphs.account,
@@ -120,19 +120,19 @@ class LoxPlanStrip extends ConsumerWidget {
         glyph: AppGlyphs.layers,
         title: l10n.loxNoPlan,
         detail: l10n.loxNoPlanTip,
-        go: buy(LoxWebPage.plans),
+        go: payment ? store : plans,
       ),
       LoxPlanPhase.ended => (
         glyph: AppGlyphs.warning,
         title: l10n.loxRenewPlan,
         detail: status.expiry?.label ?? l10n.loxRenewPlanTip,
-        go: buy(LoxWebPage.orders),
+        go: plans,
       ),
       LoxPlanPhase.exhausted => (
         glyph: AppGlyphs.warning,
         title: l10n.loxOutOfTraffic,
         detail: l10n.loxTopUpTip,
-        go: buy(LoxWebPage.plans),
+        go: plans,
       ),
       LoxPlanPhase.unselected => (
         glyph: AppGlyphs.layers,

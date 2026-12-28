@@ -36,6 +36,9 @@ final class _SeededAuth extends LoxAuthRepository {
   Future<LoxUser?> restore() async => seededUser;
 
   @override
+  Future<LoxUser?> loadUser() async => seededUser;
+
+  @override
   LoxUser? get user => seededUser;
 
   @override

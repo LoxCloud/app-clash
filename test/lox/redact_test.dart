@@ -137,8 +137,8 @@ void main() {
       final base = Uri.parse('https://panel.loxcloud.com');
 
       expect(
-        LoxWebPage.plans.resolve(base).toString(),
-        'https://panel.loxcloud.com/proxy/plan',
+        LoxWebPage.billing.resolve(base).toString(),
+        'https://panel.loxcloud.com/billing',
       );
       expect(
         LoxWebPage.orders.resolve(base).toString(),

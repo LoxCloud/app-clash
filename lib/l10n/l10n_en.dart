@@ -5611,13 +5611,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loxNoPlan => 'No plan yet';
 
   @override
-  String get loxNoPlanTip => 'Get a plan on the LoxCloud panel.';
+  String get loxNoPlanTip => 'Choose a plan to get started.';
 
   @override
   String get loxRenewPlan => 'Renew your plan';
 
   @override
-  String get loxRenewPlanTip => 'You have no plan in use.';
+  String get loxRenewPlanTip =>
+      'You have no plan in use. Renew a past plan or buy a new one.';
 
   @override
   String get loxRefreshPlans => 'Refresh plans';
@@ -5973,4 +5974,202 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loxTopNodes => 'Most used nodes';
+
+  @override
+  String get loxStore => 'Buy a plan';
+
+  @override
+  String get loxNoOffers => 'Nothing is available right now.';
+
+  @override
+  String get loxTopUp => 'Top up';
+
+  @override
+  String get loxTopUpInPanel =>
+      'Plans are paid for from your balance. Topping up opens the web panel.';
+
+  @override
+  String loxTrafficPerMonth(Object count) {
+    return '$count GB per month';
+  }
+
+  @override
+  String loxPriceFrom(Object price) {
+    return 'from $price';
+  }
+
+  @override
+  String get loxPeriod => 'Period';
+
+  @override
+  String loxMonths(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months',
+      one: '1 month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get loxDiscountTip =>
+      'If your account has a discount, it is taken off when you pay.';
+
+  @override
+  String get loxBuy => 'Buy';
+
+  @override
+  String loxBuyConfirm(Object plan, Object period, Object price) {
+    return 'Buy $plan for $period? Up to $price is taken from your balance at once.';
+  }
+
+  @override
+  String get loxBought => 'Plan bought.';
+
+  @override
+  String get loxBalanceTooLow => 'Your balance is too low. Top up first.';
+
+  @override
+  String get loxPaymentUnconfirmed =>
+      'The server’s answer was lost, so you may already have been charged. Check your balance and plans before you pay again.';
+
+  @override
+  String get loxRenew => 'Renew';
+
+  @override
+  String loxRenewConfirm(Object price, Object period) {
+    return 'Pay $price from your balance to add $period?';
+  }
+
+  @override
+  String get loxRenewed => 'Plan renewed.';
+
+  @override
+  String get loxRenewEarly => 'Renew early';
+
+  @override
+  String get loxRenewEarlyHint => 'Starts this month’s traffic over now';
+
+  @override
+  String loxRenewEarlyTip(Object count) {
+    return 'Your traffic starts over at once, and the days already used of this cycle are taken off, so the plan gets $count more days.';
+  }
+
+  @override
+  String loxRenewEarlyConfirm(Object price, Object count) {
+    return 'Pay $price from your balance? Your traffic starts over at once and the plan gets $count more days.';
+  }
+
+  @override
+  String get loxUpgrade => 'Upgrade';
+
+  @override
+  String get loxUpgradeHint => 'Free, but halves the time left';
+
+  @override
+  String get loxUpgradeTip =>
+      'An upgrade is free and takes effect at once. It halves the time left and cannot be undone. Used traffic stays counted, and later renewals cost the new plan’s price.';
+
+  @override
+  String loxUpgradeConfirm(Object plan) {
+    return 'Upgrade to $plan? The time left is halved, and this cannot be undone.';
+  }
+
+  @override
+  String get loxUpgradeUnconfirmed =>
+      'The server’s answer was lost. Check the result: this never halves the time twice.';
+
+  @override
+  String get loxUpgradeCheck => 'Check the result';
+
+  @override
+  String get loxUpgraded => 'Plan upgraded.';
+
+  @override
+  String get loxChooseAnother => 'Choose another plan';
+
+  @override
+  String get loxExpiryNow => 'Expires now on';
+
+  @override
+  String get loxExpiryAfter => 'Expires after the upgrade on';
+
+  @override
+  String get loxSecurity => 'Account security';
+
+  @override
+  String get loxChangePassword => 'Change password';
+
+  @override
+  String get loxCurrentPassword => 'Current password';
+
+  @override
+  String get loxNewPassword => 'New password';
+
+  @override
+  String get loxRepeatPassword => 'Repeat new password';
+
+  @override
+  String loxPasswordTooShort(Object count) {
+    return 'Use at least $count characters.';
+  }
+
+  @override
+  String get loxPasswordMismatch => 'The new passwords do not match.';
+
+  @override
+  String get loxPasswordTip =>
+      'Devices that are signed in stay signed in. Sign them out separately if someone else may have access.';
+
+  @override
+  String get loxPasswordChanged => 'Password changed.';
+
+  @override
+  String get loxPasswordUnconfirmed =>
+      'The server’s answer was lost. Your password may already be the new one.';
+
+  @override
+  String get loxWrongPassword => 'The current password is incorrect.';
+
+  @override
+  String get loxTurnOnTwoFactor => 'Turn on two-factor authentication';
+
+  @override
+  String get loxTurnOffTwoFactor => 'Turn off two-factor authentication';
+
+  @override
+  String get loxTwoFactorKey => 'Setup key';
+
+  @override
+  String get loxTwoFactorTip =>
+      'Scan the code with an authenticator app, or copy the key into it. Then enter the 6-digit code it shows.';
+
+  @override
+  String get loxTwoFactorOn => 'Two-factor authentication is on.';
+
+  @override
+  String get loxBackupCodes => 'Backup codes';
+
+  @override
+  String get loxBackupCodesTip =>
+      'Save them somewhere safe. They are shown only now.';
+
+  @override
+  String get loxSignOutOthers => 'Sign out other devices';
+
+  @override
+  String get loxSignOutOthersConfirm =>
+      'Every other device has to sign in again. One in use now can keep access for up to 24 hours.';
+
+  @override
+  String loxSignedOutOthers(Object count) {
+    return 'Sessions ended: $count';
+  }
+
+  @override
+  String get loxRecentLogins => 'Recent sign-ins';
+
+  @override
+  String get loxUnknownDevice => 'Unknown device';
 }

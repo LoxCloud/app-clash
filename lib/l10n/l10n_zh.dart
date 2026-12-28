@@ -5308,13 +5308,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get loxNoPlan => '暂无套餐';
 
   @override
-  String get loxNoPlanTip => '前往 LoxCloud 面板购买套餐。';
+  String get loxNoPlanTip => '选购套餐后即可开始使用。';
 
   @override
   String get loxRenewPlan => '续费套餐';
 
   @override
-  String get loxRenewPlanTip => '当前没有可用的套餐。';
+  String get loxRenewPlanTip => '当前没有可用的套餐。可续费历史套餐或购买新套餐。';
 
   @override
   String get loxRefreshPlans => '刷新套餐';
@@ -5658,4 +5658,191 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get loxTopNodes => '最常用节点';
+
+  @override
+  String get loxStore => '购买套餐';
+
+  @override
+  String get loxNoOffers => '当前没有可选项。';
+
+  @override
+  String get loxTopUp => '充值';
+
+  @override
+  String get loxTopUpInPanel => '套餐从余额扣款，充值会打开网页面板。';
+
+  @override
+  String loxTrafficPerMonth(Object count) {
+    return '每月 $count GB';
+  }
+
+  @override
+  String loxPriceFrom(Object price) {
+    return '$price 起';
+  }
+
+  @override
+  String get loxPeriod => '时长';
+
+  @override
+  String loxMonths(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个月',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get loxDiscountTip => '如果你的账号有折扣，付款时会自动扣减。';
+
+  @override
+  String get loxBuy => '购买';
+
+  @override
+  String loxBuyConfirm(Object plan, Object period, Object price) {
+    return '购买 $plan（$period）？将立即从余额扣款，最多 $price。';
+  }
+
+  @override
+  String get loxBought => '套餐购买成功。';
+
+  @override
+  String get loxBalanceTooLow => '余额不足，请先充值。';
+
+  @override
+  String get loxPaymentUnconfirmed => '未收到服务器的结果，可能已经扣款。请先核对余额和套餐，再决定是否重新付款。';
+
+  @override
+  String get loxRenew => '续费';
+
+  @override
+  String loxRenewConfirm(Object price, Object period) {
+    return '从余额支付 $price，将套餐延长 $period？';
+  }
+
+  @override
+  String get loxRenewed => '续费成功。';
+
+  @override
+  String get loxRenewEarly => '提前续费';
+
+  @override
+  String get loxRenewEarlyHint => '立即重置本期流量';
+
+  @override
+  String loxRenewEarlyTip(Object count) {
+    return '流量会立即重置，并扣除本周期已过的天数，因此有效期增加 $count 天。';
+  }
+
+  @override
+  String loxRenewEarlyConfirm(Object price, Object count) {
+    return '从余额支付 $price？流量会立即重置，有效期增加 $count 天。';
+  }
+
+  @override
+  String get loxUpgrade => '升级套餐';
+
+  @override
+  String get loxUpgradeHint => '免费，但剩余有效期减半';
+
+  @override
+  String get loxUpgradeTip => '升级免费并立即生效，剩余有效期减半，且无法撤销。已用流量保留，以后按新套餐价格续费。';
+
+  @override
+  String loxUpgradeConfirm(Object plan) {
+    return '升级到 $plan？剩余有效期将减半，且无法撤销。';
+  }
+
+  @override
+  String get loxUpgradeUnconfirmed => '未收到服务器的结果。请查询结果，不会重复减半。';
+
+  @override
+  String get loxUpgradeCheck => '查询结果';
+
+  @override
+  String get loxUpgraded => '套餐升级成功。';
+
+  @override
+  String get loxChooseAnother => '重新选择';
+
+  @override
+  String get loxExpiryNow => '当前到期时间';
+
+  @override
+  String get loxExpiryAfter => '升级后到期时间（预计）';
+
+  @override
+  String get loxSecurity => '账号安全';
+
+  @override
+  String get loxChangePassword => '修改密码';
+
+  @override
+  String get loxCurrentPassword => '当前密码';
+
+  @override
+  String get loxNewPassword => '新密码';
+
+  @override
+  String get loxRepeatPassword => '确认新密码';
+
+  @override
+  String loxPasswordTooShort(Object count) {
+    return '密码至少需要 $count 个字符。';
+  }
+
+  @override
+  String get loxPasswordMismatch => '两次输入的新密码不一致。';
+
+  @override
+  String get loxPasswordTip => '已登录的设备不会退出。如果账号可能被他人使用，请另外让其他设备退出登录。';
+
+  @override
+  String get loxPasswordChanged => '密码已修改。';
+
+  @override
+  String get loxPasswordUnconfirmed => '未收到服务器的结果，密码可能已经改为新密码。';
+
+  @override
+  String get loxWrongPassword => '当前密码不正确。';
+
+  @override
+  String get loxTurnOnTwoFactor => '开启两步验证';
+
+  @override
+  String get loxTurnOffTwoFactor => '关闭两步验证';
+
+  @override
+  String get loxTwoFactorKey => '设置密钥';
+
+  @override
+  String get loxTwoFactorTip => '用身份验证器应用扫描二维码，或复制密钥到应用中，然后输入它显示的 6 位验证码。';
+
+  @override
+  String get loxTwoFactorOn => '两步验证已开启。';
+
+  @override
+  String get loxBackupCodes => '备用验证码';
+
+  @override
+  String get loxBackupCodesTip => '请妥善保存，仅在此时显示。';
+
+  @override
+  String get loxSignOutOthers => '退出其他设备';
+
+  @override
+  String get loxSignOutOthersConfirm => '其他设备都需要重新登录。正在使用的设备最多可能在 24 小时后才失效。';
+
+  @override
+  String loxSignedOutOthers(Object count) {
+    return '已结束 $count 个会话';
+  }
+
+  @override
+  String get loxRecentLogins => '最近登录';
+
+  @override
+  String get loxUnknownDevice => '未知设备';
 }

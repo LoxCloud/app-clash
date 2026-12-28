@@ -7,6 +7,7 @@ import 'package:fl_clash/ui/ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'lox_billing.dart';
 import 'lox_request_stats.dart';
 import 'lox_rows.dart';
 import 'lox_tickets.dart';
@@ -163,9 +164,44 @@ class LoxPlanDetailView extends ConsumerWidget {
               ),
             ],
           ),
+          if (ref.watch(loxConfigProvider).allows('payment'))
+            _BillingSection(order: order),
           if (order.isActive) _SubscriptionSection(orderId: orderId),
         ],
       ),
+    );
+  }
+}
+
+class _BillingSection extends ConsumerWidget {
+  const _BillingSection({required this.order});
+
+  final LoxOrder order;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.appLocalizations;
+    final now = ref.watch(loxClockProvider)();
+    return generateSection(
+      items: [
+        if (canRenewLoxOrder(order, now: now))
+          ListItem.open(
+            title: Text(l10n.loxRenew),
+            builder: (_) => LoxRenewView(orderId: order.id),
+          ),
+        if (order.isActive) ...[
+          ListItem.open(
+            title: Text(l10n.loxRenewEarly),
+            subtitle: Text(l10n.loxRenewEarlyHint),
+            builder: (_) => LoxRenewView(orderId: order.id, early: true),
+          ),
+          ListItem.open(
+            title: Text(l10n.loxUpgrade),
+            subtitle: Text(l10n.loxUpgradeHint),
+            builder: (_) => LoxUpgradeView(orderId: order.id),
+          ),
+        ],
+      ],
     );
   }
 }

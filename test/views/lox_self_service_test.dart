@@ -4,6 +4,7 @@ import 'package:fl_clash/views/lox_messages.dart';
 import 'package:fl_clash/views/lox_plan_detail.dart';
 import 'package:fl_clash/views/lox_plans.dart';
 import 'package:fl_clash/widgets/widgets.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/fake_lox_api.dart';
@@ -30,6 +31,13 @@ Future<void> _confirmReset(WidgetTester tester) async {
 }
 
 void main() {
+  setUp(() {
+    final view =
+        TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
+    view.physicalSize = const Size(1200, 3000);
+    addTearDown(view.resetPhysicalSize);
+  });
+
   testWidgets('a plan opens its details without being selected', (
     tester,
   ) async {

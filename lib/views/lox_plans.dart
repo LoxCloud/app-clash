@@ -10,6 +10,7 @@ import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'lox_billing.dart';
 import 'lox_plan_detail.dart';
 
 class LoxPlansView extends ConsumerWidget {
@@ -55,6 +56,9 @@ class LoxPlansView extends ConsumerWidget {
     final state = ref.watch(loxOrderStateProvider);
     final web = ref.watch(loxWebBaseUrlProvider);
     void open(LoxWebPage page) => dialogs.openUrl(page.resolve(web).toString());
+    void store() => unawaited(
+      showNestedExtend<void>(context, builder: (_) => const LoxStoreView()),
+    );
 
     final active = state.activeOrders.toList();
     final inactive = state.inactiveOrders.toList();
@@ -88,17 +92,12 @@ class LoxPlansView extends ConsumerWidget {
             ListItem(
               title: Text(l10n.loxNoPlan),
               subtitle: Text(l10n.loxNoPlanTip),
-              trailing: payment
-                  ? const GlyphIcon(AppGlyphs.openExternal)
-                  : null,
-              onTap: payment ? () => open(LoxWebPage.plans) : null,
+              onTap: payment ? store : null,
             ),
           if (state.hasOnlyInactive)
             ListItem(
               title: Text(l10n.loxRenewPlan),
               subtitle: Text(l10n.loxRenewPlanTip),
-              trailing: const GlyphIcon(AppGlyphs.openExternal),
-              onTap: () => open(LoxWebPage.orders),
             ),
           ListItem(
             title: Text(
@@ -117,14 +116,13 @@ class LoxPlansView extends ConsumerWidget {
               onTap: () => open(LoxWebPage.orders),
             ),
           if (payment)
-            ListItem(
+            ListItem.open(
               title: Text(l10n.loxBuyPlan),
-              trailing: const GlyphIcon(AppGlyphs.openExternal),
-              onTap: () => open(LoxWebPage.plans),
+              builder: (_) => const LoxStoreView(),
             ),
         ],
       ),
-      if (inactive.isNotEmpty && active.isNotEmpty)
+      if (inactive.isNotEmpty)
         generateSection(
           title: l10n.loxPastPlans,
           items: [

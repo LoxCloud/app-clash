@@ -5620,13 +5620,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get loxNoPlan => 'Тарифа пока нет';
 
   @override
-  String get loxNoPlanTip => 'Оформите тариф в панели LoxCloud.';
+  String get loxNoPlanTip => 'Выберите тариф, чтобы начать.';
 
   @override
   String get loxRenewPlan => 'Продлите тариф';
 
   @override
-  String get loxRenewPlanTip => 'Действующих тарифов нет.';
+  String get loxRenewPlanTip =>
+      'У вас нет действующего тарифа. Продлите прежний или купите новый.';
 
   @override
   String get loxRefreshPlans => 'Обновить тарифы';
@@ -5990,4 +5991,203 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get loxTopNodes => 'Самые используемые узлы';
+
+  @override
+  String get loxStore => 'Купить тариф';
+
+  @override
+  String get loxNoOffers => 'Сейчас ничего не доступно.';
+
+  @override
+  String get loxTopUp => 'Пополнить';
+
+  @override
+  String get loxTopUpInPanel =>
+      'Тарифы оплачиваются с баланса. Пополнение открывается в веб-панели.';
+
+  @override
+  String loxTrafficPerMonth(Object count) {
+    return '$count ГБ в месяц';
+  }
+
+  @override
+  String loxPriceFrom(Object price) {
+    return 'от $price';
+  }
+
+  @override
+  String get loxPeriod => 'Срок';
+
+  @override
+  String loxMonths(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count месяцев',
+      few: '$count месяца',
+      one: '1 месяц',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get loxDiscountTip =>
+      'Если у вас есть скидка, она применится при оплате.';
+
+  @override
+  String get loxBuy => 'Купить';
+
+  @override
+  String loxBuyConfirm(Object plan, Object period, Object price) {
+    return 'Купить $plan на $period? С баланса сразу спишется до $price.';
+  }
+
+  @override
+  String get loxBought => 'Тариф куплен.';
+
+  @override
+  String get loxBalanceTooLow => 'Недостаточно средств. Пополните баланс.';
+
+  @override
+  String get loxPaymentUnconfirmed =>
+      'Ответ сервера не получен, деньги могли уже списаться. Проверьте баланс и тарифы, прежде чем платить снова.';
+
+  @override
+  String get loxRenew => 'Продлить';
+
+  @override
+  String loxRenewConfirm(Object price, Object period) {
+    return 'Списать $price с баланса и продлить на $period?';
+  }
+
+  @override
+  String get loxRenewed => 'Тариф продлён.';
+
+  @override
+  String get loxRenewEarly => 'Продлить досрочно';
+
+  @override
+  String get loxRenewEarlyHint => 'Сразу обнуляет трафик за этот месяц';
+
+  @override
+  String loxRenewEarlyTip(Object count) {
+    return 'Трафик сразу обнулится, а прошедшие дни текущего периода вычтутся, поэтому тариф продлится на $count дн.';
+  }
+
+  @override
+  String loxRenewEarlyConfirm(Object price, Object count) {
+    return 'Списать $price с баланса? Трафик сразу обнулится, а тариф продлится на $count дн.';
+  }
+
+  @override
+  String get loxUpgrade => 'Повысить тариф';
+
+  @override
+  String get loxUpgradeHint => 'Бесплатно, но остаток срока сокращается вдвое';
+
+  @override
+  String get loxUpgradeTip =>
+      'Повышение бесплатно и действует сразу. Остаток срока сокращается вдвое, отменить это нельзя. Израсходованный трафик сохраняется, дальнейшее продление — по цене нового тарифа.';
+
+  @override
+  String loxUpgradeConfirm(Object plan) {
+    return 'Перейти на $plan? Остаток срока сократится вдвое, отменить это нельзя.';
+  }
+
+  @override
+  String get loxUpgradeUnconfirmed =>
+      'Ответ сервера не получен. Проверьте результат: срок не сократится повторно.';
+
+  @override
+  String get loxUpgradeCheck => 'Проверить результат';
+
+  @override
+  String get loxUpgraded => 'Тариф повышен.';
+
+  @override
+  String get loxChooseAnother => 'Выбрать другой тариф';
+
+  @override
+  String get loxExpiryNow => 'Текущий срок';
+
+  @override
+  String get loxExpiryAfter => 'Срок после повышения (примерно)';
+
+  @override
+  String get loxSecurity => 'Безопасность учётной записи';
+
+  @override
+  String get loxChangePassword => 'Сменить пароль';
+
+  @override
+  String get loxCurrentPassword => 'Текущий пароль';
+
+  @override
+  String get loxNewPassword => 'Новый пароль';
+
+  @override
+  String get loxRepeatPassword => 'Повторите новый пароль';
+
+  @override
+  String loxPasswordTooShort(Object count) {
+    return 'Не менее $count символов.';
+  }
+
+  @override
+  String get loxPasswordMismatch => 'Новые пароли не совпадают.';
+
+  @override
+  String get loxPasswordTip =>
+      'Устройства, где выполнен вход, останутся в учётной записи. Если доступ мог получить кто-то ещё, завершите их сеансы отдельно.';
+
+  @override
+  String get loxPasswordChanged => 'Пароль изменён.';
+
+  @override
+  String get loxPasswordUnconfirmed =>
+      'Ответ сервера не получен. Возможно, пароль уже изменён на новый.';
+
+  @override
+  String get loxWrongPassword => 'Текущий пароль неверен.';
+
+  @override
+  String get loxTurnOnTwoFactor => 'Включить двухфакторную аутентификацию';
+
+  @override
+  String get loxTurnOffTwoFactor => 'Отключить двухфакторную аутентификацию';
+
+  @override
+  String get loxTwoFactorKey => 'Ключ настройки';
+
+  @override
+  String get loxTwoFactorTip =>
+      'Отсканируйте код в приложении-аутентификаторе или скопируйте в него ключ, затем введите показанный 6-значный код.';
+
+  @override
+  String get loxTwoFactorOn => 'Двухфакторная аутентификация включена.';
+
+  @override
+  String get loxBackupCodes => 'Резервные коды';
+
+  @override
+  String get loxBackupCodesTip =>
+      'Сохраните их в надёжном месте. Они показываются только сейчас.';
+
+  @override
+  String get loxSignOutOthers => 'Выйти на других устройствах';
+
+  @override
+  String get loxSignOutOthersConfirm =>
+      'На всех остальных устройствах нужно будет войти снова. Используемое сейчас может сохранять доступ до 24 часов.';
+
+  @override
+  String loxSignedOutOthers(Object count) {
+    return 'Завершено сеансов: $count';
+  }
+
+  @override
+  String get loxRecentLogins => 'Недавние входы';
+
+  @override
+  String get loxUnknownDevice => 'Неизвестное устройство';
 }
