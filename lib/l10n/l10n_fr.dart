@@ -1394,7 +1394,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get disclaimerDesc =>
-      'Avant d\'utiliser LoxCloud (« le Logiciel »), lisez attentivement cette déclaration et assurez-vous de bien la comprendre. Appuyer sur « Accepter » signifie que vous avez lu et compris ce qui suit. Si vous ne souhaitez pas continuer, appuyez sur « Quitter ».';
+      'Avant d\'utiliser LoxCloud (« le Logiciel »), lisez attentivement cette déclaration et assurez-vous de bien la comprendre.';
 
   @override
   String get disclaimerSoftwareTitle => 'Nature du logiciel';
@@ -1469,9 +1469,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get disclaimerAcceptContent =>
       'Cette déclaration explique la nature, les risques et les responsabilités liés à l\'utilisation du Logiciel. Elle n\'ajoute aucune condition à la GPL-3.0 et ne limite aucun des droits que cette licence vous accorde, notamment ceux d\'exécuter, de copier, de modifier et de distribuer le Logiciel. En cas de divergence, la GPL-3.0 prévaut.';
-
-  @override
-  String get agree => 'Accepter';
 
   @override
   String get hotkeyManagement => 'Gestion des raccourcis';

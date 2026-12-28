@@ -2688,7 +2688,7 @@ abstract class AppLocalizations {
   /// No description provided for @disclaimerDesc.
   ///
   /// In en, this message translates to:
-  /// **'Before using LoxCloud (\"the Software\"), please read this statement carefully and make sure you understand it. Tapping \"Agree\" means you have read and understood what follows. If you do not want to continue, tap \"Exit\".'**
+  /// **'Before using LoxCloud (\"the Software\"), please read this statement carefully and make sure you understand it.'**
   String get disclaimerDesc;
 
   /// No description provided for @disclaimerSoftwareTitle.
@@ -2816,12 +2816,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This statement explains the nature, risks, and responsibilities of using the Software. It is not an additional term beyond GPL-3.0 and does not limit any right that license grants you, including to run, copy, modify, and distribute the Software. Where the two differ, GPL-3.0 prevails.'**
   String get disclaimerAcceptContent;
-
-  /// No description provided for @agree.
-  ///
-  /// In en, this message translates to:
-  /// **'Agree'**
-  String get agree;
 
   /// No description provided for @hotkeyManagement.
   ///

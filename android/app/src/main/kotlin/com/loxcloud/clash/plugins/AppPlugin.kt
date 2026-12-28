@@ -82,6 +82,7 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
             packageResolver = { packageResolver },
             currentActivity = { activity },
             onMainThread = ::onMainThread,
+            openAppSettings = { systemActions.openAppSettings() },
         )
     }
 

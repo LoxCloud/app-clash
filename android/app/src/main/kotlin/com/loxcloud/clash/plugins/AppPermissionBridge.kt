@@ -18,6 +18,7 @@ internal class AppPermissionBridge(
     private val packageResolver: () -> PackageResolver,
     private val currentActivity: () -> Activity?,
     private val onMainThread: (() -> Unit) -> Unit,
+    private val openAppSettings: () -> Unit,
 ) {
     private val vpnConsent = VpnConsent(onMainThread, ::showVpnConsent)
 
@@ -31,13 +32,10 @@ internal class AppPermissionBridge(
 
     private var isRequestingLocalNetworkPermission = false
 
-    private var skipNotificationPermissionRequest = false
+    private var couldExplainNotification = false
 
     private var skipLocalNetworkPermissionRequest = false
 
-    /// Whether the notification prompt was answered, so a page can offer it
-    /// again when it was not. The answer that arrives is the state, whatever
-    /// it was: a refusal is an answer, not a missing one.
     fun requestNotificationPermission(callback: (Boolean) -> Unit) = onMainThread {
         requestNotificationCallback.replace(callback, supersededValue = false)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -45,7 +43,7 @@ internal class AppPermissionBridge(
                 application,
                 Manifest.permission.POST_NOTIFICATIONS,
             )
-            if (permission == PackageManager.PERMISSION_GRANTED || skipNotificationPermissionRequest) {
+            if (permission == PackageManager.PERMISSION_GRANTED) {
                 resolveNotification(true)
                 return@onMainThread
             }
@@ -54,12 +52,13 @@ internal class AppPermissionBridge(
             }
             isRequestingNotificationPermission = true
             currentActivity()?.let {
+                couldExplainNotification = canExplainNotification(it)
                 ActivityCompat.requestPermissions(
                     it,
                     arrayOf(Manifest.permission.POST_NOTIFICATIONS),
                     NOTIFICATION_PERMISSION_REQUEST_CODE,
                 )
-            } ?: resolveNotification(true)
+            } ?: resolveNotification(false)
             return@onMainThread
         }
         resolveNotification(true)
@@ -146,8 +145,13 @@ internal class AppPermissionBridge(
         grantResults: IntArray,
     ): Boolean = when (requestCode) {
         NOTIFICATION_PERMISSION_REQUEST_CODE -> {
-            skipNotificationPermissionRequest = true
-            resolveNotification(true)
+            val granted = isPermissionGranted(grantResults)
+            val activity = currentActivity()
+            // Android answers a blocked request by itself, with no prompt and no rationale before or after it.
+            if (!granted && !couldExplainNotification && activity != null && !canExplainNotification(activity)) {
+                openAppSettings()
+            }
+            resolveNotification(granted)
             true
         }
 
@@ -170,9 +174,12 @@ internal class AppPermissionBridge(
         Manifest.permission.ACCESS_LOCAL_NETWORK,
     ) == PackageManager.PERMISSION_GRANTED
 
-    private fun resolveNotification(shouldStart: Boolean) {
+    private fun canExplainNotification(activity: Activity): Boolean =
+        ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.POST_NOTIFICATIONS)
+
+    private fun resolveNotification(granted: Boolean) {
         isRequestingNotificationPermission = false
-        requestNotificationCallback.resolve(shouldStart)
+        requestNotificationCallback.resolve(granted)
     }
 
     private fun resolveLocalNetwork(granted: Boolean) {

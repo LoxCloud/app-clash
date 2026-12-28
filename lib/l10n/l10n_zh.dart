@@ -1337,8 +1337,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get disclaimer => '免责声明';
 
   @override
-  String get disclaimerDesc =>
-      '在使用 LoxCloud（以下简称“本软件”）前，请仔细阅读并充分理解本声明。点击“同意”表示你已阅读并理解以下内容；如不想继续，可点击“退出”。';
+  String get disclaimerDesc => '在使用 LoxCloud（以下简称“本软件”）前，请仔细阅读并充分理解本声明。';
 
   @override
   String get disclaimerSoftwareTitle => '软件性质';
@@ -1412,9 +1411,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get disclaimerAcceptContent =>
       '本声明是对软件性质、风险与责任的说明，不是 GPL-3.0 之外的附加条款，也不限制该协议授予你的运行、复制、修改和分发等任何权利；两者不一致时，以 GPL-3.0 为准。';
-
-  @override
-  String get agree => '同意';
 
   @override
   String get hotkeyManagement => '快捷键管理';

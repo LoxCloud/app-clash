@@ -1342,7 +1342,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get disclaimerDesc =>
-      'LoxCloud(이하 \"본 소프트웨어\")를 사용하기 전에 본 고지를 주의 깊게 읽고 충분히 이해해 주세요. \"동의\"를 누르면 아래 내용을 읽고 이해했음을 뜻합니다. 계속하지 않으려면 \"종료\"를 누르세요.';
+      'LoxCloud(이하 \"본 소프트웨어\")를 사용하기 전에 본 고지를 주의 깊게 읽고 충분히 이해해 주세요.';
 
   @override
   String get disclaimerSoftwareTitle => '소프트웨어의 성격';
@@ -1417,9 +1417,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get disclaimerAcceptContent =>
       '본 고지는 소프트웨어의 성격, 위험, 책임을 설명하는 것으로, GPL-3.0에 더해지는 추가 조항이 아니며 해당 라이선스가 부여하는 실행, 복제, 수정, 배포 등 어떤 권리도 제한하지 않습니다. 둘이 다를 경우 GPL-3.0이 우선합니다.';
-
-  @override
-  String get agree => '동의';
 
   @override
   String get hotkeyManagement => '단축키 관리';

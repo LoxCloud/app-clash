@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:fl_clash/bootstrap.dart';
 import 'package:fl_clash/common/app_localizations.dart';
-import 'package:fl_clash/common/constant.dart';
 import 'package:fl_clash/common/path.dart';
 import 'package:fl_clash/common/app_ports.dart';
 import 'package:fl_clash/core/core.dart';
@@ -485,12 +484,7 @@ void main() {
         addTearDown(container.dispose);
         container
             .read(appSettingProvider.notifier)
-            .update(
-              (state) => state.copyWith(
-                acceptedDisclaimerVersion: disclaimerVersion,
-                autoCheckUpdate: false,
-              ),
-            );
+            .update((state) => state.copyWith(autoCheckUpdate: false));
         final previous = logPort;
         final attached = globalState.isAttach;
         addTearDown(() {

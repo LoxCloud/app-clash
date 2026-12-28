@@ -1,24 +1,11 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/l10n/l10n.dart';
-import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-/// True only after "Agree"; any other way out declines.
-Future<bool> requestDisclaimerConsent() async {
-  return await BaseNavigator.push<bool>(
-        rootNavigatorKey.currentContext!,
-        const DisclaimerView(requireConsent: true),
-      ) ??
-      false;
-}
 
 class DisclaimerView extends StatelessWidget {
-  final bool requireConsent;
-
-  const DisclaimerView({super.key, this.requireConsent = false});
+  const DisclaimerView({super.key});
 
   static const _maxContentWidth = 720.0;
 
@@ -45,87 +32,28 @@ class DisclaimerView extends StatelessWidget {
     (title: l.disclaimerAcceptTitle, content: l.disclaimerAcceptContent),
   ];
 
-  static const _mobileGutter = 16.0;
-  static const _desktopGutter = 24.0;
-  static const _desktopTopPadding = 48.0;
-
-  ListView _buildBody({
-    required EdgeInsets padding,
-    required List<Widget> children,
-  }) {
-    return ListView(
-      padding: padding,
-      children: [
-        Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: _maxContentWidth),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: children,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final appLocalizations = context.appLocalizations;
-    final terms = _buildTerms(appLocalizations);
-    final body = _buildBody(
-      padding: const EdgeInsets.symmetric(horizontal: _mobileGutter).copyWith(
-        top: context.contentTopPadding,
-        // Below the terms the consent bar takes the system bar itself.
-        bottom: 32 + (requireConsent ? 0 : context.bottomInset),
-      ),
-      children: terms,
-    );
-    if (!requireConsent) {
-      return Scaffold(title: appLocalizations.disclaimer, body: body);
-    }
-    return Consumer(
-      builder: (context, ref, _) {
-        if (ref.watch(isMobileViewProvider)) {
-          return Scaffold(
-            title: appLocalizations.disclaimer,
-            body: _ConsentLayout(
-              maxWidth: _maxContentWidth,
-              gutter: _mobileGutter,
-              compact: true,
-              child: body,
-            ),
-          );
-        }
-        return Surface(
-          color: Theme.of(context).scaffoldBackgroundColor,
-          child: SafeArea(
-            child: _ConsentLayout(
-              maxWidth: _maxContentWidth,
-              gutter: _desktopGutter,
-              compact: false,
-              child: _buildBody(
-                padding: const EdgeInsets.fromLTRB(
-                  _desktopGutter,
-                  _desktopTopPadding,
-                  _desktopGutter,
-                  32,
-                ),
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 20),
-                    child: Text(
-                      appLocalizations.disclaimer,
-                      style: AppTextStyle.title2.of(context, emphasized: true),
-                    ),
-                  ),
-                  ...terms,
-                ],
+    return Scaffold(
+      title: appLocalizations.disclaimer,
+      body: ListView(
+        padding: const EdgeInsets.symmetric(horizontal: 16).copyWith(
+          top: context.contentTopPadding,
+          bottom: 32 + context.bottomInset,
+        ),
+        children: [
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: _maxContentWidth),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: _buildTerms(appLocalizations),
               ),
             ),
           ),
-        );
-      },
+        ],
+      ),
     );
   }
 
@@ -251,106 +179,6 @@ class _TermParagraphs extends StatelessWidget {
             child: Text(paragraph, style: style),
           ),
       ],
-    );
-  }
-}
-
-class _ConsentLayout extends StatelessWidget {
-  final double maxWidth;
-  final double gutter;
-  final bool compact;
-  final Widget child;
-
-  const _ConsentLayout({
-    required this.maxWidth,
-    required this.gutter,
-    required this.compact,
-    required this.child,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Expanded(child: child),
-        _ConsentBar(maxWidth: maxWidth, gutter: gutter, compact: compact),
-      ],
-    );
-  }
-}
-
-class _ConsentBar extends StatelessWidget {
-  final double maxWidth;
-  final double gutter;
-  final bool compact;
-
-  const _ConsentBar({
-    required this.maxWidth,
-    required this.gutter,
-    required this.compact,
-  });
-
-  Widget _buildExitButton(BuildContext context) {
-    return ElasticButton(
-      child: OutlinedButton(
-        onPressed: () {
-          Navigator.of(context).pop(false);
-        },
-        child: Text(context.appLocalizations.exit),
-      ),
-    );
-  }
-
-  Widget _buildAgreeButton(BuildContext context) {
-    return ElasticButton(
-      child: FilledButton(
-        onPressed: () => Navigator.of(context).pop(true),
-        child: Text(context.appLocalizations.agree),
-      ),
-    );
-  }
-
-  Widget _buildCompactActions(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(child: _buildExitButton(context)),
-        const SizedBox(width: 12),
-        Expanded(child: _buildAgreeButton(context)),
-      ],
-    );
-  }
-
-  Widget _buildActions(BuildContext context) {
-    return Row(
-      children: [
-        const Spacer(),
-        _buildExitButton(context),
-        const SizedBox(width: 12),
-        _buildAgreeButton(context),
-      ],
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: SurfaceLevel.page.colorOf(context.colorScheme),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: maxWidth + gutter * 2),
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: gutter, vertical: 12),
-              child: compact
-                  ? _buildCompactActions(context)
-                  : _buildActions(context),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

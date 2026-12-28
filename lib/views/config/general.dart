@@ -53,10 +53,14 @@ class DelayTestTimeoutItem extends ConsumerWidget {
   }
 }
 
-final _notificationPermissionProvider = FutureProvider.autoDispose<bool>(
-  (ref) =>
-      ref.read(systemActionProvider.notifier).isNotificationPermissionGranted(),
-);
+final _notificationPermissionProvider = FutureProvider.autoDispose<bool>((ref) {
+  // The system settings can grant it while the page is open.
+  final listener = AppLifecycleListener(onResume: ref.invalidateSelf);
+  ref.onDispose(listener.dispose);
+  return ref
+      .read(systemActionProvider.notifier)
+      .isNotificationPermissionGranted();
+});
 
 /// Shown only while the OS reports the permission missing.
 class NotificationPermissionItem extends ConsumerWidget {
