@@ -80,15 +80,64 @@ final class LoxApiClient {
     String? accessToken,
     Map<String, String> headers = const {},
     bool allowRefresh = true,
+  }) => _renewing(
+    accessToken,
+    allowRefresh: allowRefresh,
+    (token) => _send(
+      service,
+      method,
+      body: body,
+      accessToken: token,
+      headers: headers,
+    ),
+  );
+
+  /// [unary] over one proven route, for a call the server must not get twice:
+  /// [unary] repeats a timed-out call through the proxy.
+  Future<Map<String, Object?>> unaryOnce(
+    String service,
+    String method, {
+    Map<String, Object?> body = const {},
+    String? accessToken,
   }) async {
-    try {
-      return await _send(
+    final route = await _workingRoute();
+    return _renewing(
+      accessToken,
+      (token) => _send(
         service,
         method,
         body: body,
-        accessToken: accessToken,
-        headers: headers,
+        accessToken: token,
+        headers: const {},
+        route: route,
+      ),
+    );
+  }
+
+  Future<LoxTransport> _workingRoute() async {
+    var route = LoxTransport.direct;
+    try {
+      await _send(
+        'api.v1.StatusService',
+        'HealthCheck',
+        body: const {},
+        accessToken: null,
+        headers: const {},
+        onAttempt: (used) => route = used,
       );
+    } on LoxRpcException catch (error) {
+      if (error.isTransportFailure) throw error.asNeverSent();
+    }
+    return route;
+  }
+
+  Future<Map<String, Object?>> _renewing(
+    String? accessToken,
+    Future<Map<String, Object?>> Function(String? token) send, {
+    bool allowRefresh = true,
+  }) async {
+    try {
+      return await send(accessToken);
     } on LoxRpcException catch (error) {
       final refresh = _refresh;
       if (!allowRefresh || refresh == null || !_shouldRefresh(error)) {
@@ -98,13 +147,7 @@ final class LoxApiClient {
       if (renewed == null) rethrow;
       // Exactly one retry: a hook that hands back a token the server still
       // rejects must surface that, not loop.
-      return _send(
-        service,
-        method,
-        body: body,
-        accessToken: renewed,
-        headers: headers,
-      );
+      return send(renewed);
     }
   }
 
@@ -118,6 +161,8 @@ final class LoxApiClient {
     required Map<String, Object?> body,
     required String? accessToken,
     required Map<String, String> headers,
+    LoxTransport? route,
+    void Function(LoxTransport used)? onAttempt,
   }) async {
     final url = endpointOf(service, method);
     final merged = <String, String>{
@@ -127,7 +172,8 @@ final class LoxApiClient {
       if (accessToken != null && accessToken.isNotEmpty)
         HttpHeaders.authorizationHeader: 'Bearer $accessToken',
     };
-    final response = await _stack.send((client, used) async {
+    Future<Response<Object?>> post(Dio client, LoxTransport used) async {
+      onAttempt?.call(used);
       try {
         return await client.postUri<Object?>(
           url,
@@ -139,7 +185,11 @@ final class LoxApiClient {
       } finally {
         _lastTransport.value = used;
       }
-    });
+    }
+
+    final response = await (route == null
+        ? _stack.send(post)
+        : _stack.sendOn(route, post));
     final status = response.statusCode ?? 0;
     final data = response.data;
     if (status >= 400) {

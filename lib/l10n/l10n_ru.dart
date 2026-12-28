@@ -5754,4 +5754,89 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get loxApiSourceBackup => 'Резервный адрес от LoxCloud';
+
+  @override
+  String get loxMessages => 'Сообщения';
+
+  @override
+  String get loxMessage => 'Сообщение';
+
+  @override
+  String get loxNoMessages => 'Сообщений пока нет';
+
+  @override
+  String get loxMessageNoText => 'В этом сообщении нет текста.';
+
+  @override
+  String get loxUnread => 'Не прочитано';
+
+  @override
+  String loxUnreadCount(Object count) {
+    return 'Непрочитанных: $count';
+  }
+
+  @override
+  String get loxNoUnread => 'Нет непрочитанных сообщений';
+
+  @override
+  String get loxMarkAllRead => 'Отметить все как прочитанные';
+
+  @override
+  String get loxLoadMore => 'Загрузить ещё';
+
+  @override
+  String get loxDeleteMessage => 'Удалить сообщение';
+
+  @override
+  String get loxDeleteMessageTip =>
+      'Оно будет удалено из вашей учётной записи на всех устройствах.';
+
+  @override
+  String get loxOpenInPanel => 'Открыть в панели';
+
+  @override
+  String get loxPlanDetails => 'Сведения о тарифе';
+
+  @override
+  String get loxPlanGone => 'Этого тарифа больше нет в вашей учётной записи.';
+
+  @override
+  String get loxSubscription => 'Ссылка подписки';
+
+  @override
+  String get loxResetLink => 'Сбросить ссылку';
+
+  @override
+  String get loxResetLinkConfirm =>
+      'Текущая ссылка подписки сразу перестанет работать. Это устройство обновится само; на других устройствах и в приложениях, где она импортирована, нужно импортировать новую.';
+
+  @override
+  String get loxResetCredentials => 'Сбросить ссылку и учётные данные узлов';
+
+  @override
+  String get loxResetCredentialsConfirm =>
+      'Ссылка подписки и учётные данные узлов сразу перестанут работать, а использующие их соединения прервутся. Это устройство обновится само; на всех остальных нужно импортировать новую ссылку.';
+
+  @override
+  String get loxResetFooter =>
+      'Сбросьте ссылку, если она могла попасть к посторонним. Если кто-то может пользоваться вашим тарифом, сбросьте и учётные данные узлов.';
+
+  @override
+  String get loxResetDone =>
+      'Сброшено. Это устройство использует новую ссылку.';
+
+  @override
+  String get loxChangeNotSynced =>
+      'Изменение выполнено, но обновить тарифы не удалось. Обновите их позже.';
+
+  @override
+  String get loxChangeUnconfirmed =>
+      'Ответ сервера не получен, изменение могло уже произойти. Проверьте тариф, прежде чем повторять.';
+
+  @override
+  String get loxSessionEnded => 'Сеанс завершён. Войдите снова.';
+
+  @override
+  String get loxRequestFailed =>
+      'Что-то пошло не так. Повторите попытку позже.';
 }

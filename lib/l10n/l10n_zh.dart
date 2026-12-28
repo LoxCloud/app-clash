@@ -5438,4 +5438,83 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get loxApiSourceBackup => 'LoxCloud 提供的备用地址';
+
+  @override
+  String get loxMessages => '消息';
+
+  @override
+  String get loxMessage => '消息';
+
+  @override
+  String get loxNoMessages => '暂无消息';
+
+  @override
+  String get loxMessageNoText => '此消息没有正文。';
+
+  @override
+  String get loxUnread => '未读';
+
+  @override
+  String loxUnreadCount(Object count) {
+    return '$count 条未读';
+  }
+
+  @override
+  String get loxNoUnread => '没有未读消息';
+
+  @override
+  String get loxMarkAllRead => '全部标为已读';
+
+  @override
+  String get loxLoadMore => '加载更多';
+
+  @override
+  String get loxDeleteMessage => '删除消息';
+
+  @override
+  String get loxDeleteMessageTip => '该消息会从你的账号中删除，所有设备上都不再显示。';
+
+  @override
+  String get loxOpenInPanel => '在网页面板中打开';
+
+  @override
+  String get loxPlanDetails => '套餐详情';
+
+  @override
+  String get loxPlanGone => '你的账号中已没有此套餐。';
+
+  @override
+  String get loxSubscription => '订阅链接';
+
+  @override
+  String get loxResetLink => '重置链接';
+
+  @override
+  String get loxResetLinkConfirm =>
+      '当前订阅链接会立即失效。本机会自动更新，其他导入过该链接的设备和应用需要重新导入新链接。';
+
+  @override
+  String get loxResetCredentials => '重置链接和节点凭证';
+
+  @override
+  String get loxResetCredentialsConfirm =>
+      '订阅链接和节点凭证会立即失效，正在使用它们的连接会断开。本机会自动更新，其他设备都需要重新导入新链接。';
+
+  @override
+  String get loxResetFooter => '链接可能已泄露时，请重置链接。如果怀疑有人在使用你的套餐，请同时重置节点凭证。';
+
+  @override
+  String get loxResetDone => '已重置，本机已使用新链接。';
+
+  @override
+  String get loxChangeNotSynced => '操作已完成，但套餐刷新失败，请稍后再次刷新。';
+
+  @override
+  String get loxChangeUnconfirmed => '未收到服务器的结果，操作可能已经生效。请先核对套餐，再决定是否重试。';
+
+  @override
+  String get loxSessionEnded => '登录状态已失效，请重新登录。';
+
+  @override
+  String get loxRequestFailed => '请求失败，请稍后重试。';
 }

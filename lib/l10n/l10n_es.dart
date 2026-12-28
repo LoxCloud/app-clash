@@ -5802,4 +5802,90 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get loxApiSourceBackup => 'Dirección de respaldo de LoxCloud';
+
+  @override
+  String get loxMessages => 'Mensajes';
+
+  @override
+  String get loxMessage => 'Mensaje';
+
+  @override
+  String get loxNoMessages => 'Aún no hay mensajes';
+
+  @override
+  String get loxMessageNoText => 'Este mensaje no tiene texto.';
+
+  @override
+  String get loxUnread => 'No leído';
+
+  @override
+  String loxUnreadCount(Object count) {
+    return 'Sin leer: $count';
+  }
+
+  @override
+  String get loxNoUnread => 'No hay mensajes sin leer';
+
+  @override
+  String get loxMarkAllRead => 'Marcar todo como leído';
+
+  @override
+  String get loxLoadMore => 'Cargar más';
+
+  @override
+  String get loxDeleteMessage => 'Eliminar mensaje';
+
+  @override
+  String get loxDeleteMessageTip =>
+      'Se eliminará de tu cuenta en todos los dispositivos.';
+
+  @override
+  String get loxOpenInPanel => 'Abrir en el panel';
+
+  @override
+  String get loxPlanDetails => 'Detalles del plan';
+
+  @override
+  String get loxPlanGone => 'Este plan ya no está en tu cuenta.';
+
+  @override
+  String get loxSubscription => 'Enlace de suscripción';
+
+  @override
+  String get loxResetLink => 'Restablecer enlace';
+
+  @override
+  String get loxResetLinkConfirm =>
+      'El enlace de suscripción actual deja de funcionar de inmediato. Este dispositivo se actualiza solo; los demás dispositivos y aplicaciones que lo importaron deben importar el nuevo.';
+
+  @override
+  String get loxResetCredentials =>
+      'Restablecer enlace y credenciales de los nodos';
+
+  @override
+  String get loxResetCredentialsConfirm =>
+      'El enlace de suscripción y las credenciales de los nodos dejan de funcionar de inmediato y se cortan las conexiones que los usan. Este dispositivo se actualiza solo; todos los demás deben importar el nuevo enlace.';
+
+  @override
+  String get loxResetFooter =>
+      'Restablece el enlace si alguien más puede tenerlo. Restablece también las credenciales de los nodos si pueden estar usando tu plan.';
+
+  @override
+  String get loxResetDone =>
+      'Restablecido. Este dispositivo usa el enlace nuevo.';
+
+  @override
+  String get loxChangeNotSynced =>
+      'El cambio se realizó, pero no se pudieron actualizar tus planes. Actualízalos más tarde.';
+
+  @override
+  String get loxChangeUnconfirmed =>
+      'Se perdió la respuesta del servidor y el cambio puede haberse realizado ya. Comprueba tu plan antes de reintentarlo.';
+
+  @override
+  String get loxSessionEnded =>
+      'Tu sesión ha terminado. Vuelve a iniciar sesión.';
+
+  @override
+  String get loxRequestFailed => 'Algo salió mal. Inténtalo más tarde.';
 }

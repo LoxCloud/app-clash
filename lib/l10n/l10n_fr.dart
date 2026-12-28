@@ -5803,4 +5803,90 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get loxApiSourceBackup => 'Adresse de secours fournie par LoxCloud';
+
+  @override
+  String get loxMessages => 'Messages';
+
+  @override
+  String get loxMessage => 'Message';
+
+  @override
+  String get loxNoMessages => 'Aucun message pour le moment';
+
+  @override
+  String get loxMessageNoText => 'Ce message n’a pas de texte.';
+
+  @override
+  String get loxUnread => 'Non lu';
+
+  @override
+  String loxUnreadCount(Object count) {
+    return 'Non lus : $count';
+  }
+
+  @override
+  String get loxNoUnread => 'Aucun message non lu';
+
+  @override
+  String get loxMarkAllRead => 'Tout marquer comme lu';
+
+  @override
+  String get loxLoadMore => 'Charger plus';
+
+  @override
+  String get loxDeleteMessage => 'Supprimer le message';
+
+  @override
+  String get loxDeleteMessageTip =>
+      'Il sera supprimé de votre compte sur tous les appareils.';
+
+  @override
+  String get loxOpenInPanel => 'Ouvrir dans le panneau';
+
+  @override
+  String get loxPlanDetails => 'Détails du forfait';
+
+  @override
+  String get loxPlanGone => 'Ce forfait n’est plus dans votre compte.';
+
+  @override
+  String get loxSubscription => 'Lien d’abonnement';
+
+  @override
+  String get loxResetLink => 'Réinitialiser le lien';
+
+  @override
+  String get loxResetLinkConfirm =>
+      'Le lien d’abonnement actuel cesse aussitôt de fonctionner. Cet appareil se met à jour seul ; les autres appareils et applications qui l’ont importé doivent importer le nouveau.';
+
+  @override
+  String get loxResetCredentials =>
+      'Réinitialiser le lien et les identifiants des nœuds';
+
+  @override
+  String get loxResetCredentialsConfirm =>
+      'Le lien d’abonnement et les identifiants des nœuds cessent aussitôt de fonctionner, et les connexions qui les utilisent sont coupées. Cet appareil se met à jour seul ; tous les autres doivent importer le nouveau lien.';
+
+  @override
+  String get loxResetFooter =>
+      'Réinitialisez le lien si quelqu’un d’autre a pu l’obtenir. Réinitialisez aussi les identifiants des nœuds si votre forfait est peut-être utilisé.';
+
+  @override
+  String get loxResetDone =>
+      'Réinitialisé. Cet appareil utilise le nouveau lien.';
+
+  @override
+  String get loxChangeNotSynced =>
+      'La modification est faite, mais vos forfaits n’ont pas pu être actualisés. Réessayez plus tard.';
+
+  @override
+  String get loxChangeUnconfirmed =>
+      'La réponse du serveur a été perdue ; la modification a peut-être déjà eu lieu. Vérifiez votre forfait avant de réessayer.';
+
+  @override
+  String get loxSessionEnded => 'Votre session a expiré. Reconnectez-vous.';
+
+  @override
+  String get loxRequestFailed =>
+      'Une erreur s’est produite. Réessayez plus tard.';
 }

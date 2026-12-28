@@ -120,7 +120,7 @@ class LoxPlanStrip extends ConsumerWidget {
         glyph: AppGlyphs.layers,
         title: l10n.loxNoPlan,
         detail: l10n.loxNoPlanTip,
-        go: buy(LoxWebPage.dashboard),
+        go: buy(LoxWebPage.plans),
       ),
       LoxPlanPhase.ended => (
         glyph: AppGlyphs.warning,
@@ -132,7 +132,7 @@ class LoxPlanStrip extends ConsumerWidget {
         glyph: AppGlyphs.warning,
         title: l10n.loxOutOfTraffic,
         detail: l10n.loxTopUpTip,
-        go: buy(LoxWebPage.dashboard),
+        go: buy(LoxWebPage.plans),
       ),
       LoxPlanPhase.unselected => (
         glyph: AppGlyphs.layers,

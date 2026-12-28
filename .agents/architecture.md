@@ -1054,6 +1054,11 @@ which every refresh updates and which is there offline, not from the last bootst
 opens a dialog: maintenance and a required update are rows of the strip, any other update a row of the account tab. The
 upstream self-update flow behind `loxUpdateChecker` stays off, because it downloads from the upstream repository.
 
+A call the server must not receive twice, such as one that resets a credential or spends money, goes through
+`LoxSessionApi.callOnce`: the usual call is repeated through the proxy after a direct attempt timed out, when the server
+may already have carried it out. `LoxOrderActions` makes those changes to an order, syncs after each, and tells a lost
+answer (`LoxChangeOutcome.unconfirmed`) from a refusal; a page never offers a lost change as failed.
+
 ## Where A Route Opens
 
 On desktop each navigation destination has its own `Navigator` (`_NavigationPage` in `lib/pages/home.dart`). A mobile

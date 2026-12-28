@@ -133,16 +133,16 @@ void main() {
       );
     });
 
-    test('append the three paths the account section links to', () {
+    test('append the paths the panel serves', () {
       final base = Uri.parse('https://panel.loxcloud.com');
 
       expect(
-        LoxWebPage.dashboard.resolve(base).toString(),
-        'https://panel.loxcloud.com/dashboard',
+        LoxWebPage.plans.resolve(base).toString(),
+        'https://panel.loxcloud.com/proxy/plan',
       );
       expect(
         LoxWebPage.orders.resolve(base).toString(),
-        'https://panel.loxcloud.com/orders',
+        'https://panel.loxcloud.com/proxy/order',
       );
       expect(
         LoxWebPage.tickets.resolve(base).toString(),
@@ -163,7 +163,7 @@ void main() {
         LoxWebPage.orders
             .resolve(Uri.parse('https://panel.example.test'))
             .toString(),
-        'https://panel.example.test/orders',
+        'https://panel.example.test/proxy/order',
       );
     });
 

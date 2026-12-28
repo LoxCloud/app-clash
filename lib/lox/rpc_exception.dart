@@ -48,6 +48,7 @@ final class LoxRpcException implements Exception {
     this.errorDomain,
     this.isTransportFailure = false,
     this.isAuthFailure = false,
+    this.neverSent = false,
     this.cause,
   });
 
@@ -77,6 +78,23 @@ final class LoxRpcException implements Exception {
   /// The backend answers an expired or already-rotated refresh token with
   /// `invalid_argument`, not `unauthenticated`, so both count.
   final bool isAuthFailure;
+
+  /// True when the call is known not to have left this device.
+  final bool neverSent;
+
+  bool get isOutcomeUnknown {
+    if (neverSent || connectCode == LoxConnectCode.unimplemented) return false;
+    final status = httpStatus;
+    return status == null || status >= HttpStatus.internalServerError;
+  }
+
+  LoxRpcException asNeverSent() => LoxRpcException(
+    connectCode: connectCode,
+    message: message,
+    isTransportFailure: isTransportFailure,
+    neverSent: true,
+    cause: cause,
+  );
 
   /// The underlying failure, if any. Its own `toString` is never included in
   /// [toString], because it can carry a request URI.

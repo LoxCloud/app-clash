@@ -38,11 +38,10 @@ Uri? parseWebBaseUrl(String? value) {
 
 /// The pages the account section links out to.
 enum LoxWebPage {
-  /// The dashboard, where a plan is bought or a balance topped up.
-  dashboard('/dashboard'),
+  plans('/proxy/plan'),
 
   /// The order list, where a plan is renewed.
-  orders('/orders'),
+  orders('/proxy/order'),
 
   /// Support tickets.
   tickets('/tickets');
@@ -51,5 +50,17 @@ enum LoxWebPage {
 
   final String path;
 
-  Uri resolve(Uri base) => base.replace(path: path);
+  Uri resolve(Uri base, [String? id]) =>
+      base.replace(path: id == null ? path : '$path/$id');
+}
+
+Uri? resolveWebPath(Uri base, String path) {
+  final uri = Uri.tryParse(path.trim());
+  if (uri == null || uri.toString().isEmpty) return null;
+  if (uri.hasScheme) {
+    return uri.scheme == 'https' && uri.host.isNotEmpty ? uri : null;
+  }
+  return uri.path.startsWith('/') && !uri.hasAuthority
+      ? base.resolveUri(uri)
+      : null;
 }

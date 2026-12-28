@@ -10,6 +10,8 @@ import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'lox_plan_detail.dart';
+
 class LoxPlansView extends ConsumerWidget {
   const LoxPlansView({super.key});
 
@@ -52,7 +54,6 @@ class LoxPlansView extends ConsumerWidget {
     final l10n = context.appLocalizations;
     final state = ref.watch(loxOrderStateProvider);
     final web = ref.watch(loxWebBaseUrlProvider);
-    final now = ref.watch(loxClockProvider)();
     void open(LoxWebPage page) => dialogs.openUrl(page.resolve(web).toString());
 
     final active = state.activeOrders.toList();
@@ -73,7 +74,6 @@ class LoxPlansView extends ConsumerWidget {
           for (final order in active)
             _PlanRow(
               order: order,
-              now: now,
               synced: profileIds.containsKey(order.id),
               selected:
                   selectedId != null && profileIds[order.id] == selectedId,
@@ -91,7 +91,7 @@ class LoxPlansView extends ConsumerWidget {
               trailing: payment
                   ? const GlyphIcon(AppGlyphs.openExternal)
                   : null,
-              onTap: payment ? () => open(LoxWebPage.dashboard) : null,
+              onTap: payment ? () => open(LoxWebPage.plans) : null,
             ),
           if (state.hasOnlyInactive)
             ListItem(
@@ -120,7 +120,7 @@ class LoxPlansView extends ConsumerWidget {
             ListItem(
               title: Text(l10n.loxBuyPlan),
               trailing: const GlyphIcon(AppGlyphs.openExternal),
-              onTap: () => open(LoxWebPage.dashboard),
+              onTap: () => open(LoxWebPage.plans),
             ),
         ],
       ),
@@ -129,10 +129,10 @@ class LoxPlansView extends ConsumerWidget {
           title: l10n.loxPastPlans,
           items: [
             for (final order in inactive)
-              ListItem(
-                title: Text(_nameOf(order)),
+              ListItem.open(
+                title: Text(loxOrderName(order)),
                 subtitle: Text(order.status.label),
-                onTap: () => open(LoxWebPage.orders),
+                builder: (_) => LoxPlanDetailView(orderId: order.id),
               ),
           ],
         ),
@@ -140,20 +140,15 @@ class LoxPlansView extends ConsumerWidget {
   }
 }
 
-String _nameOf(LoxOrder order) =>
-    order.label.isEmpty ? 'LoxCloud #${order.id}' : order.label;
-
 class _PlanRow extends StatelessWidget {
   const _PlanRow({
     required this.order,
-    required this.now,
     required this.synced,
     required this.selected,
     required this.onTap,
   });
 
   final LoxOrder order;
-  final DateTime now;
 
   /// Whether the order has a profile to connect through.
   final bool synced;
@@ -162,47 +157,30 @@ class _PlanRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final traffic = LoxTrafficSummary.of(order);
-    final expiry = LoxExpirySummary.of(order, now: now);
-    final exhausted = traffic.isExhausted;
-    final metaStyle = AppTextStyle.footnote.of(context).toLight;
-    final warningColor = context.colorScheme.error;
+    final l10n = context.appLocalizations;
     final row = ListItem(
-      title: Text(_nameOf(order)),
+      title: Text(loxOrderName(order)),
       alignment: ListRowAlignment.top,
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      subtitle: LoxPlanFigures(
+        order: order,
+        note: synced ? null : l10n.loxPlanNotSynced,
+      ),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            traffic.label,
-            style: exhausted ? metaStyle.copyWith(color: warningColor) : null,
-          ),
-          if (traffic.isCapped) ...[
-            const SizedBox(height: 4),
-            LinearProgressIndicator(
-              minHeight: 4,
-              value: traffic.progress,
-              backgroundColor: exhausted
-                  ? warningColor.opacity15
-                  : context.colorScheme.primary.opacity15,
+          if (selected) const SelectionCheck(),
+          IconButton(
+            tooltip: l10n.loxPlanDetails,
+            icon: const GlyphIcon(AppGlyphs.info),
+            onPressed: () => unawaited(
+              showNestedExtend<void>(
+                context,
+                builder: (_) => LoxPlanDetailView(orderId: order.id),
+              ),
             ),
-          ],
-          const SizedBox(height: 4),
-          Text(
-            exhausted
-                ? '${expiry.label} · ${context.appLocalizations.loxOutOfTraffic}'
-                : expiry.label,
-            style: exhausted
-                ? metaStyle.copyWith(color: warningColor)
-                : metaStyle,
           ),
-          if (!synced) ...[
-            const SizedBox(height: 4),
-            Text(context.appLocalizations.loxPlanNotSynced, style: metaStyle),
-          ],
         ],
       ),
-      trailing: selected ? const SelectionCheck() : null,
       onTap: onTap,
     );
     return Semantics(selected: selected, child: row);

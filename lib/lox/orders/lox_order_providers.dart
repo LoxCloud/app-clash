@@ -140,10 +140,24 @@ class LoxOrderController extends Notifier<LoxOrderState> {
   @override
   LoxOrderState build() => const LoxOrderState();
 
-  /// Runs a sync. Safe to call repeatedly; a second call while one runs is
-  /// ignored rather than queued, because the result would be the same.
-  Future<void> refresh() async {
-    if (state.syncing) return;
+  Future<void>? _running;
+
+  /// Runs a sync. Safe to call repeatedly; a second call while one runs joins
+  /// it rather than queueing, because the result would be the same.
+  Future<void> refresh() =>
+      _running ??= _sync().whenComplete(() => _running = null);
+
+  /// Syncs what a change on the server left behind, which a sync already under
+  /// way may have read too early to see.
+  Future<void> resync() async {
+    await _running;
+    if (ref.mounted) await refresh();
+  }
+
+  void setUnreadMessages(int count) =>
+      state = state.copyWith(unreadMessages: count < 0 ? 0 : count);
+
+  Future<void> _sync() async {
     state = state.copyWith(syncing: true, clearError: true);
     try {
       final next = await ref.read(loxOrderSyncProvider).sync();

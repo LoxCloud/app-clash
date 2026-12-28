@@ -5741,4 +5741,87 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loxApiSourceBackup => 'Backup address from LoxCloud';
+
+  @override
+  String get loxMessages => 'Messages';
+
+  @override
+  String get loxMessage => 'Message';
+
+  @override
+  String get loxNoMessages => 'No messages yet';
+
+  @override
+  String get loxMessageNoText => 'This message has no text.';
+
+  @override
+  String get loxUnread => 'Unread';
+
+  @override
+  String loxUnreadCount(Object count) {
+    return '$count unread';
+  }
+
+  @override
+  String get loxNoUnread => 'No unread messages';
+
+  @override
+  String get loxMarkAllRead => 'Mark all as read';
+
+  @override
+  String get loxLoadMore => 'Load more';
+
+  @override
+  String get loxDeleteMessage => 'Delete message';
+
+  @override
+  String get loxDeleteMessageTip =>
+      'It is deleted from your account on every device.';
+
+  @override
+  String get loxOpenInPanel => 'Open in the panel';
+
+  @override
+  String get loxPlanDetails => 'Plan details';
+
+  @override
+  String get loxPlanGone => 'This plan is no longer in your account.';
+
+  @override
+  String get loxSubscription => 'Subscription link';
+
+  @override
+  String get loxResetLink => 'Reset link';
+
+  @override
+  String get loxResetLinkConfirm =>
+      'The current subscription link stops working at once. This device updates itself; other devices and apps that imported the link have to import the new one.';
+
+  @override
+  String get loxResetCredentials => 'Reset link and node credentials';
+
+  @override
+  String get loxResetCredentialsConfirm =>
+      'The subscription link and the node credentials stop working at once, and connections that use them drop. This device updates itself; every other device has to import the new link.';
+
+  @override
+  String get loxResetFooter =>
+      'Reset the link if someone else may have it. Reset the node credentials too if they may be using your plan.';
+
+  @override
+  String get loxResetDone => 'Reset. This device uses the new link.';
+
+  @override
+  String get loxChangeNotSynced =>
+      'The change was made, but your plans could not be refreshed. Refresh them again later.';
+
+  @override
+  String get loxChangeUnconfirmed =>
+      'The server’s answer was lost, so the change may already have been made. Check your plan before you try again.';
+
+  @override
+  String get loxSessionEnded => 'Your session has ended. Sign in again.';
+
+  @override
+  String get loxRequestFailed => 'Something went wrong. Try again later.';
 }
