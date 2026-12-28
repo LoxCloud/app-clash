@@ -1049,6 +1049,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get showNotificationStopAction => '通知栏显示停止按钮';
 
   @override
+  String get notificationPermission => '通知权限';
+
+  @override
+  String get notificationPermissionDesc => '没有该权限也能正常连接。授予后，通知栏会显示运行状态与停止按钮。';
+
+  @override
   String get pureBlackMode => '纯黑模式';
 
   @override
@@ -1412,27 +1418,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get disclaimerAcceptContent =>
       '本声明是对软件性质、风险与责任的说明，不是 GPL-3.0 之外的附加条款，也不限制该协议授予你的运行、复制、修改和分发等任何权利；两者不一致时，以 GPL-3.0 为准。';
-
-  @override
-  String get disclaimerRestateTitle => '复述声明';
-
-  @override
-  String get disclaimerRestateTip => '为确认你已知悉，请在下方输入框中完整复述以下声明：';
-
-  @override
-  String get disclaimerRestateHint => '在此输入上述声明';
-
-  @override
-  String get disclaimerRestateMismatch => '与声明内容不一致';
-
-  @override
-  String get disclaimerAcknowledgeTitle => '确认声明';
-
-  @override
-  String get disclaimerAcknowledgeTip => '为确认你已知悉，请阅读以下声明并勾选下方选项：';
-
-  @override
-  String get disclaimerAcknowledgeLabel => '我已阅读并理解此声明';
 
   @override
   String get agree => '同意';

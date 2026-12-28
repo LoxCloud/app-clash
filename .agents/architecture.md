@@ -492,6 +492,10 @@ Quick Settings, notification, revoke, and Always-on VPN paths converge on the sa
   or stop is under way, which includes a stop intent published while a run still exists. A start still waiting on
   setup or a permission dialog reads as whether a run exists.
   A proxy run asks for no consent.
+- A start asks nothing beyond what the run needs: the VPN consent above is the one prompt in its path. The
+  notification permission is not a condition of running, so `ordinary` no longer asks for it; the General settings
+  offer it as a row that appears only while the OS reports it missing, which asks it where the setting it belongs to
+  lives. The local network permission belongs to the features that reach the LAN, so no start asks for it either.
 - `ServiceBroadcastReceiver` uses `goAsync()` and an atomic one-shot completion. Normal completion or a nine-second
   watchdog calls `PendingResult.finish()` exactly once; the watchdog releases Android's broadcast lease and does not
   cancel or redefine the underlying lifecycle intent.
@@ -1026,6 +1030,13 @@ profile, so only the profile's DNS spec mixes in `OverrideQuickEdit`. So is the 
 few keys of a `tun` section the network settings own, so its spec does not mix in `OverrideQuickEdit`.
 
 ## Where A Route Opens
+
+`HomePage` shows the account page alone until a session exists: `loxSignedInProvider` answers whether this install has
+one, read once in `bootstrap.init` from the keystore without a request (`LoxAuthRepository.peekStoredSession`), so a
+launch with nobody signed in lands on the sign-in form instead of the dashboard, and the dashboard comes back the
+moment a sign-in or a restored session arrives. A host that never ran the launch gate, as a widget test mounting a page
+on its own does, gets null and keeps the page it was asked for. The account page is still the tools list's LoxCloud row
+once signed in; the gate is not a second page, only what a launch without a session shows.
 
 On desktop each navigation destination has its own `Navigator` (`_NavigationPage` in `lib/pages/home.dart`). A mobile
 destination normally opens everything on the root navigator, `rootNavigatorKey` in `plugins/prism_ui/lib/navigator.dart`.

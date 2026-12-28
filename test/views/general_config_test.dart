@@ -3,6 +3,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
+import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/database.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/list_item.dart';
@@ -172,4 +173,84 @@ void main() {
     await tester.pumpAndSettle();
     expect(config().testUrl, 'https://probe.test/204');
   });
+
+  group('the notification permission', () {
+    late _PermissionSystemAction systemAction;
+
+    setUp(() {
+      systemAction = _PermissionSystemAction();
+    });
+
+    Future<void> pumpWith(WidgetTester tester, {required bool granted}) async {
+      systemAction
+        ..granted = granted
+        ..asked = 0;
+      container.dispose();
+      container = ProviderContainer(
+        overrides: [
+          profilesProvider.overrideWith(TestProfiles.new),
+          systemActionProvider.overrideWith(() => systemAction),
+        ],
+      );
+      globalState.container = container;
+      container.read(viewSizeProvider.notifier).value = const Size(1000, 3000);
+      tester.view.physicalSize = const Size(1000, 3000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const TestApp(child: GeneralView()),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('offers its own row only while the permission is missing', (
+      tester,
+    ) async {
+      await pumpWith(tester, granted: true);
+      final l = currentAppLocalizations;
+
+      expect(find.text(l.notificationPermission), findsNothing);
+      expect(systemAction.asked, 0);
+    });
+
+    testWidgets('asks from the row rather than in front of every start', (
+      tester,
+    ) async {
+      await pumpWith(tester, granted: false);
+      final l = currentAppLocalizations;
+
+      expect(find.text(l.notificationPermission), findsOneWidget);
+      expect(find.text(l.notificationPermissionDesc), findsOneWidget);
+
+      await tester.tap(find.text(l.notificationPermission));
+      await tester.pumpAndSettle();
+
+      expect(systemAction.asked, 1);
+      expect(
+        find.text(l.notificationPermission),
+        findsNothing,
+        reason: 'the answer is the state the row shows',
+      );
+    });
+  });
+}
+
+/// The system action with only the notification permission under test.
+class _PermissionSystemAction extends SystemAction {
+  bool granted = true;
+  int asked = 0;
+
+  @override
+  Future<bool> isNotificationPermissionGranted() async => granted;
+
+  @override
+  Future<bool> requestNotificationPermission() async {
+    asked++;
+    granted = true;
+    return granted;
+  }
 }

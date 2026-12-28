@@ -113,3 +113,39 @@ final Provider<LoxApiClient> loxApiClientProvider = Provider<LoxApiClient>((
   ref.onDispose(client.close);
   return client;
 });
+
+/// Whether this install has a session to start from, read once at launch
+/// without a request.
+///
+/// Null until the launch gate has answered: a test that mounts a page on its
+/// own never runs the gate, and a page with no answer keeps the page it was
+/// asked to show. A launch opens on the account page until this says someone
+/// is signed in, and the page the app was asked for once it does. A sign-in
+/// during the run counts, so the form that answered it gives way by itself.
+///
+/// Reading the keystore is the only work [load] does, so it never waits on the
+/// network; a keystore that cannot be read answers false, and the account page
+/// restores the session when it opens.
+///
+/// Not `final`: a widget test seeds a launch that never read a keystore.
+class LoxSignedIn extends Notifier<bool?> {
+  @override
+  bool? build() {
+    ref.listen(loxAuthStateProvider, (_, next) {
+      if (next.value?.isLoggedIn ?? false) state = true;
+    });
+    return null;
+  }
+
+  Future<void> load() async {
+    final session = await ref
+        .read(loxAuthRepositoryProvider)
+        .peekStoredSession();
+    if (!ref.mounted || state == true) return;
+    state = session != null;
+  }
+}
+
+final loxSignedInProvider = NotifierProvider<LoxSignedIn, bool?>(
+  LoxSignedIn.new,
+);

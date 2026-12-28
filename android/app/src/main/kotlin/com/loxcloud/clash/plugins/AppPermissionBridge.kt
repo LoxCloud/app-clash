@@ -35,6 +35,9 @@ internal class AppPermissionBridge(
 
     private var skipLocalNetworkPermissionRequest = false
 
+    /// Whether the notification prompt was answered, so a page can offer it
+    /// again when it was not. The answer that arrives is the state, whatever
+    /// it was: a refusal is an answer, not a missing one.
     fun requestNotificationPermission(callback: (Boolean) -> Unit) = onMainThread {
         requestNotificationCallback.replace(callback, supersededValue = false)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -61,6 +64,15 @@ internal class AppPermissionBridge(
         }
         resolveNotification(true)
     }
+
+    /// False only where the OS has the permission and the user has not granted
+    /// it, so a page can show the row that asks.
+    fun isNotificationPermissionGranted(): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(
+                application,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) == PackageManager.PERMISSION_GRANTED
 
     fun requestLocalNetworkPermission(callback: (Boolean) -> Unit) = onMainThread {
         requestLocalNetworkCallback.replace(callback, supersededValue = false)

@@ -2109,6 +2109,18 @@ abstract class AppLocalizations {
   /// **'Stop button in notification'**
   String get showNotificationStopAction;
 
+  /// No description provided for @notificationPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification permission'**
+  String get notificationPermission;
+
+  /// No description provided for @notificationPermissionDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'The tunnel runs without it. Grant it to keep the running state and the stop button in the notification shade.'**
+  String get notificationPermissionDesc;
+
   /// No description provided for @pureBlackMode.
   ///
   /// In en, this message translates to:
@@ -2816,48 +2828,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This statement explains the nature, risks, and responsibilities of using the Software. It is not an additional term beyond GPL-3.0 and does not limit any right that license grants you, including to run, copy, modify, and distribute the Software. Where the two differ, GPL-3.0 prevails.'**
   String get disclaimerAcceptContent;
-
-  /// No description provided for @disclaimerRestateTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Restate the statement'**
-  String get disclaimerRestateTitle;
-
-  /// No description provided for @disclaimerRestateTip.
-  ///
-  /// In en, this message translates to:
-  /// **'To confirm you understand, enter the following statement in full in the field below:'**
-  String get disclaimerRestateTip;
-
-  /// No description provided for @disclaimerRestateHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter the statement above'**
-  String get disclaimerRestateHint;
-
-  /// No description provided for @disclaimerRestateMismatch.
-  ///
-  /// In en, this message translates to:
-  /// **'Does not match the statement'**
-  String get disclaimerRestateMismatch;
-
-  /// No description provided for @disclaimerAcknowledgeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm the statement'**
-  String get disclaimerAcknowledgeTitle;
-
-  /// No description provided for @disclaimerAcknowledgeTip.
-  ///
-  /// In en, this message translates to:
-  /// **'To confirm you understand, read the following statement and check the box below:'**
-  String get disclaimerAcknowledgeTip;
-
-  /// No description provided for @disclaimerAcknowledgeLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'I have read and understand this statement'**
-  String get disclaimerAcknowledgeLabel;
 
   /// No description provided for @agree.
   ///

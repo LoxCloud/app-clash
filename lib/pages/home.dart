@@ -3,10 +3,12 @@ import 'dart:ui' as ui;
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/lox/lox_providers.dart';
 import 'package:fl_clash/manager/app_manager.dart';
 import 'package:fl_clash/models/common.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/views/lox_account.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
@@ -26,6 +28,13 @@ class HomePage extends ConsumerWidget {
     // material an unpainted body shows black until the next frame lands.
     if (!hasViewSize) {
       return ColoredBox(color: SurfaceLevel.page.colorOf(context.colorScheme));
+    }
+    // Nobody signed in sees the account page alone: the sign-in form is what a
+    // launch has to answer first, and the app around it has nothing to show
+    // until then. Once a session exists, the page the app was asked for is
+    // back, with the account page still among the tools.
+    if (ref.watch(loxSignedInProvider) == false) {
+      return const LoxAccountView();
     }
     return HomeBackScopeContainer(
       child: AppSidebarContainer(

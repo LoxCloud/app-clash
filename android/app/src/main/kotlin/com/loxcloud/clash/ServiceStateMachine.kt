@@ -471,15 +471,10 @@ internal class ServiceStateMachine(private val host: ServiceStateHost) {
     ) {
         if (state != null && !setupCore(request, state)) return abandon(request)
         if (!isCurrent(request)) return abandon(request)
-        val app = host.app()
-        if (app != null) {
-            val allowed = CompletableDeferred<Boolean>()
-            app.requestNotificationPermission { permitted ->
-                if (permitted && isCurrent(request)) app.requestLocalNetworkPermission { allowed.complete(true) }
-                else allowed.complete(false)
-            }
-            if (!allowed.await()) return abandon(request)
-        }
+        // The notification permission is not a condition of running: the tunnel works without
+        // its notification, so a refusal only loses that, and a prompt here would be a start
+        // that never happens. The local network permission belongs to the features that reach
+        // the LAN, and asking here would put its prompt in front of every start.
         startPreparationLock.withLock {
             if (!isCurrent(request)) return@withLock abandon(request)
             if (!prepareVpn(request, ServiceMode.of(options))) {

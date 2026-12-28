@@ -140,6 +140,10 @@ class Bootstrap {
     container.read(profilesProvider.notifier).reorder(profiles);
     // The API address a user saved, if any, before anything can call the API.
     await container.read(loxApiBaseUrlProvider.notifier).load();
+    // Which page this launch opens on: the account page while nobody is
+    // signed in, the dashboard once someone is. Read before the first frame,
+    // so the home page never shows a page the gate is about to replace.
+    await container.read(loxSignedInProvider.notifier).load();
     // Registers the session-end cleanup and binds the managed-subscription
     // port. Both are re-bound when the API base URL changes and rebuilds the
     // providers behind them, so this one call is enough for the app's life.

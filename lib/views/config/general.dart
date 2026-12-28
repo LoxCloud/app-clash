@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/features/form/form.dart';
@@ -5,6 +7,7 @@ import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/mitm.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/config/on_demand.dart';
 import 'package:fl_clash/views/config/override.dart';
 import 'package:fl_clash/views/config/user_agents.dart';
@@ -46,6 +49,59 @@ class DelayTestTimeoutItem extends ConsumerWidget {
       onChanged: (ref, value) => ref
           .read(appSettingProvider.notifier)
           .update((state) => state.copyWith(delayTestTimeout: value)),
+    );
+  }
+}
+
+/// The notification permission, asked for from the setting it belongs to
+/// rather than in front of every start. Its own row is where the answer is
+/// shown, so a refusal costs nothing but the notification.
+class NotificationPermissionItem extends ConsumerStatefulWidget {
+  const NotificationPermissionItem({super.key});
+
+  @override
+  ConsumerState<NotificationPermissionItem> createState() =>
+      _NotificationPermissionItemState();
+}
+
+class _NotificationPermissionItemState
+    extends ConsumerState<NotificationPermissionItem> {
+  bool? _granted;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_refresh());
+  }
+
+  Future<void> _refresh() async {
+    final granted = await ref
+        .read(systemActionProvider.notifier)
+        .isNotificationPermissionGranted();
+    if (!mounted) return;
+    setState(() => _granted = granted);
+  }
+
+  Future<void> _request() async {
+    final granted = await ref
+        .read(systemActionProvider.notifier)
+        .requestNotificationPermission();
+    if (!mounted) return;
+    setState(() => _granted = granted);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final appLocalizations = context.appLocalizations;
+    final granted = _granted;
+    if (granted == null || granted) {
+      return const SizedBox.shrink();
+    }
+    return ListItem(
+      title: Text(appLocalizations.notificationPermission),
+      subtitle: Text(appLocalizations.notificationPermissionDesc),
+      trailing: const GlyphIcon(AppGlyphs.openExternal),
+      onTap: () => unawaited(_request()),
     );
   }
 }
@@ -305,6 +361,9 @@ class GeneralView extends ConsumerWidget {
               state.copyWith(showNotificationStopAction: value),
         ),
       ],
+      // The row hides itself wherever the OS reports nothing missing, so it
+      // needs no platform guard of its own.
+      const NotificationPermissionItem(),
     ];
   }
 
