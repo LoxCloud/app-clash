@@ -21,9 +21,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get direct => '直连';
 
   @override
-  String get dashboard => '仪表盘';
-
-  @override
   String get proxies => '代理';
 
   @override
@@ -31,9 +28,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get profiles => '配置';
-
-  @override
-  String get tools => '工具';
 
   @override
   String get logs => '日志';
@@ -5147,16 +5141,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get loxPastPlans => '历史套餐';
 
   @override
-  String loxOrdersEnded(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 个订单已结束。',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get loxApiAddress => 'API 地址';
 
   @override
@@ -5233,4 +5217,229 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get loxNewsLoadFailed => '公告加载失败。';
+
+  @override
+  String get navConnect => '连接';
+
+  @override
+  String get navNodes => '线路';
+
+  @override
+  String get navPlans => '套餐';
+
+  @override
+  String get navAccount => '我的';
+
+  @override
+  String get advancedSettings => '高级设置';
+
+  @override
+  String get loxSignIn => '登录';
+
+  @override
+  String get loxSignInForPlans => '登录后查看你的套餐。';
+
+  @override
+  String get loxEmail => '邮箱';
+
+  @override
+  String get loxPassword => '密码';
+
+  @override
+  String get loxCode => '6 位验证码';
+
+  @override
+  String get loxEnterCode => '请输入身份验证器应用中的 6 位验证码。';
+
+  @override
+  String get loxVerify => '验证';
+
+  @override
+  String get loxWorking => '处理中…';
+
+  @override
+  String get loxBadCredentials => '邮箱或密码不正确。';
+
+  @override
+  String get loxBadCode => '验证码无效。';
+
+  @override
+  String get loxCodeRequired => '需要输入验证码。';
+
+  @override
+  String get loxRateLimited => '尝试次数过多，请一分钟后再试。';
+
+  @override
+  String get loxLoadingAccount => '正在加载账号…';
+
+  @override
+  String get loxAccountFailed => '无法加载账号';
+
+  @override
+  String get loxAccountFailedTip => '请检查网络连接后重试。';
+
+  @override
+  String get loxTryAgain => '重试';
+
+  @override
+  String get loxSignOut => '退出登录';
+
+  @override
+  String get loxBalance => '余额';
+
+  @override
+  String get loxTwoFactor => '两步验证';
+
+  @override
+  String get loxEmailVerified => '邮箱已验证';
+
+  @override
+  String get loxOn => '已开启';
+
+  @override
+  String get loxOff => '未开启';
+
+  @override
+  String get loxYes => '是';
+
+  @override
+  String get loxNo => '否';
+
+  @override
+  String get loxSupportTickets => '工单支持';
+
+  @override
+  String get loxNoPlan => '暂无套餐';
+
+  @override
+  String get loxNoPlanTip => '前往 LoxCloud 面板购买套餐。';
+
+  @override
+  String get loxRenewPlan => '续费套餐';
+
+  @override
+  String get loxRenewPlanTip => '当前没有可用的套餐。';
+
+  @override
+  String get loxRefreshPlans => '刷新套餐';
+
+  @override
+  String get loxRefreshing => '正在刷新…';
+
+  @override
+  String get loxBuyPlan => '充值 / 购买套餐';
+
+  @override
+  String get loxManageOrders => '管理订单';
+
+  @override
+  String get loxPlanNotSynced => '尚未同步，刷新套餐后即可使用。';
+
+  @override
+  String get loxStatusActive => '使用中';
+
+  @override
+  String get loxStatusCancelled => '已取消';
+
+  @override
+  String get loxStatusExpired => '已过期';
+
+  @override
+  String get loxStatusFailed => '失败';
+
+  @override
+  String get loxStatusUnknown => '未知';
+
+  @override
+  String loxSubscriptionFailed(Object id) {
+    return '无法下载订单 $id 的订阅。';
+  }
+
+  @override
+  String get loxNoSubscription => '该订单没有 Clash 订阅。';
+
+  @override
+  String get loxAddressSource => '地址来源';
+
+  @override
+  String get loxSaveAddress => '保存地址';
+
+  @override
+  String get loxResetAddress => '恢复默认';
+
+  @override
+  String get loxAddressSaved => 'API 地址已保存。';
+
+  @override
+  String get loxAddressReset => 'API 地址已恢复默认。';
+
+  @override
+  String get loxAddressInvalid => '请输入有效的 http(s) 地址。';
+
+  @override
+  String get loxProxyFallback => '直连失败时使用代理';
+
+  @override
+  String get loxSignInToConnect => '登录后即可使用套餐连接。';
+
+  @override
+  String get loxPlanLoading => '正在加载套餐…';
+
+  @override
+  String get loxPlanFailed => '无法更新套餐';
+
+  @override
+  String loxPlanLeft(Object left, Object total) {
+    return '套餐剩余 $left / $total（所有设备合计）';
+  }
+
+  @override
+  String loxPlanUsed(Object used) {
+    return '套餐已用 $used（所有设备合计）';
+  }
+
+  @override
+  String get loxPlanStale => '未能更新';
+
+  @override
+  String get loxTopUpTip => '充值或购买套餐后可继续使用。';
+
+  @override
+  String loxUsePlan(Object plan) {
+    return '使用 $plan';
+  }
+
+  @override
+  String get loxUsePlanTip => '当前选中的是个人配置。';
+
+  @override
+  String get loxMaintenance => 'LoxCloud 正在维护';
+
+  @override
+  String get loxMaintenanceTip => '部分功能可能暂时不可用。';
+
+  @override
+  String get loxUpdateRequired => '需要更新';
+
+  @override
+  String loxUpdateRequiredTip(Object version) {
+    return '当前版本已不受支持，请安装 $version 版本。';
+  }
+
+  @override
+  String loxUpdateAvailable(Object version) {
+    return '有新版本 $version';
+  }
+
+  @override
+  String get loxUpToDate => '已是最新版本。';
+
+  @override
+  String get loxCheckingUpdate => '正在检查…';
+
+  @override
+  String get loxCheckUpdateFailed => '无法检查更新。';
+
+  @override
+  String get loxApiSourceBackup => 'LoxCloud 提供的备用地址';
 }

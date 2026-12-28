@@ -155,6 +155,7 @@ const sharedStateKey = 'sharedState';
 const hostCredentialKey = 'host_credential';
 const loxApiBaseUrlKey = 'lox_api_base_url';
 const loxManagedProfilesKey = 'lox_managed_profiles';
+const loxApiEndpointsKey = 'lox_api_endpoints';
 
 /// The upstream project this fork derives from.
 ///

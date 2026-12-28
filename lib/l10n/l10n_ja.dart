@@ -21,9 +21,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get direct => 'ダイレクト';
 
   @override
-  String get dashboard => 'ダッシュボード';
-
-  @override
   String get proxies => 'プロキシ';
 
   @override
@@ -31,9 +28,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get profiles => 'プロファイル';
-
-  @override
-  String get tools => 'ツール';
 
   @override
   String get logs => 'ログ';
@@ -5196,16 +5190,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get loxPastPlans => '過去のプラン';
 
   @override
-  String loxOrdersEnded(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 件の注文が終了しました。',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get loxApiAddress => 'API アドレス';
 
   @override
@@ -5285,4 +5269,229 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get loxNewsLoadFailed => 'お知らせを読み込めませんでした。';
+
+  @override
+  String get navConnect => '接続';
+
+  @override
+  String get navNodes => 'サーバー';
+
+  @override
+  String get navPlans => 'プラン';
+
+  @override
+  String get navAccount => 'マイページ';
+
+  @override
+  String get advancedSettings => '詳細設定';
+
+  @override
+  String get loxSignIn => 'ログイン';
+
+  @override
+  String get loxSignInForPlans => 'ログインするとプランが表示されます。';
+
+  @override
+  String get loxEmail => 'メールアドレス';
+
+  @override
+  String get loxPassword => 'パスワード';
+
+  @override
+  String get loxCode => '6 桁のコード';
+
+  @override
+  String get loxEnterCode => '認証アプリに表示された 6 桁のコードを入力してください。';
+
+  @override
+  String get loxVerify => '確認';
+
+  @override
+  String get loxWorking => '処理中…';
+
+  @override
+  String get loxBadCredentials => 'メールアドレスまたはパスワードが正しくありません。';
+
+  @override
+  String get loxBadCode => 'コードが正しくありません。';
+
+  @override
+  String get loxCodeRequired => '確認コードが必要です。';
+
+  @override
+  String get loxRateLimited => '試行回数が多すぎます。1 分ほど待ってからやり直してください。';
+
+  @override
+  String get loxLoadingAccount => 'アカウントを読み込み中…';
+
+  @override
+  String get loxAccountFailed => 'アカウントを読み込めませんでした';
+
+  @override
+  String get loxAccountFailedTip => '接続を確認してからやり直してください。';
+
+  @override
+  String get loxTryAgain => '再試行';
+
+  @override
+  String get loxSignOut => 'ログアウト';
+
+  @override
+  String get loxBalance => '残高';
+
+  @override
+  String get loxTwoFactor => '2 要素認証';
+
+  @override
+  String get loxEmailVerified => 'メール確認済み';
+
+  @override
+  String get loxOn => 'オン';
+
+  @override
+  String get loxOff => 'オフ';
+
+  @override
+  String get loxYes => 'はい';
+
+  @override
+  String get loxNo => 'いいえ';
+
+  @override
+  String get loxSupportTickets => 'サポートチケット';
+
+  @override
+  String get loxNoPlan => 'プランがありません';
+
+  @override
+  String get loxNoPlanTip => 'LoxCloud パネルでプランを購入できます。';
+
+  @override
+  String get loxRenewPlan => 'プランを更新';
+
+  @override
+  String get loxRenewPlanTip => '利用できるプランがありません。';
+
+  @override
+  String get loxRefreshPlans => 'プランを再読み込み';
+
+  @override
+  String get loxRefreshing => '更新中…';
+
+  @override
+  String get loxBuyPlan => 'チャージ / プランを購入';
+
+  @override
+  String get loxManageOrders => '注文を管理';
+
+  @override
+  String get loxPlanNotSynced => 'まだ同期されていません。プランを再読み込みすると使えます。';
+
+  @override
+  String get loxStatusActive => '利用中';
+
+  @override
+  String get loxStatusCancelled => 'キャンセル済み';
+
+  @override
+  String get loxStatusExpired => '期限切れ';
+
+  @override
+  String get loxStatusFailed => '失敗';
+
+  @override
+  String get loxStatusUnknown => '不明';
+
+  @override
+  String loxSubscriptionFailed(Object id) {
+    return '注文 $id のサブスクリプションをダウンロードできませんでした。';
+  }
+
+  @override
+  String get loxNoSubscription => 'この注文には Clash サブスクリプションがありません。';
+
+  @override
+  String get loxAddressSource => 'アドレスの設定元';
+
+  @override
+  String get loxSaveAddress => 'アドレスを保存';
+
+  @override
+  String get loxResetAddress => 'デフォルトに戻す';
+
+  @override
+  String get loxAddressSaved => 'API アドレスを保存しました。';
+
+  @override
+  String get loxAddressReset => 'API アドレスをデフォルトに戻しました。';
+
+  @override
+  String get loxAddressInvalid => 'http(s) のアドレスではありません。';
+
+  @override
+  String get loxProxyFallback => 'プロキシへのフォールバック';
+
+  @override
+  String get loxSignInToConnect => 'ログインするとプランで接続できます。';
+
+  @override
+  String get loxPlanLoading => 'プランを読み込み中…';
+
+  @override
+  String get loxPlanFailed => 'プランを更新できませんでした';
+
+  @override
+  String loxPlanLeft(Object left, Object total) {
+    return '残り $left / $total（全デバイス合計）';
+  }
+
+  @override
+  String loxPlanUsed(Object used) {
+    return '使用量 $used（全デバイス合計）';
+  }
+
+  @override
+  String get loxPlanStale => '未更新';
+
+  @override
+  String get loxTopUpTip => 'チャージまたはプランの購入で引き続き利用できます。';
+
+  @override
+  String loxUsePlan(Object plan) {
+    return '$plan を使う';
+  }
+
+  @override
+  String get loxUsePlanTip => '自分のプロファイルが選択されています。';
+
+  @override
+  String get loxMaintenance => 'LoxCloud はメンテナンス中です';
+
+  @override
+  String get loxMaintenanceTip => '一部の機能が一時的に利用できない場合があります。';
+
+  @override
+  String get loxUpdateRequired => '更新が必要です';
+
+  @override
+  String loxUpdateRequiredTip(Object version) {
+    return 'このバージョンはサポートが終了しました。バージョン $version をインストールしてください。';
+  }
+
+  @override
+  String loxUpdateAvailable(Object version) {
+    return 'バージョン $version を利用できます';
+  }
+
+  @override
+  String get loxUpToDate => '最新バージョンです。';
+
+  @override
+  String get loxCheckingUpdate => '確認中…';
+
+  @override
+  String get loxCheckUpdateFailed => '更新を確認できませんでした。';
+
+  @override
+  String get loxApiSourceBackup => 'LoxCloud が提供する予備アドレス';
 }

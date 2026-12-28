@@ -1029,6 +1029,27 @@ reject what it leaves out. The app-wide DNS page is that case, a few keys laid o
 profile, so only the profile's DNS spec mixes in `OverrideQuickEdit`. So is the custom profile's TUN page: it picks a
 few keys of a `tun` section the network settings own, so its spec does not mix in `OverrideQuickEdit`.
 
+## Home Destinations
+
+The bottom bar and the sidebar hold the same four destinations at every width: `dashboard`, `proxies`, `plans` and
+`account` (`getItems` in `lib/views/navigation.dart`). None comes or goes with the state of the app. Every other page,
+the profiles included, is a `more` or `moreFull` item listed by `ToolsView`, the advanced settings opened from the
+account tab. Code that has to bring the profiles page up, such as an import, selects the account tab and calls
+`NavigationPort.showProfiles`, since `toPage` only shows destinations in the bar.
+
+The stored LoxCloud session is restored by `loxSessionRestoreProvider`, which every page that shows the account
+watches; a page does not call `restore()` itself. The home page watches it through `LoxPlanStrip`, so a launch restores
+the session with nothing in `bootstrap.dart`, and the sync that follows waits for `initProvider`, since the Core checks
+every new config.
+
+`LoxPlanStrip` is the `header` of the home page's `DashboardView`, above the cards and outside what an edit arranges.
+`loxPlanStatusOf` decides what it says. The figures of the selected plan come from its profile's `subscriptionInfo`,
+which every refresh updates and which is there offline, not from the last bootstrap.
+
+`GetClientConfig` and `CheckUpdate` answer through `loxClientConfigProvider` and `loxClientUpdateProvider`. Neither ever
+opens a dialog: maintenance and a required update are rows of the strip, any other update a row of the account tab. The
+upstream self-update flow behind `loxUpdateChecker` stays off, because it downloads from the upstream repository.
+
 ## Where A Route Opens
 
 `HomePage` shows the account page alone until a session exists: `loxSignedInProvider` answers whether this install has

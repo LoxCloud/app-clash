@@ -40,11 +40,28 @@ class ProfilesView extends ConsumerStatefulWidget {
   /// Clears the bar and opens at the top, for switching profiles from a sheet.
   final bool picker;
 
+  static State? _open;
+
+  /// The profiles page on screen or under others, a picker aside.
+  static BuildContext? get openContext => _open?.context;
+
   @override
   ConsumerState<ProfilesView> createState() => _ProfilesViewState();
 }
 
 class _ProfilesViewState extends ConsumerState<ProfilesView> {
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.picker) ProfilesView._open = this;
+  }
+
+  @override
+  void dispose() {
+    if (identical(ProfilesView._open, this)) ProfilesView._open = null;
+    super.dispose();
+  }
+
   Future<void> _update() =>
       ref.read(profilesActionProvider.notifier).updateProfiles();
 

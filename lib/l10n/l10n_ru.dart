@@ -21,9 +21,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get direct => 'Прямой';
 
   @override
-  String get dashboard => 'Панель';
-
-  @override
   String get proxies => 'Прокси';
 
   @override
@@ -31,9 +28,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get profiles => 'Профили';
-
-  @override
-  String get tools => 'Инструменты';
 
   @override
   String get logs => 'Логи';
@@ -5448,19 +5442,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get loxPastPlans => 'Прошлые тарифы';
 
   @override
-  String loxOrdersEnded(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Завершено $count заказа.',
-      many: 'Завершено $count заказов.',
-      few: 'Завершено $count заказа.',
-      one: 'Завершён $count заказ.',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get loxApiAddress => 'Адрес API';
 
   @override
@@ -5544,4 +5525,236 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get loxNewsLoadFailed => 'Не удалось загрузить объявления.';
+
+  @override
+  String get navConnect => 'Подключение';
+
+  @override
+  String get navNodes => 'Серверы';
+
+  @override
+  String get navPlans => 'Тарифы';
+
+  @override
+  String get navAccount => 'Аккаунт';
+
+  @override
+  String get advancedSettings => 'Расширенные настройки';
+
+  @override
+  String get loxSignIn => 'Войти';
+
+  @override
+  String get loxSignInForPlans => 'Войдите, чтобы увидеть свои тарифы.';
+
+  @override
+  String get loxEmail => 'Эл. почта';
+
+  @override
+  String get loxPassword => 'Пароль';
+
+  @override
+  String get loxCode => '6-значный код';
+
+  @override
+  String get loxEnterCode =>
+      'Введите 6-значный код из приложения-аутентификатора.';
+
+  @override
+  String get loxVerify => 'Подтвердить';
+
+  @override
+  String get loxWorking => 'Выполняется…';
+
+  @override
+  String get loxBadCredentials => 'Неверная эл. почта или пароль.';
+
+  @override
+  String get loxBadCode => 'Код не принят.';
+
+  @override
+  String get loxCodeRequired => 'Требуется код подтверждения.';
+
+  @override
+  String get loxRateLimited =>
+      'Слишком много попыток. Подождите минуту и повторите.';
+
+  @override
+  String get loxLoadingAccount => 'Загрузка аккаунта…';
+
+  @override
+  String get loxAccountFailed => 'Не удалось загрузить аккаунт';
+
+  @override
+  String get loxAccountFailedTip =>
+      'Проверьте подключение и повторите попытку.';
+
+  @override
+  String get loxTryAgain => 'Повторить';
+
+  @override
+  String get loxSignOut => 'Выйти';
+
+  @override
+  String get loxBalance => 'Баланс';
+
+  @override
+  String get loxTwoFactor => 'Двухфакторная аутентификация';
+
+  @override
+  String get loxEmailVerified => 'Эл. почта подтверждена';
+
+  @override
+  String get loxOn => 'Вкл.';
+
+  @override
+  String get loxOff => 'Выкл.';
+
+  @override
+  String get loxYes => 'Да';
+
+  @override
+  String get loxNo => 'Нет';
+
+  @override
+  String get loxSupportTickets => 'Обращения в поддержку';
+
+  @override
+  String get loxNoPlan => 'Тарифа пока нет';
+
+  @override
+  String get loxNoPlanTip => 'Оформите тариф в панели LoxCloud.';
+
+  @override
+  String get loxRenewPlan => 'Продлите тариф';
+
+  @override
+  String get loxRenewPlanTip => 'Действующих тарифов нет.';
+
+  @override
+  String get loxRefreshPlans => 'Обновить тарифы';
+
+  @override
+  String get loxRefreshing => 'Обновление…';
+
+  @override
+  String get loxBuyPlan => 'Пополнить / купить тариф';
+
+  @override
+  String get loxManageOrders => 'Управление заказами';
+
+  @override
+  String get loxPlanNotSynced =>
+      'Ещё не синхронизирован. Обновите тарифы, чтобы использовать его.';
+
+  @override
+  String get loxStatusActive => 'Активен';
+
+  @override
+  String get loxStatusCancelled => 'Отменён';
+
+  @override
+  String get loxStatusExpired => 'Истёк';
+
+  @override
+  String get loxStatusFailed => 'Ошибка';
+
+  @override
+  String get loxStatusUnknown => 'Неизвестно';
+
+  @override
+  String loxSubscriptionFailed(Object id) {
+    return 'Не удалось загрузить подписку для заказа $id.';
+  }
+
+  @override
+  String get loxNoSubscription => 'У заказа нет подписки Clash.';
+
+  @override
+  String get loxAddressSource => 'Источник адреса';
+
+  @override
+  String get loxSaveAddress => 'Сохранить адрес';
+
+  @override
+  String get loxResetAddress => 'Сбросить по умолчанию';
+
+  @override
+  String get loxAddressSaved => 'Адрес API сохранён.';
+
+  @override
+  String get loxAddressReset => 'Адрес API сброшен.';
+
+  @override
+  String get loxAddressInvalid => 'Это не адрес http(s).';
+
+  @override
+  String get loxProxyFallback => 'Резервный запрос через прокси';
+
+  @override
+  String get loxSignInToConnect =>
+      'Войдите, чтобы подключиться по своему тарифу.';
+
+  @override
+  String get loxPlanLoading => 'Загрузка тарифа…';
+
+  @override
+  String get loxPlanFailed => 'Не удалось обновить тариф';
+
+  @override
+  String loxPlanLeft(Object left, Object total) {
+    return 'Осталось $left из $total на все устройства';
+  }
+
+  @override
+  String loxPlanUsed(Object used) {
+    return 'Использовано $used на всех устройствах';
+  }
+
+  @override
+  String get loxPlanStale => 'Не обновлено';
+
+  @override
+  String get loxTopUpTip =>
+      'Пополните баланс или купите тариф, чтобы продолжить.';
+
+  @override
+  String loxUsePlan(Object plan) {
+    return 'Использовать $plan';
+  }
+
+  @override
+  String get loxUsePlanTip => 'Сейчас выбран ваш собственный профиль.';
+
+  @override
+  String get loxMaintenance => 'LoxCloud на обслуживании';
+
+  @override
+  String get loxMaintenanceTip =>
+      'Некоторые функции могут быть временно недоступны.';
+
+  @override
+  String get loxUpdateRequired => 'Требуется обновление';
+
+  @override
+  String loxUpdateRequiredTip(Object version) {
+    return 'Эта версия больше не поддерживается. Установите версию $version.';
+  }
+
+  @override
+  String loxUpdateAvailable(Object version) {
+    return 'Доступна версия $version';
+  }
+
+  @override
+  String get loxUpToDate => 'Установлена последняя версия.';
+
+  @override
+  String get loxCheckingUpdate => 'Проверка…';
+
+  @override
+  String get loxCheckUpdateFailed => 'Не удалось проверить обновления.';
+
+  @override
+  String get loxApiSourceBackup => 'Резервный адрес от LoxCloud';
 }

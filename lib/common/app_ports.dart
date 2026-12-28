@@ -40,12 +40,10 @@ abstract interface class TrayPort {
 }
 
 abstract interface class NavigationPort {
-  List<NavigationItem> getItems({
-    bool openLogs,
-    bool hasProxies,
-    bool capturing,
-    bool trafficStatistics,
-  });
+  List<NavigationItem> getItems({bool openLogs});
+
+  /// Opens the profiles page in the account tab, or closes what covers it.
+  void showProfiles();
 
   Future<void> editProfile(BuildContext context, Profile profile);
 }
@@ -60,9 +58,9 @@ abstract interface class ManagedSubscriptionPort {
   /// Whether [profileId] is a profile this app manages.
   Future<bool> isManaged(int profileId);
 
-  /// Downloads the subscription at [url] and returns the bytes and the
-  /// `Subscription-Userinfo` header, or throws when it cannot.
-  Future<({Uint8List bytes, SubscriptionInfo? info})> fetch(Uri url);
+  /// Downloads the config of [profileId] with its traffic and expiry, or throws
+  /// when it cannot. The bytes are null when the config on disk is current.
+  Future<({Uint8List? bytes, SubscriptionInfo info})> fetch(int profileId);
 }
 
 typedef LogPort = void Function(Log log);

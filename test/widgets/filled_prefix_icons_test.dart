@@ -7,6 +7,7 @@ import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/profiles/resources.dart';
 import 'package:fl_clash/views/hotkey.dart';
 import 'package:fl_clash/views/navigation.dart';
+import 'package:fl_clash/views/lox_account.dart';
 import 'package:fl_clash/views/tools.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
@@ -16,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../helpers/glyph_finders.dart';
 import '../helpers/host_scaffold.dart';
 import '../helpers/mitm_fakes.dart';
+import '../helpers/signed_out_lox.dart';
 import '../helpers/test_app.dart';
 
 void main() {
@@ -25,6 +27,7 @@ void main() {
     container = ProviderContainer(
       overrides: [
         noMitmCertificate,
+        ...signedOutLox,
         navigationItemsStateProvider.overrideWithValue(
           NavigationItemsState(value: Navigation().getItems(openLogs: true)),
         ),
@@ -338,7 +341,7 @@ void main() {
     }
   });
 
-  testWidgets('Tools keeps the line glyph on the responsive inset', (
+  testWidgets('the account tab keeps the line glyph on the responsive inset', (
     tester,
   ) async {
     addTearDown(tester.view.reset);
@@ -350,7 +353,7 @@ void main() {
       await tester.pumpWidget(
         UncontrolledProviderScope(
           container: container,
-          child: const TestApp(child: ToolsView()),
+          child: const TestApp(child: LoxAccountView()),
         ),
       );
       await tester.pumpAndSettle();
@@ -413,18 +416,13 @@ void main() {
         .read(appSettingProvider.notifier)
         .update((s) => s.copyWith(developerMode: true));
     await show(tester, const ToolsView());
-    expectVariedGlyphSections([4, 3, 5, 5, 3]);
+    expectVariedGlyphSections([5, 3, 5]);
     for (final hidden in [AppGlyphs.logs, AppGlyphs.requests]) {
       expectVariedGlyphSections(
-        [3, 3, 5, 4, 3],
-        hidden: {hidden, AppGlyphs.keyboard, AppGlyphs.appsList},
+        [4, 3, 5],
+        hidden: {hidden, AppGlyphs.appsList},
       );
     }
-    container
-        .read(appSettingProvider.notifier)
-        .update((s) => s.copyWith(developerMode: false));
-    await tester.pumpAndSettle();
-    expectVariedGlyphSections([4, 3, 5, 5]);
     expect(glyphToneOf(AppGlyphs.appsList), GlyphTone.connection);
   });
 

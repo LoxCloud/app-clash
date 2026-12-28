@@ -7,6 +7,7 @@ import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/config/dns.dart';
 import 'package:fl_clash/views/config/general.dart';
 import 'package:fl_clash/views/config/mitm.dart';
+import 'package:fl_clash/views/lox_connection.dart';
 import 'package:fl_clash/views/navigation.dart';
 import 'package:fl_clash/views/theme.dart';
 import 'package:fl_clash/views/views.dart';
@@ -15,6 +16,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/mitm_fakes.dart';
+import '../helpers/signed_out_lox.dart';
 import '../helpers/test_app.dart';
 import '../helpers/test_profiles.dart';
 
@@ -66,16 +68,20 @@ void main() {
     },
   );
 
-  final toolDestinations = <String, Type>{
-    'Theme': ThemeView,
-    'Backup and restore': BackupAndRestore,
-    'General': GeneralView,
-    'DNS': DnsView,
-    'Options': MitmOptionsView,
-  };
+  const account = LoxAccountView();
+  const tools = ToolsView();
+  final destinations = <(Widget, String, Type)>[
+    (account, 'Theme', ThemeView),
+    (account, 'Backup and restore', BackupAndRestore),
+    (account, 'General', GeneralView),
+    (account, 'Advanced settings', ToolsView),
+    (tools, 'DNS', DnsView),
+    (tools, 'Options', MitmOptionsView),
+    (tools, 'API address', LoxConnectionView),
+  ];
 
-  for (final entry in toolDestinations.entries) {
-    testWidgets('tools opens ${entry.key}', (tester) async {
+  for (final (page, title, type) in destinations) {
+    testWidgets('${page.runtimeType} opens $title', (tester) async {
       tester.view.physicalSize = const Size(1400, 1000);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
@@ -84,6 +90,7 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           noMitmCertificate,
+          ...signedOutLox,
           profilesProvider.overrideWith(TestProfiles.new),
         ],
       );
@@ -96,12 +103,12 @@ void main() {
       await tester.pumpWidget(
         UncontrolledProviderScope(
           container: container,
-          child: const TestApp(child: ToolsView()),
+          child: TestApp(child: page),
         ),
       );
       await tester.pump();
 
-      final target = find.text(entry.key);
+      final target = find.text(title);
       for (var i = 0; i < 10 && target.evaluate().isEmpty; i++) {
         await tester.drag(find.byType(Scrollable).first, const Offset(0, -500));
         await tester.pump();
@@ -112,7 +119,7 @@ void main() {
       await tester.tap(target);
       await tester.pumpAndSettle();
 
-      expect(find.byType(entry.value), findsOneWidget);
+      expect(find.byType(type), findsOneWidget);
       expect(tester.takeException(), null);
     });
   }

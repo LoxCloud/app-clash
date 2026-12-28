@@ -15,6 +15,8 @@ import 'package:test/test.dart';
 const _loxRoots = [
   'lib/lox',
   'lib/views/lox_account.dart',
+  'lib/views/lox_connection.dart',
+  'lib/views/lox_plans.dart',
   'lib/common/link.dart',
   'lib/application.dart',
 ];

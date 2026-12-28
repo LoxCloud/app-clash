@@ -21,9 +21,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get direct => 'Direct';
 
   @override
-  String get dashboard => 'Dashboard';
-
-  @override
   String get proxies => 'Proxies';
 
   @override
@@ -31,9 +28,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profiles => 'Profiles';
-
-  @override
-  String get tools => 'Tools';
 
   @override
   String get logs => 'Logs';
@@ -5441,17 +5435,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loxPastPlans => 'Past plans';
 
   @override
-  String loxOrdersEnded(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count orders have ended.',
-      one: '1 order has ended.',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get loxApiAddress => 'API address';
 
   @override
@@ -5534,4 +5517,231 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loxNewsLoadFailed => 'The announcements could not be loaded.';
+
+  @override
+  String get navConnect => 'Connect';
+
+  @override
+  String get navNodes => 'Servers';
+
+  @override
+  String get navPlans => 'Plans';
+
+  @override
+  String get navAccount => 'Account';
+
+  @override
+  String get advancedSettings => 'Advanced settings';
+
+  @override
+  String get loxSignIn => 'Sign in';
+
+  @override
+  String get loxSignInForPlans => 'Sign in to see your plans.';
+
+  @override
+  String get loxEmail => 'Email';
+
+  @override
+  String get loxPassword => 'Password';
+
+  @override
+  String get loxCode => '6-digit code';
+
+  @override
+  String get loxEnterCode =>
+      'Enter the 6-digit code from your authenticator app.';
+
+  @override
+  String get loxVerify => 'Verify';
+
+  @override
+  String get loxWorking => 'Working…';
+
+  @override
+  String get loxBadCredentials => 'Email or password is incorrect.';
+
+  @override
+  String get loxBadCode => 'That code was not accepted.';
+
+  @override
+  String get loxCodeRequired => 'A verification code is required.';
+
+  @override
+  String get loxRateLimited =>
+      'Too many attempts. Wait a minute and try again.';
+
+  @override
+  String get loxLoadingAccount => 'Loading your account…';
+
+  @override
+  String get loxAccountFailed => 'Could not load your account';
+
+  @override
+  String get loxAccountFailedTip => 'Check your connection and try again.';
+
+  @override
+  String get loxTryAgain => 'Try again';
+
+  @override
+  String get loxSignOut => 'Sign out';
+
+  @override
+  String get loxBalance => 'Balance';
+
+  @override
+  String get loxTwoFactor => 'Two-factor authentication';
+
+  @override
+  String get loxEmailVerified => 'Email verified';
+
+  @override
+  String get loxOn => 'On';
+
+  @override
+  String get loxOff => 'Off';
+
+  @override
+  String get loxYes => 'Yes';
+
+  @override
+  String get loxNo => 'No';
+
+  @override
+  String get loxSupportTickets => 'Support tickets';
+
+  @override
+  String get loxNoPlan => 'No plan yet';
+
+  @override
+  String get loxNoPlanTip => 'Get a plan on the LoxCloud panel.';
+
+  @override
+  String get loxRenewPlan => 'Renew your plan';
+
+  @override
+  String get loxRenewPlanTip => 'You have no plan in use.';
+
+  @override
+  String get loxRefreshPlans => 'Refresh plans';
+
+  @override
+  String get loxRefreshing => 'Refreshing…';
+
+  @override
+  String get loxBuyPlan => 'Top up / buy a plan';
+
+  @override
+  String get loxManageOrders => 'Manage orders';
+
+  @override
+  String get loxPlanNotSynced => 'Not synced yet. Refresh plans to use it.';
+
+  @override
+  String get loxStatusActive => 'Active';
+
+  @override
+  String get loxStatusCancelled => 'Cancelled';
+
+  @override
+  String get loxStatusExpired => 'Expired';
+
+  @override
+  String get loxStatusFailed => 'Failed';
+
+  @override
+  String get loxStatusUnknown => 'Unknown';
+
+  @override
+  String loxSubscriptionFailed(Object id) {
+    return 'Could not download the subscription for order $id.';
+  }
+
+  @override
+  String get loxNoSubscription => 'The order has no Clash subscription.';
+
+  @override
+  String get loxAddressSource => 'Address source';
+
+  @override
+  String get loxSaveAddress => 'Save address';
+
+  @override
+  String get loxResetAddress => 'Reset to default';
+
+  @override
+  String get loxAddressSaved => 'API address saved.';
+
+  @override
+  String get loxAddressReset => 'API address reset to the default.';
+
+  @override
+  String get loxAddressInvalid => 'That is not an http(s) address.';
+
+  @override
+  String get loxProxyFallback => 'Fall back to the proxy';
+
+  @override
+  String get loxSignInToConnect => 'Sign in to connect with your plan.';
+
+  @override
+  String get loxPlanLoading => 'Loading your plan…';
+
+  @override
+  String get loxPlanFailed => 'Could not update your plan';
+
+  @override
+  String loxPlanLeft(Object left, Object total) {
+    return '$left of $total left across all devices';
+  }
+
+  @override
+  String loxPlanUsed(Object used) {
+    return '$used used across all devices';
+  }
+
+  @override
+  String get loxPlanStale => 'Not updated';
+
+  @override
+  String get loxTopUpTip => 'Top up or buy a plan to keep connecting.';
+
+  @override
+  String loxUsePlan(Object plan) {
+    return 'Use $plan';
+  }
+
+  @override
+  String get loxUsePlanTip => 'A profile of your own is selected.';
+
+  @override
+  String get loxMaintenance => 'LoxCloud is under maintenance';
+
+  @override
+  String get loxMaintenanceTip => 'Some features may be unavailable for now.';
+
+  @override
+  String get loxUpdateRequired => 'Update required';
+
+  @override
+  String loxUpdateRequiredTip(Object version) {
+    return 'This version is no longer supported. Install version $version.';
+  }
+
+  @override
+  String loxUpdateAvailable(Object version) {
+    return 'Version $version is available';
+  }
+
+  @override
+  String get loxUpToDate => 'This is the newest version.';
+
+  @override
+  String get loxCheckingUpdate => 'Checking…';
+
+  @override
+  String get loxCheckUpdateFailed => 'Could not check for updates.';
+
+  @override
+  String get loxApiSourceBackup => 'Backup address from LoxCloud';
 }

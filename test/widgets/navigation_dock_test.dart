@@ -74,7 +74,7 @@ Future<ProviderContainer> _pumpHome(
             ),
             NavigationItem(
               glyph: AppGlyphs.tools,
-              label: PageLabel.tools,
+              label: PageLabel.account,
               builder: (_) => _page('tools'),
             ),
           ],
@@ -631,7 +631,7 @@ void main() {
       warnIfMissed: false,
     );
     await tester.pumpAndSettle();
-    expect(container.read(currentPageLabelProvider), PageLabel.tools);
+    expect(container.read(currentPageLabelProvider), PageLabel.account);
     final alone = tester.getRect(find.byType(FloatingNavigationBar));
     expect(alone.center.dx, _mobileSize.width / 2);
     expect(alone.width, lessThan(_mobileSize.width - 40));
@@ -652,7 +652,7 @@ void main() {
 
     await tester.tapAt(Offset(tools, bar.bottom + 6));
     await tester.pumpAndSettle();
-    expect(container.read(currentPageLabelProvider), PageLabel.tools);
+    expect(container.read(currentPageLabelProvider), PageLabel.account);
 
     final alone = tester.getRect(find.byType(FloatingNavigationBar));
     await tester.tapAt(Offset(alone.left - 6, alone.top - 6));
@@ -713,7 +713,7 @@ void main() {
     tester,
   ) async {
     final container = await _pumpHome(tester);
-    container.read(currentPageLabelProvider.notifier).toPage(PageLabel.tools);
+    container.read(currentPageLabelProvider.notifier).toPage(PageLabel.account);
     await tester.pump();
     var elapsed = Duration.zero;
     while (tester.binding.hasScheduledFrame && elapsed.inSeconds < 3) {
@@ -877,7 +877,7 @@ void main() {
       await _pumpHome(
         tester,
         overrides: [
-          currentPageLabelProvider.overrideWithBuild((_, _) => PageLabel.tools),
+          currentPageLabelProvider.overrideWithBuild((_, _) => .account),
         ],
       );
       final bar = find.byType(FloatingNavigationBar);

@@ -32,3 +32,14 @@ final loxAuthStateProvider = StreamProvider<LoxAuthState>((ref) {
   final repository = ref.watch(loxAuthRepositoryProvider);
   return repository.changes;
 });
+
+typedef LoxAccount = ({bool loggedIn, LoxUser? user});
+
+final loxAccountProvider = Provider<LoxAccount>((ref) {
+  final auth = ref.watch(loxAuthStateProvider).value;
+  final repository = ref.watch(loxAuthRepositoryProvider);
+  return (
+    loggedIn: auth?.isLoggedIn ?? repository.isLoggedIn,
+    user: auth?.user ?? repository.user,
+  );
+});

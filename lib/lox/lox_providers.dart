@@ -1,5 +1,6 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/lox/api_base_url.dart';
+import 'package:fl_clash/lox/client/client_config.dart';
 import 'package:fl_clash/lox/lox_api_client.dart';
 import 'package:fl_clash/lox/auth/lox_auth_providers.dart';
 import 'package:fl_clash/lox/transport.dart';
@@ -16,13 +17,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// [loxApiClientProvider] instead of changing a client other code already
 /// holds.
 final class LoxApiBaseUrl extends Notifier<Uri> {
+  var _saved = false;
+  List<Uri>? _untried;
+
   @override
   Uri build() => resolveApiBaseUrl();
+
+  /// Whether the user chose the address, which nothing may then replace.
+  bool get isSaved => _saved;
 
   /// Loads the saved value, if the user ever set one.
   Future<void> load() async {
     final saved = parseApiBaseUrl(await preferences.getLoxApiBaseUrl());
-    if (saved != null) state = saved;
+    if (saved == null) return;
+    _saved = true;
+    state = saved;
   }
 
   /// Saves [value] and switches to it. An empty value clears the override and
@@ -33,14 +42,30 @@ final class LoxApiBaseUrl extends Notifier<Uri> {
     final trimmed = value?.trim() ?? '';
     if (trimmed.isEmpty) {
       await preferences.setLoxApiBaseUrl(null);
+      _saved = false;
+      _untried = null;
       state = resolveApiBaseUrl();
       return true;
     }
     final parsed = parseApiBaseUrl(trimmed);
     if (parsed == null) return false;
     await preferences.setLoxApiBaseUrl(parsed.toString());
+    _saved = true;
     state = parsed;
     return true;
+  }
+
+  /// Moves on to the next endpoint the operator published, once each per
+  /// launch, and back to the build's own when none of them answered either.
+  Future<void> failOver() async {
+    if (_saved) return;
+    final own = resolveApiBaseUrl();
+    final untried = _untried ??= [
+      for (final uri in await readLoxApiEndpoints())
+        if (uri != own) uri,
+    ];
+    if (!ref.mounted || _saved) return;
+    state = untried.isEmpty ? own : untried.removeAt(0);
   }
 }
 

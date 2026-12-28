@@ -1,24 +1,36 @@
+import 'dart:typed_data';
+
+import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/core/error_message.dart';
 import 'package:fl_clash/lox/lox.dart';
 
 /// What the account page shows about orders, after a sync.
 final class LoxOrderState {
   const LoxOrderState({
     this.orders = const [],
-    this.stats = const LoxOrderStats(),
+    this.unreadMessages = 0,
+    this.announcements = const [],
     this.managed = const [],
     this.syncing = false,
+    this.synced = false,
     this.error,
   });
 
   /// Every order the backend reported, active or not.
   final List<LoxOrder> orders;
 
-  final LoxOrderStats stats;
+  final int unreadMessages;
+
+  final List<LoxNewsPost> announcements;
 
   /// The managed profiles currently in place.
   final List<LoxManagedProfile> managed;
 
   final bool syncing;
+
+  /// Whether [orders] is what the backend answered, so an empty list means no
+  /// plan.
+  final bool synced;
 
   /// A message safe to show. Never carries a subscription URL.
   final String? error;
@@ -35,17 +47,21 @@ final class LoxOrderState {
 
   LoxOrderState copyWith({
     List<LoxOrder>? orders,
-    LoxOrderStats? stats,
+    int? unreadMessages,
+    List<LoxNewsPost>? announcements,
     List<LoxManagedProfile>? managed,
     bool? syncing,
+    bool? synced,
     String? error,
     bool clearError = false,
   }) {
     return LoxOrderState(
       orders: orders ?? this.orders,
-      stats: stats ?? this.stats,
+      unreadMessages: unreadMessages ?? this.unreadMessages,
+      announcements: announcements ?? this.announcements,
       managed: managed ?? this.managed,
       syncing: syncing ?? this.syncing,
+      synced: synced ?? this.synced,
       error: clearError ? null : (error ?? this.error),
     );
   }
@@ -84,7 +100,11 @@ final class LoxProfileDraft {
 
 /// The write side of the sync: FlClash's profile layer.
 abstract interface class LoxProfileWriter {
-  /// Creates or updates the profile for [draft], returning its id.
+  /// The config on disk, or null when the profile or its file is gone.
+  Future<Uint8List?> read(int profileId);
+
+  /// Creates or updates the profile for [draft], returning its id. A draft with
+  /// no content updates everything but the config file.
   Future<int> write(LoxProfileDraft draft);
 
   /// Deletes the profile, its config file and its side effects.
@@ -117,20 +137,18 @@ final class LoxOrderSync {
   }) : _client = client,
        _writer = writer,
        _store = store,
-       _fetcher = fetcher ?? LoxSubscriptionFetcher(client: client),
+       _fetcher =
+           fetcher ??
+           LoxSubscriptionFetcher(client: client, accessToken: accessToken),
        _accessToken = accessToken;
-
-  static const _orderService = 'api.v1.ProxyOrderService';
 
   final LoxApiClient _client;
 
-  /// The token to send with the order calls, read fresh for each request so a
-  /// refresh that happened mid-sync is picked up.
+  /// The token to send, read fresh for each request so a refresh that happened
+  /// mid-sync is picked up.
   ///
-  /// Every `ProxyOrderService` method is behind the backend's `accessUser`
-  /// guard, so a call without this comes back 401 — and each 401 would also
-  /// spend the one-shot refresh token, which is why the token is read here
-  /// rather than left to the client's retry.
+  /// A call without it comes back 401, and each 401 spends the one-shot refresh
+  /// token, so it is not left to the client's retry.
   final LoxAccessTokenProvider? _accessToken;
 
   String? get _token => _accessToken?.call();
@@ -144,12 +162,12 @@ final class LoxOrderSync {
   /// land, and the state carries the first message. A total failure — the list
   /// call itself — comes back as [LoxOrderState.error] with nothing changed.
   Future<LoxOrderState> sync() async {
-    final LoxOrderList list;
+    final LoxClientBootstrap bootstrap;
     try {
-      list = LoxOrderList.fromResponse(
+      bootstrap = LoxClientBootstrap.fromResponse(
         await _client.unary(
-          _orderService,
-          'GetProxyOrderList',
+          loxClientService,
+          'GetClientBootstrap',
           accessToken: _token,
         ),
       );
@@ -157,19 +175,18 @@ final class LoxOrderSync {
       return LoxOrderState(
         managed: await _store.read(),
         error: error.isTransportFailure
-            ? 'Could not reach LoxCloud. Check your connection.'
+            ? currentAppLocalizations.loxNewsUnreachable
             : error.message,
       );
     }
-    final planNames = await _planNames();
     final existing = {
       for (final entry in await _store.read()) entry.orderId: entry,
     };
     final kept = <LoxManagedProfile>[];
     String? failure;
 
-    for (final order in list.activeOrders) {
-      final label = _labelFor(order, planNames);
+    for (final order in bootstrap.orders.where((order) => order.isActive)) {
+      final label = order.label.isEmpty ? 'LoxCloud #${order.id}' : order.label;
       try {
         final draft = await _draftFor(order, label, existing[order.id]);
         final profileId = await _writer.write(draft);
@@ -182,9 +199,12 @@ final class LoxOrderSync {
         kept.add(entry);
       } on LoxRpcException catch (error) {
         failure ??= error.isTransportFailure
-            ? 'Could not download the subscription for order ${order.id}.'
+            ? currentAppLocalizations.loxSubscriptionFailed(order.id)
             : error.message;
         // The profile keeps whatever it had; the order is not dropped.
+        if (existing[order.id] case final entry?) kept.add(entry);
+      } on Exception catch (error) {
+        failure ??= userFacingErrorMessage(error, currentAppLocalizations);
         if (existing[order.id] case final entry?) kept.add(entry);
       }
     }
@@ -198,9 +218,11 @@ final class LoxOrderSync {
     final managed = await _store.read();
     _selectIfNeeded(managed);
     return LoxOrderState(
-      orders: list.orders,
-      stats: list.stats,
+      orders: bootstrap.orders,
+      unreadMessages: bootstrap.unreadMessages,
+      announcements: bootstrap.announcements,
       managed: managed,
+      synced: true,
       error: failure,
     );
   }
@@ -229,69 +251,26 @@ final class LoxOrderSync {
     // is nothing left to reset here.
   }
 
-  /// The label priority the ticket specifies.
-  String _labelFor(LoxOrder order, Map<int, String> planNames) {
-    if (order.comment.isNotEmpty) return order.comment;
-    if (order.planId case final planId?) {
-      if (planNames[planId] case final planName? when planName.isNotEmpty) {
-        return '$planName (#${order.id})';
-      }
-    }
-    return 'LoxCloud #${order.id}';
-  }
-
   Future<LoxProfileDraft> _draftFor(
     LoxOrder order,
     String label,
     LoxManagedProfile? existing,
   ) async {
-    final detail = await _client.unary(
-      _orderService,
-      'GetProxyOrder',
-      body: {'orderId': order.id},
-      accessToken: _token,
-    );
-    final subInfo = protoMessage(detail['subInfo']);
-    final clash = protoString(subInfo['clash']);
-    if (clash == null || clash.isEmpty) {
-      throw const LoxRpcException(
+    if (order.clashUrl.isEmpty) {
+      throw LoxRpcException(
         connectCode: LoxConnectCode.notFound,
-        message: 'The order has no Clash subscription.',
+        message: currentAppLocalizations.loxNoSubscription,
       );
     }
-    final url = Uri.parse(clash);
-    final subscription = await _fetcher.fetch(url);
+    final profileId = existing?.profileId;
+    final held = profileId == null ? null : await _writer.read(profileId);
     return LoxProfileDraft(
       orderId: order.id,
       label: label,
-      url: url,
-      subscription: subscription,
-      profileId: existing?.profileId,
+      url: Uri.parse(order.clashUrl),
+      subscription: await _fetcher.fetch(order.id, held: held),
+      profileId: profileId,
     );
-  }
-
-  /// `planId -> plan.name`, best effort: a failure here only costs a nicer
-  /// label, so it never fails the sync.
-  Future<Map<int, String>> _planNames() async {
-    try {
-      final body = await _client.unary(
-        _orderService,
-        'GetProxyPlans',
-        accessToken: _token,
-      );
-      final names = <int, String>{};
-      for (final item in protoList(body['plans'])) {
-        final plan = protoMessage(item);
-        final id = protoInt64(plan['id']);
-        final name = protoString(plan['name']);
-        if (id != null && name != null && name.isNotEmpty) {
-          names[id] = name;
-        }
-      }
-      return names;
-    } on LoxRpcException {
-      return const {};
-    }
   }
 
   Future<void> _removeManaged(LoxManagedProfile entry) async {
