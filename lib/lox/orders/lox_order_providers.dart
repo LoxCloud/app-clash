@@ -7,6 +7,7 @@ import 'package:fl_clash/lox/orders/lox_profile_writer.dart';
 import 'package:fl_clash/lox/orders/managed_profile_store.dart';
 import 'package:fl_clash/lox/orders/order_sync.dart';
 import 'package:fl_clash/lox/orders/subscription_fetcher.dart';
+import 'package:fl_clash/lox/rpc_exception.dart';
 import 'package:fl_clash/lox/transport.dart';
 import 'package:fl_clash/lox/web_base_url.dart';
 import 'package:fl_clash/models/models.dart';
@@ -50,7 +51,7 @@ final loxProfileWriterProvider = Provider<LoxProfileWriter>((ref) {
 /// The order sync, over the shared API client.
 ///
 /// It reads the access token from the auth repository per request, because every
-/// `ProxyOrderService` method is behind the backend's `accessUser` guard.
+/// call it makes is user-scoped.
 final loxOrderSyncProvider = Provider<LoxOrderSync>((ref) {
   return LoxOrderSync(
     client: ref.watch(loxApiClientProvider),
@@ -73,8 +74,18 @@ final loxManagedSubscriptionPortProvider = Provider<ManagedSubscriptionPort>((
   final store = ref.watch(loxManagedProfileStoreProvider);
   final fetcher = LoxSubscriptionFetcher(
     client: ref.watch(loxApiClientProvider),
+    accessToken: () async {
+      final repository = ref.read(loxAuthRepositoryProvider);
+      // The scheduled update can run before anything restored the session.
+      if (!repository.isLoggedIn) await repository.restore();
+      return repository.session?.accessToken;
+    },
   );
-  final port = _LoxManagedSubscriptionPort(store: store, fetcher: fetcher);
+  final port = _LoxManagedSubscriptionPort(
+    store: store,
+    fetcher: fetcher,
+    writer: ref.watch(loxProfileWriterProvider),
+  );
   ref.onDispose(() {
     if (identical(managedSubscriptionPort, port)) {
       managedSubscriptionPort = null;
@@ -87,17 +98,31 @@ final class _LoxManagedSubscriptionPort implements ManagedSubscriptionPort {
   const _LoxManagedSubscriptionPort({
     required this.store,
     required this.fetcher,
+    required this.writer,
   });
 
   final LoxManagedProfileStore store;
   final LoxSubscriptionFetcher fetcher;
+  final LoxProfileWriter writer;
 
   @override
   Future<bool> isManaged(int profileId) => store.isManaged(profileId);
 
   @override
-  Future<({Uint8List bytes, SubscriptionInfo? info})> fetch(Uri url) async {
-    final subscription = await fetcher.fetch(url);
+  Future<({Uint8List? bytes, SubscriptionInfo info})> fetch(
+    int profileId,
+  ) async {
+    final orderId = await store.orderIdFor(profileId);
+    if (orderId == null) {
+      throw const LoxRpcException(
+        connectCode: LoxConnectCode.notFound,
+        message: 'The profile no longer belongs to an order.',
+      );
+    }
+    final subscription = await fetcher.fetch(
+      orderId,
+      held: await writer.read(profileId),
+    );
     return (bytes: subscription.bytes, info: subscription.info);
   }
 }

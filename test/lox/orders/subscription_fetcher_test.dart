@@ -1,8 +1,10 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:fl_clash/lox/lox.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/lox_order_fixtures.dart';
 import '../../helpers/lox_test_server.dart';
 
 /// A global override that would send everything to a port nothing listens on:
@@ -32,51 +34,29 @@ void main() {
     await server.close();
   });
 
+  LoxSubscriptionFetcher fetcher({Uri? baseUrl, LoxProxyResolver? proxy}) =>
+      LoxSubscriptionFetcher(
+        client: LoxApiClient(
+          baseUrl: baseUrl ?? server.baseUrl,
+          proxyResolver: proxy,
+        ),
+      );
+
   group('a managed subscription fetch', () {
     test('reaches the server through a hostile global HttpOverrides', () async {
-      final deadPort = await closedPort();
-      HttpOverrides.global = _HostileHttpOverrides(deadPort);
+      HttpOverrides.global = _HostileHttpOverrides(await closedPort());
+      serveLoxOrders(server: server, orders: []);
 
-      server.on((uri) => uri.path.startsWith('/api/v1/sub/clash/'), (
-        request,
-        _,
-      ) {
-        request.response.headers.set(
-          'subscription-userinfo',
-          'upload=1; download=2; total=3; expire=4070908800',
-        );
-        request.response.write('{"proxies":[]}');
-      });
+      final subscription = await fetcher().fetch('1');
 
-      final fetcher = LoxSubscriptionFetcher(
-        client: LoxApiClient(baseUrl: server.baseUrl),
-      );
-      final subscription = await fetcher.fetch(
-        Uri.parse('http://127.0.0.1:${server.port}/api/v1/sub/clash/1'),
-      );
-
-      expect(subscription.bytes, isNotEmpty);
-      expect(subscription.info.total, 3);
-      expect(subscription.info.upload, 1);
+      expect(utf8.decode(subscription.bytes!), loxTestProfile);
       expect(server.requests, hasLength(1));
     });
 
-    test('reads the Subscription-Userinfo header into the model', () async {
-      server.on((uri) => true, (request, _) {
-        request.response.headers.set(
-          'subscription-userinfo',
-          'upload=1073741824; download=2147483648; '
-              'total=10737418240; expire=4070908800',
-        );
-        request.response.write('proxies: []');
-      });
-      final fetcher = LoxSubscriptionFetcher(
-        client: LoxApiClient(baseUrl: server.baseUrl),
-      );
+    test('reads the traffic and expiry into the model', () async {
+      serveLoxOrders(server: server, orders: []);
 
-      final subscription = await fetcher.fetch(
-        Uri.parse('http://127.0.0.1:${server.port}/sub'),
-      );
+      final subscription = await fetcher().fetch('1');
 
       expect(subscription.info.upload, 1073741824);
       expect(subscription.info.download, 2147483648);
@@ -85,27 +65,41 @@ void main() {
       expect(subscription.expiresAt, isNotNull);
     });
 
+    test('names a held profile by the hash the backend uses', () {
+      expect(
+        loxProfileEtag(utf8.encode('abc')),
+        '"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"',
+      );
+    });
+
+    test('has no bytes when the held profile is current', () async {
+      serveLoxOrders(server: server, orders: []);
+
+      final subscription = await fetcher().fetch(
+        '1',
+        held: utf8.encode(loxTestProfile),
+      );
+
+      expect(subscription.bytes, isNull);
+      expect(subscription.info.total, 10737418240);
+    });
+
+    test('refuses an empty profile rather than saving it', () async {
+      server.json({'etag': '"x"'});
+
+      await expectLater(fetcher().fetch('1'), throwsA(isA<LoxRpcException>()));
+    });
+
     test('falls back to the proxy when the direct connection fails', () async {
       final deadPort = await closedPort();
-      // The subscription lives behind the proxy: the direct attempt goes to a
-      // closed port, the fallback goes through the test server as a proxy.
-      final fetcher = LoxSubscriptionFetcher(
-        client: LoxApiClient(
-          baseUrl: Uri.parse('http://127.0.0.1:$deadPort'),
-          proxyResolver: () =>
-              LoxProxyTarget(host: '127.0.0.1', port: server.port),
-        ),
-      );
-      server.on((uri) => true, (request, _) {
-        request.response.headers.set('subscription-userinfo', 'total=9');
-        request.response.write('{"proxies":[]}');
-      });
+      serveLoxOrders(server: server, orders: []);
 
-      final subscription = await fetcher.fetch(
-        Uri.parse('http://127.0.0.1:$deadPort/api/v1/sub/clash/1'),
-      );
+      final subscription = await fetcher(
+        baseUrl: Uri.parse('http://127.0.0.1:$deadPort'),
+        proxy: () => LoxProxyTarget(host: '127.0.0.1', port: server.port),
+      ).fetch('1');
 
-      expect(subscription.info.total, 9);
+      expect(subscription.bytes, isNotEmpty);
       expect(
         server.requests.single.wentThroughProxy,
         isTrue,
@@ -114,23 +108,16 @@ void main() {
     });
 
     test('does not fall back when the server answers an error', () async {
-      server.on((uri) => true, (request, _) {
-        request.response.statusCode = 403;
-        request.response.write('forbidden');
-      });
+      serveLoxOrders(server: server, orders: [], failing: {'1'});
       var proxyAsked = false;
-      final fetcher = LoxSubscriptionFetcher(
-        client: LoxApiClient(
-          baseUrl: server.baseUrl,
-          proxyResolver: () {
+
+      await expectLater(
+        fetcher(
+          proxy: () {
             proxyAsked = true;
             return const LoxProxyTarget(host: '127.0.0.1', port: 1);
           },
-        ),
-      );
-
-      await expectLater(
-        fetcher.fetch(Uri.parse('http://127.0.0.1:${server.port}/sub')),
+        ).fetch('1'),
         throwsA(isA<LoxRpcException>()),
       );
       expect(proxyAsked, isFalse);
@@ -139,12 +126,9 @@ void main() {
 
     test('reports a subscription that cannot be reached at all', () async {
       final deadPort = await closedPort();
-      final fetcher = LoxSubscriptionFetcher(
-        client: LoxApiClient(baseUrl: Uri.parse('http://127.0.0.1:$deadPort')),
-      );
 
       await expectLater(
-        fetcher.fetch(Uri.parse('http://127.0.0.1:$deadPort/sub')),
+        fetcher(baseUrl: Uri.parse('http://127.0.0.1:$deadPort')).fetch('1'),
         throwsA(
           isA<LoxRpcException>().having(
             (e) => e.isTransportFailure,
@@ -154,26 +138,5 @@ void main() {
         ),
       );
     });
-
-    test(
-      'an empty Subscription-Userinfo reads as zeroes, not a failure',
-      () async {
-        server.on(
-          (uri) => true,
-          (request, _) => request.response.write('proxies: []'),
-        );
-        final fetcher = LoxSubscriptionFetcher(
-          client: LoxApiClient(baseUrl: server.baseUrl),
-        );
-
-        final subscription = await fetcher.fetch(
-          Uri.parse('http://127.0.0.1:${server.port}/sub'),
-        );
-
-        expect(subscription.info.total, 0);
-        expect(subscription.remaining, isNull);
-        expect(subscription.expiresAt, isNull);
-      },
-    );
   });
 }

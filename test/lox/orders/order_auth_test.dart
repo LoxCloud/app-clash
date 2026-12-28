@@ -7,7 +7,7 @@ import '../../helpers/fake_lox_writer.dart';
 import '../../helpers/lox_order_fixtures.dart';
 import '../../helpers/lox_test_server.dart';
 
-/// Every `ProxyOrderService` method is behind the backend's `accessUser` guard.
+/// The bootstrap and the hosted profile are user-scoped on the backend.
 /// A call without a bearer token is answered 401, and each of those 401s would
 /// also spend the one-shot refresh token — so the sync has to send the token
 /// itself rather than lean on the client's retry.
@@ -56,12 +56,12 @@ void main() {
       );
       expect(
         server.requests.where(
-          (request) => request.uri.path.contains('ProxyOrderService'),
+          (request) => request.uri.path.contains('ClientService'),
         ),
         isNotEmpty,
       );
       for (final request in server.requests.where(
-        (request) => request.uri.path.contains('ProxyOrderService'),
+        (request) => request.uri.path.contains('ClientService'),
       )) {
         expect(
           request.header('authorization'),
@@ -71,42 +71,38 @@ void main() {
       }
     });
 
-    test(
-      'GetProxyOrderList, GetProxyPlans and GetProxyOrder all send it',
-      () async {
-        serveLoxOrders(
-          server: server,
-          orders: [loxTestOrder(id: '9001')],
-          requireBearer: 'access-1',
-        );
-        final sync = LoxOrderSync(
-          client: LoxApiClient(baseUrl: server.baseUrl),
-          writer: FakeLoxProfileWriter(),
-          store: LoxManagedProfileStore(),
-          accessToken: () => 'access-1',
-        );
+    test('GetClientBootstrap and FetchClashProfile both send it', () async {
+      serveLoxOrders(
+        server: server,
+        orders: [loxTestOrder(id: '9001')],
+        requireBearer: 'access-1',
+      );
+      final sync = LoxOrderSync(
+        client: LoxApiClient(baseUrl: server.baseUrl),
+        writer: FakeLoxProfileWriter(),
+        store: LoxManagedProfileStore(),
+        accessToken: () => 'access-1',
+      );
 
-        await sync.sync();
+      await sync.sync();
 
-        final paths = server.requests
-            .map((request) => request.uri.path)
-            .where((path) => path.contains('ProxyOrderService'))
-            .toSet();
-        expect(
-          paths,
-          containsAll([
-            '/api/rpc/api.v1.ProxyOrderService/GetProxyOrderList',
-            '/api/rpc/api.v1.ProxyOrderService/GetProxyPlans',
-            '/api/rpc/api.v1.ProxyOrderService/GetProxyOrder',
-          ]),
-        );
-        for (final request in server.requests.where(
-          (request) => request.uri.path.contains('ProxyOrderService'),
-        )) {
-          expect(request.header('authorization'), 'Bearer access-1');
-        }
-      },
-    );
+      final paths = server.requests
+          .map((request) => request.uri.path)
+          .where((path) => path.contains('ClientService'))
+          .toSet();
+      expect(
+        paths,
+        containsAll([
+          '/api/rpc/api.v1.ClientService/GetClientBootstrap',
+          '/api/rpc/api.v1.ClientService/FetchClashProfile',
+        ]),
+      );
+      for (final request in server.requests.where(
+        (request) => request.uri.path.contains('ClientService'),
+      )) {
+        expect(request.header('authorization'), 'Bearer access-1');
+      }
+    });
 
     test('a sync without a token is refused, not silently anonymous', () async {
       serveLoxOrders(

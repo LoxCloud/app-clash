@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/api/dto.dart';
@@ -6,6 +8,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/app.dart';
+import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/core.dart';
 import 'package:fl_clash/providers/database.dart';
 import 'package:fl_clash/state.dart';
@@ -20,6 +23,27 @@ import '../helpers/app_paths.dart';
 import '../helpers/core_mocks.dart';
 import '../helpers/test_app.dart';
 import '../helpers/test_profiles.dart';
+
+class _Setup extends SetupAction {
+  int applies = 0;
+
+  @override
+  void applyProfileDebounce({bool silence = false, bool force = false}) {
+    applies++;
+  }
+}
+
+final class _ManagedPort implements ManagedSubscriptionPort {
+  Uint8List? bytes;
+
+  @override
+  Future<bool> isManaged(int profileId) async => true;
+
+  @override
+  Future<({Uint8List? bytes, SubscriptionInfo info})> fetch(
+    int profileId,
+  ) async => (bytes: bytes, info: const SubscriptionInfo(total: 42));
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -263,6 +287,56 @@ void main() {
       );
       expect(container.read(profilesProvider), isEmpty);
       verifyNever(() => mocks.api.checkFile());
+    });
+  });
+
+  group('refreshing a managed profile', () {
+    late _Setup setup;
+    late _ManagedPort port;
+    late Profile profile;
+
+    setUp(() async {
+      setup = _Setup();
+      managedSubscriptionPort = port = _ManagedPort();
+      addTearDown(() => managedSubscriptionPort = null);
+      profile = Profile.normal(url: 'https://sub.test/1', label: 'Plan');
+      container = ProviderContainer(
+        overrides: [
+          profilesProvider.overrideWith(() => TestProfiles([profile])),
+          currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
+          coreHandlerProvider.overrideWithValue(mocks.controller),
+          setupActionProvider.overrideWith(() => setup),
+        ],
+      );
+      addTearDown(container.dispose);
+      final file = await profile.file;
+      await file.parent.create(recursive: true);
+      await file.writeAsString('old');
+    });
+
+    Future<void> refresh() =>
+        container.read(profilesActionProvider.notifier).updateProfile(profile);
+
+    test('leaves the Core alone when the config is current', () async {
+      await refresh();
+
+      expect(await (await profile.file).readAsString(), 'old');
+      expect(setup.applies, 0);
+      final saved = container.read(profilesProvider).single;
+      expect(saved.subscriptionInfo?.total, 42);
+      expect(saved.lastUpdateDate, isNotNull);
+    });
+
+    test('reloads the Core when the config changed', () async {
+      port.bytes = utf8.encode('proxies: []');
+      await refresh();
+
+      expect(await (await profile.file).readAsString(), 'proxies: []');
+      expect(setup.applies, 1);
+      expect(
+        container.read(profilesProvider).single.subscriptionInfo?.total,
+        42,
+      );
     });
   });
 }

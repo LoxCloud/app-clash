@@ -18,6 +18,12 @@ final class FakeLoxProfileWriter implements LoxProfileWriter {
   /// The label last written for each profile id.
   final labels = <int, String>{};
 
+  /// What each profile has on disk.
+  final files = <int, Uint8List>{};
+
+  /// Thrown by [write], as the Core does for a config it refuses.
+  Exception? writeError;
+
   /// Ids the sync deleted, in order.
   final deleted = <int>[];
 
@@ -38,8 +44,13 @@ final class FakeLoxProfileWriter implements LoxProfileWriter {
   int? selectedProfileId;
 
   @override
+  Future<Uint8List?> read(int profileId) async => files[profileId];
+
+  @override
   Future<int> write(LoxProfileDraft draft) async {
+    if (writeError case final error?) throw error;
     final id = draft.profileId ?? _nextId++;
+    if (draft.subscription.bytes case final bytes?) files[id] = bytes;
     profiles[id] = draft;
     labels[id] = draft.label;
     return id;
@@ -50,6 +61,7 @@ final class FakeLoxProfileWriter implements LoxProfileWriter {
     deleted.add(profileId);
     profiles.remove(profileId);
     labels.remove(profileId);
+    files.remove(profileId);
     proxyUsing.remove(profileId);
     if (selectedProfileId == profileId) selectedProfileId = null;
   }

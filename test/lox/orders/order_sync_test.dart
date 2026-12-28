@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:fl_clash/common/common.dart';
@@ -40,8 +41,8 @@ void main() {
       serveLoxOrders(
         server: server,
         orders: [
-          loxTestOrder(id: '1', status: 3),
-          loxTestOrder(id: '2', status: 2),
+          loxTestOrder(id: '1', status: 'expired'),
+          loxTestOrder(id: '2', status: 'cancelled'),
         ],
       );
       final writer = FakeLoxProfileWriter();
@@ -58,10 +59,10 @@ void main() {
   });
 
   group('one active order', () {
-    test('becomes a managed profile, named by the plan', () async {
+    test('becomes a managed profile, named as the backend names it', () async {
       serveLoxOrders(
         server: server,
-        orders: [loxTestOrder(id: '9001', planId: 3)],
+        orders: [loxTestOrder(id: '9001')],
       );
       final writer = FakeLoxProfileWriter();
       final state = await loxTestSync(server, writer: writer).sync();
@@ -69,13 +70,13 @@ void main() {
       expect(writer.profiles, hasLength(1));
       final draft = writer.profiles.values.single;
       expect(draft.orderId, '9001');
-      expect(draft.label, 'Standard (#9001)');
+      expect(draft.label, 'Standard-9001');
       expect(draft.url.path, '/api/v1/sub/clash/9001');
       expect(state.managed, hasLength(1));
       expect(state.managed.single.orderId, '9001');
     });
 
-    test('carries the Subscription-Userinfo traffic and expiry', () async {
+    test('carries the traffic and expiry of the hosted profile', () async {
       serveLoxOrders(
         server: server,
         orders: [loxTestOrder(id: '9001')],
@@ -97,24 +98,10 @@ void main() {
       expect(writer.profiles.values.single.subscription.remaining, 7516192768);
     });
 
-    test('prefers the order comment as its label', () async {
+    test('falls back to the LoxCloud label when it has none', () async {
       serveLoxOrders(
         server: server,
-        orders: [
-          loxTestOrder(id: '9001', planId: 3, comment: '  My fast line  '),
-        ],
-      );
-      final writer = FakeLoxProfileWriter();
-      await loxTestSync(server, writer: writer).sync();
-
-      expect(writer.profiles.values.single.label, 'My fast line');
-    });
-
-    test('falls back to the LoxCloud label when no plan matches', () async {
-      serveLoxOrders(
-        server: server,
-        orders: [loxTestOrder(id: '9001', planId: 99)],
-        plans: ['{"id":3,"name":"Standard"}'],
+        orders: [loxTestOrder(id: '9001', label: ' ')],
       );
       final writer = FakeLoxProfileWriter();
       await loxTestSync(server, writer: writer).sync();
@@ -122,50 +109,22 @@ void main() {
       expect(writer.profiles.values.single.label, 'LoxCloud #9001');
     });
 
-    test(
-      'falls back to the LoxCloud label when the plans call fails',
-      () async {
-        server.reset();
-        server.on((uri) => uri.path.endsWith('/GetProxyOrderList'), (
-          request,
-          _,
-        ) {
-          request.response.headers.contentType = ContentType.json;
-          request.response.write(
-            '{"orders":[${loxTestOrder(id: '9001')}],"stat":{}}',
-          );
-        });
-        server.on((uri) => uri.path.endsWith('/GetProxyPlans'), (request, _) {
-          request.response.statusCode = 500;
-          request.response.headers.contentType = ContentType.json;
-          request.response.write(
-            '{"code":"internal","message":"plans unavailable"}',
-          );
-        });
-        server.on((uri) => uri.path.endsWith('/GetProxyOrder'), (request, _) {
-          request.response.headers.contentType = ContentType.json;
-          request.response.write(
-            '{"subInfo":{"clash":"http://127.0.0.1:${server.port}'
-            '/api/v1/sub/clash/9001"}}',
-          );
-        });
-        server.on((uri) => uri.path.startsWith('/api/v1/sub/clash/'), (
-          request,
-          _,
-        ) {
-          request.response.write('{"proxies":[]}');
-        });
-        final writer = FakeLoxProfileWriter();
-        final state = await loxTestSync(server, writer: writer).sync();
+    test('asks for the app-managed profile', () async {
+      serveLoxOrders(
+        server: server,
+        orders: [loxTestOrder(id: '9001')],
+      );
+      await loxTestSync(server, writer: FakeLoxProfileWriter()).sync();
 
-        expect(writer.profiles.values.single.label, 'LoxCloud #9001');
-        expect(
-          state.error,
-          isNull,
-          reason: 'a missing plan name is not a sync failure',
-        );
-      },
-    );
+      expect(server.requests.map((request) => request.uri.path), [
+        '/api/rpc/api.v1.ClientService/GetClientBootstrap',
+        '/api/rpc/api.v1.ClientService/FetchClashProfile',
+      ]);
+      expect(server.requests.last.json, {
+        'orderId': '9001',
+        'profileMode': 'CLIENT_PROFILE_MODE_APP_MANAGED',
+      });
+    });
 
     test('selects the first managed profile when none is selected', () async {
       serveLoxOrders(
@@ -195,8 +154,8 @@ void main() {
       serveLoxOrders(
         server: server,
         orders: [
-          loxTestOrder(id: '9001', planId: 3),
-          loxTestOrder(id: '9002', planId: 4),
+          loxTestOrder(id: '9001'),
+          loxTestOrder(id: '9002'),
         ],
       );
       final writer = FakeLoxProfileWriter();
@@ -205,7 +164,7 @@ void main() {
       expect(writer.profiles, hasLength(2));
       expect(
         writer.profiles.values.map((draft) => draft.label),
-        containsAll(['Standard (#9001)', 'Premium (#9002)']),
+        containsAll(['Standard-9001', 'Standard-9002']),
       );
       expect(state.managed, hasLength(2));
       expect(state.managed.map((entry) => entry.orderId), ['9001', '9002']);
@@ -235,15 +194,15 @@ void main() {
       final writer = FakeLoxProfileWriter();
       serveLoxOrders(
         server: server,
-        orders: [loxTestOrder(id: '9001', planId: 3)],
+        orders: [loxTestOrder(id: '9001')],
       );
       await loxTestSync(server, writer: writer, store: store).sync();
       final firstId = writer.profiles.keys.single;
 
-      // The plan is renamed, and the order now has a comment.
+      // The buyer gave the order a note.
       serveLoxOrders(
         server: server,
-        orders: [loxTestOrder(id: '9001', planId: 3, comment: 'Renamed')],
+        orders: [loxTestOrder(id: '9001', label: 'Renamed')],
       );
       await loxTestSync(server, writer: writer, store: store).sync();
 
@@ -268,7 +227,7 @@ void main() {
 
       serveLoxOrders(
         server: server,
-        orders: [loxTestOrder(id: '9001', comment: 'Again')],
+        orders: [loxTestOrder(id: '9001', label: 'Again')],
       );
       await loxTestSync(server, writer: writer, store: store).sync();
 
@@ -290,7 +249,7 @@ void main() {
       serveLoxOrders(
         server: server,
         orders: [loxTestOrder(id: '9001')],
-        subInfo: 'upload=0; download=0; total=21474836480; expire=4073500000',
+        traffic: '"total":"21474836480","expireAt":"4073500000"',
       );
       await loxTestSync(server, writer: writer, store: store).sync();
 
@@ -309,12 +268,12 @@ void main() {
 
       serveLoxOrders(
         server: server,
-        orders: [loxTestOrder(id: '9001')],
-        clashUrls: {
-          '9001':
-              'http://127.0.0.1:${server.port}/api/v1/sub/clash/9001'
-              '?passwd=newpw',
-        },
+        orders: [
+          loxTestOrder(
+            id: '9001',
+            clashUrl: 'https://sub.test/api/v1/sub/clash/9001?passwd=newpw',
+          ),
+        ],
       );
       await loxTestSync(server, writer: writer, store: store).sync();
 
@@ -347,7 +306,7 @@ void main() {
       serveLoxOrders(
         server: server,
         orders: [
-          loxTestOrder(id: '9001', status: 3),
+          loxTestOrder(id: '9001', status: 'expired'),
           loxTestOrder(id: '9002'),
         ],
       );
@@ -378,7 +337,7 @@ void main() {
 
       serveLoxOrders(
         server: server,
-        orders: [loxTestOrder(id: '9001', status: 3)],
+        orders: [loxTestOrder(id: '9001', status: 'expired')],
       );
       await loxTestSync(server, writer: writer, store: store).sync();
 
@@ -411,7 +370,7 @@ void main() {
       serveLoxOrders(
         server: server,
         orders: [
-          loxTestOrder(id: '9001', status: 3),
+          loxTestOrder(id: '9001', status: 'expired'),
           loxTestOrder(id: '9002'),
         ],
       );
@@ -435,7 +394,10 @@ void main() {
 
       server.reset();
 
-      server.on((uri) => uri.path.endsWith('/GetProxyOrderList'), (request, _) {
+      server.on((uri) => uri.path.endsWith('/GetClientBootstrap'), (
+        request,
+        _,
+      ) {
         request.response.statusCode = 500;
         request.response.headers.contentType = ContentType.json;
         request.response.write(
@@ -456,38 +418,13 @@ void main() {
     test('keeps the other orders when one subscription fails', () async {
       final store = LoxManagedProfileStore();
       final writer = FakeLoxProfileWriter();
-      server.reset();
-      server.on((uri) => uri.path.endsWith('/GetProxyOrderList'), (request, _) {
-        request.response.headers.contentType = ContentType.json;
-        request.response.write(
-          '{"orders":[${loxTestOrder(id: '9001')},${loxTestOrder(id: '9002')}],'
-          '"stat":{}}',
-        );
-      });
-      server.on((uri) => uri.path.endsWith('/GetProxyPlans'), (request, _) {
-        request.response.headers.contentType = ContentType.json;
-        request.response.write('{"plans":[]}');
-      });
-      server.on((uri) => uri.path.endsWith('/GetProxyOrder'), (
-        request,
-        captured,
-      ) {
-        request.response.headers.contentType = ContentType.json;
-        if (captured.json['orderId'] == '9001') {
-          request.response.statusCode = 404;
-          request.response.write(
-            '{"code":"not_found","message":"no such order"}',
-          );
-          return;
-        }
-        request.response.write(
-          '{"subInfo":{"clash":"http://127.0.0.1:${server.port}'
-          '/api/v1/sub/clash/9002"}}',
-        );
-      });
-      server.on(
-        (uri) => uri.path.startsWith('/api/v1/sub/clash/'),
-        (request, _) => request.response.write('{"proxies":[]}'),
+      serveLoxOrders(
+        server: server,
+        orders: [
+          loxTestOrder(id: '9001'),
+          loxTestOrder(id: '9002'),
+        ],
+        failing: {'9001'},
       );
 
       final state = await loxTestSync(
@@ -500,5 +437,113 @@ void main() {
       expect(writer.profiles.values.single.orderId, '9002');
       expect(state.error, isNotNull);
     });
+
+    test('reports a config the Core refuses, and keeps the profile', () async {
+      final store = LoxManagedProfileStore();
+      final writer = FakeLoxProfileWriter();
+      serveLoxOrders(
+        server: server,
+        orders: [loxTestOrder(id: '9001')],
+      );
+      await loxTestSync(server, writer: writer, store: store).sync();
+      writer.writeError = const MessageException('bad config');
+
+      final state = await loxTestSync(
+        server,
+        writer: writer,
+        store: store,
+      ).sync();
+
+      expect(state.error, 'bad config');
+      expect(state.managed, hasLength(1));
+      expect(writer.deleted, isEmpty);
+    });
+  });
+
+  group('a profile already on disk', () {
+    late LoxManagedProfileStore store;
+    late FakeLoxProfileWriter writer;
+    late int id;
+
+    setUp(() async {
+      store = LoxManagedProfileStore();
+      writer = FakeLoxProfileWriter();
+      serveLoxOrders(
+        server: server,
+        orders: [loxTestOrder(id: '9001')],
+      );
+      await loxTestSync(server, writer: writer, store: store).sync();
+      id = writer.profiles.keys.single;
+    });
+
+    test('is not downloaded again, but its traffic still moves', () async {
+      serveLoxOrders(
+        server: server,
+        orders: [loxTestOrder(id: '9001')],
+        traffic: '"upload":"5","total":"10"',
+      );
+      await loxTestSync(server, writer: writer, store: store).sync();
+
+      final subscription = writer.profiles[id]!.subscription;
+      expect(subscription.bytes, isNull);
+      expect(subscription.info.upload, 5);
+      expect(utf8.decode(writer.files[id]!), loxTestProfile);
+    });
+
+    test('is replaced when the backend has a newer one', () async {
+      serveLoxOrders(
+        server: server,
+        orders: [loxTestOrder(id: '9001')],
+        profile: 'proxies: [] # new\n',
+      );
+      await loxTestSync(server, writer: writer, store: store).sync();
+
+      expect(utf8.decode(writer.files[id]!), 'proxies: [] # new\n');
+    });
+
+    test('is downloaded in full once its file is gone', () async {
+      writer.files.remove(id);
+      await loxTestSync(server, writer: writer, store: store).sync();
+
+      expect(server.requests.last.json, isNot(contains('ifNoneMatch')));
+      expect(utf8.decode(writer.files[id]!), loxTestProfile);
+    });
+  });
+
+  test('an order past its expiry is over even while it reads active', () async {
+    serveLoxOrders(
+      server: server,
+      orders: [
+        loxTestOrder(
+          id: '9001',
+          usable: false,
+          unusableReason: 'order_expired',
+        ),
+      ],
+    );
+    final writer = FakeLoxProfileWriter();
+    final state = await loxTestSync(server, writer: writer).sync();
+
+    expect(writer.profiles, isEmpty);
+    expect(state.orders.single.status, LoxOrderStatus.expired);
+  });
+
+  test('the state carries the unread count and the announcements', () async {
+    serveLoxOrders(
+      server: server,
+      orders: [],
+      unreadMessages: 3,
+      announcements: [
+        '{"id":"1","title":"Old","publishedAt":"2026-01-01T00:00:00Z"}',
+        '{"id":"2","title":"New","publishedAt":"2026-02-01T00:00:00Z"}',
+      ],
+    );
+    final state = await loxTestSync(
+      server,
+      writer: FakeLoxProfileWriter(),
+    ).sync();
+
+    expect(state.unreadMessages, 3);
+    expect(state.announcements.map((post) => post.title), ['New', 'Old']);
   });
 }
