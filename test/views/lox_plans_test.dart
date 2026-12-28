@@ -1,10 +1,12 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/lox/lox.dart';
-import 'package:fl_clash/providers/app.dart';
+import 'package:fl_clash/models/models.dart';
+import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/views/lox_plans.dart';
+import 'package:fl_clash/widgets/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:prism_ui/linear_progress.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/lox_pages.dart';
@@ -230,6 +232,79 @@ void main() {
       expect(find.text('Renew your plan'), findsOneWidget);
       expect(find.text('Past plans'), findsNothing);
       expect(find.text('LoxCloud #9'), findsNothing);
+    });
+  });
+
+  group('switching plans', () {
+    const user = LoxUser(id: '1', email: 'a@b.test');
+
+    Future<ProviderContainer> pumpTwoPlans(
+      WidgetTester tester, {
+      required List<Profile> profiles,
+    }) => pumpLoxPage(
+      tester,
+      user: user,
+      page: const LoxPlansView(),
+      profiles: profiles,
+      orderState: LoxOrderState(
+        synced: true,
+        orders: [
+          _liveOrder(),
+          _liveOrder(id: '8'),
+        ],
+        managed: const [
+          LoxManagedProfile(orderId: '7', profileId: 70, label: 'LoxCloud #7'),
+          LoxManagedProfile(orderId: '8', profileId: 80, label: 'LoxCloud #8'),
+        ],
+      ),
+      clock: () => _now,
+    );
+
+    Finder checkIn(String plan) => find.descendant(
+      of: find.widgetWithText(ListItem, plan),
+      matching: find.byType(SelectionCheck),
+    );
+
+    testWidgets('a tap selects the plan and moves the check', (tester) async {
+      final container = await pumpTwoPlans(
+        tester,
+        profiles: const [
+          Profile(id: 70, autoUpdateDuration: Duration.zero),
+          Profile(id: 80, autoUpdateDuration: Duration.zero),
+        ],
+      );
+      expect(find.byType(SelectionCheck), findsNothing);
+
+      await tester.tap(find.text('LoxCloud #7'));
+      await tester.pumpAndSettle();
+      expect(container.read(currentProfileIdProvider), 70);
+      expect(checkIn('LoxCloud #7'), findsOneWidget);
+
+      await tester.tap(find.text('LoxCloud #8'));
+      await tester.pumpAndSettle();
+      expect(container.read(currentProfileIdProvider), 80);
+      expect(checkIn('LoxCloud #7'), findsNothing);
+      expect(checkIn('LoxCloud #8'), findsOneWidget);
+      expect(find.text('Manage orders'), findsOneWidget);
+    });
+
+    testWidgets('a plan whose profile is gone cannot be selected', (
+      tester,
+    ) async {
+      final container = await pumpTwoPlans(
+        tester,
+        profiles: const [Profile(id: 70, autoUpdateDuration: Duration.zero)],
+      );
+      expect(
+        find.text('Not synced yet. Refresh plans to use it.'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('LoxCloud #8'));
+      await tester.pumpAndSettle();
+
+      expect(container.read(currentProfileIdProvider), isNull);
+      expect(find.byType(SelectionCheck), findsNothing);
     });
   });
 

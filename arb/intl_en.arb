@@ -1838,6 +1838,8 @@
   "loxRefreshPlans": "Refresh plans",
   "loxRefreshing": "Refreshing…",
   "loxBuyPlan": "Top up / buy a plan",
+  "loxManageOrders": "Manage orders",
+  "loxPlanNotSynced": "Not synced yet. Refresh plans to use it.",
   "loxStatusActive": "Active",
   "loxStatusCancelled": "Cancelled",
   "loxStatusExpired": "Expired",

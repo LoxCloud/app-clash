@@ -5484,6 +5484,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get loxBuyPlan => '충전 / 요금제 구매';
 
   @override
+  String get loxManageOrders => '주문 관리';
+
+  @override
+  String get loxPlanNotSynced => '아직 동기화되지 않았습니다. 요금제를 새로 고치면 사용할 수 있습니다.';
+
+  @override
   String get loxStatusActive => '사용 중';
 
   @override

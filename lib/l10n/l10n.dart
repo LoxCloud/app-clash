@@ -9909,6 +9909,18 @@ abstract class AppLocalizations {
   /// **'Top up / buy a plan'**
   String get loxBuyPlan;
 
+  /// No description provided for @loxManageOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage orders'**
+  String get loxManageOrders;
+
+  /// No description provided for @loxPlanNotSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Not synced yet. Refresh plans to use it.'**
+  String get loxPlanNotSynced;
+
   /// No description provided for @loxStatusActive.
   ///
   /// In en, this message translates to:

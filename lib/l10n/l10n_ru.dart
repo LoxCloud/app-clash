@@ -5658,6 +5658,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get loxBuyPlan => 'Пополнить / купить тариф';
 
   @override
+  String get loxManageOrders => 'Управление заказами';
+
+  @override
+  String get loxPlanNotSynced =>
+      'Ещё не синхронизирован. Обновите тарифы, чтобы использовать его.';
+
+  @override
   String get loxStatusActive => 'Активен';
 
   @override

@@ -1633,6 +1633,8 @@
   "loxRefreshPlans": "プランを再読み込み",
   "loxRefreshing": "更新中…",
   "loxBuyPlan": "チャージ / プランを購入",
+  "loxManageOrders": "注文を管理",
+  "loxPlanNotSynced": "まだ同期されていません。プランを再読み込みすると使えます。",
   "loxStatusActive": "利用中",
   "loxStatusCancelled": "キャンセル済み",
   "loxStatusExpired": "期限切れ",

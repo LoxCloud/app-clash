@@ -1633,6 +1633,8 @@
   "loxRefreshPlans": "요금제 새로 고침",
   "loxRefreshing": "새로 고치는 중…",
   "loxBuyPlan": "충전 / 요금제 구매",
+  "loxManageOrders": "주문 관리",
+  "loxPlanNotSynced": "아직 동기화되지 않았습니다. 요금제를 새로 고치면 사용할 수 있습니다.",
   "loxStatusActive": "사용 중",
   "loxStatusCancelled": "취소됨",
   "loxStatusExpired": "만료됨",
