@@ -5659,4 +5659,147 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get loxRequestFailed => '문제가 발생했습니다. 나중에 다시 시도하세요.';
+
+  @override
+  String get loxTicketOpen => '접수됨';
+
+  @override
+  String get loxTicketClosed => '종료됨';
+
+  @override
+  String get loxTicketInProgress => '처리 중';
+
+  @override
+  String get loxTicketReplied => '답변됨';
+
+  @override
+  String get loxTicketYou => '나';
+
+  @override
+  String get loxTicketSupport => '고객 지원';
+
+  @override
+  String get loxNoTickets => '아직 문의가 없습니다';
+
+  @override
+  String get loxNoTicketsTip => '도움이 필요할 때 새로 만드세요.';
+
+  @override
+  String get loxNewTicket => '새 문의';
+
+  @override
+  String get loxTicketSubject => '제목';
+
+  @override
+  String get loxTicketDescription => '문제 설명';
+
+  @override
+  String get loxTicketSent => '문의가 등록되었습니다.';
+
+  @override
+  String get loxSendUnconfirmed =>
+      '서버 응답을 받지 못했습니다. 이미 전송되었을 수 있으니 다시 보내기 전에 문의를 확인하세요.';
+
+  @override
+  String get loxReplyHint => '답글 입력';
+
+  @override
+  String get loxCloseTicket => '문의 종료';
+
+  @override
+  String get loxReopenTicket => '문의 다시 열기';
+
+  @override
+  String get loxAttachDiagnostics => '진단 정보 첨부';
+
+  @override
+  String get loxAttachDiagnosticsTip =>
+      '여기에 표시된 텍스트만 첨부됩니다. 주문 번호 외에 계정, 구독 링크, 노드, 방문한 사이트는 포함되지 않습니다.';
+
+  @override
+  String get loxDiagnostics => '연결 진단';
+
+  @override
+  String get loxDiagnosticsRunning => '확인하는 중…';
+
+  @override
+  String get loxRunAgain => '다시 확인';
+
+  @override
+  String get loxReport => '보고서';
+
+  @override
+  String get loxReportTip =>
+      '주문 번호 외에 계정, 구독 링크, 노드, 방문한 사이트는 포함되지 않습니다. 직접 보내기 전에는 전송되지 않습니다.';
+
+  @override
+  String get loxCheckService => 'LoxCloud 서비스';
+
+  @override
+  String get loxCheckCore => '코어';
+
+  @override
+  String get loxCheckPlan => '요금제';
+
+  @override
+  String get loxCheckConnection => '프록시를 통한 연결';
+
+  @override
+  String get loxCheckPassed => '정상';
+
+  @override
+  String get loxCheckSkipped => '확인 안 함: 사용 중이 아닙니다.';
+
+  @override
+  String get loxAdviceService => '연결할 수 없습니다. 이 기기의 네트워크를 확인하세요.';
+
+  @override
+  String get loxAdviceCore => '실행 중이 아닙니다. 앱을 다시 시작하세요.';
+
+  @override
+  String get loxAdvicePlan => '현재 사용할 수 있는 요금제가 없습니다. 요금제 페이지를 확인하세요.';
+
+  @override
+  String get loxAdviceConnection => '현재 서버가 응답하지 않습니다. 다른 서버를 선택하세요.';
+
+  @override
+  String get loxPlanName => '요금제 이름';
+
+  @override
+  String get loxPlanRenamed => '요금제 이름을 변경했습니다.';
+
+  @override
+  String get loxAskAboutPlan => '이 요금제 문의하기';
+
+  @override
+  String get loxRequestTrend => '요청 추이';
+
+  @override
+  String get loxRequestTrendTip => '모든 기기에서 이 요금제로 보낸 요청 수입니다. 트래픽 양이 아닙니다.';
+
+  @override
+  String loxRequestCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '요청 $count회',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get loxLastDay => '24시간';
+
+  @override
+  String loxLastDays(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count일',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get loxTopNodes => '가장 많이 사용한 노드';
 }

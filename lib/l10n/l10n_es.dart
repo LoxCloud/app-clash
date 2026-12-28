@@ -5888,4 +5888,153 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get loxRequestFailed => 'Algo salió mal. Inténtalo más tarde.';
+
+  @override
+  String get loxTicketOpen => 'Abierto';
+
+  @override
+  String get loxTicketClosed => 'Cerrado';
+
+  @override
+  String get loxTicketInProgress => 'En curso';
+
+  @override
+  String get loxTicketReplied => 'Respondido';
+
+  @override
+  String get loxTicketYou => 'Tú';
+
+  @override
+  String get loxTicketSupport => 'Soporte';
+
+  @override
+  String get loxNoTickets => 'Aún no hay tickets';
+
+  @override
+  String get loxNoTicketsTip => 'Crea uno cuando necesites ayuda.';
+
+  @override
+  String get loxNewTicket => 'Nuevo ticket';
+
+  @override
+  String get loxTicketSubject => 'Asunto';
+
+  @override
+  String get loxTicketDescription => 'Describe el problema';
+
+  @override
+  String get loxTicketSent => 'Ticket creado.';
+
+  @override
+  String get loxSendUnconfirmed =>
+      'Se perdió la respuesta del servidor y puede que ya se haya enviado. Revisa tus tickets antes de volver a enviarlo.';
+
+  @override
+  String get loxReplyHint => 'Escribe una respuesta';
+
+  @override
+  String get loxCloseTicket => 'Cerrar ticket';
+
+  @override
+  String get loxReopenTicket => 'Reabrir ticket';
+
+  @override
+  String get loxAttachDiagnostics => 'Adjuntar diagnóstico';
+
+  @override
+  String get loxAttachDiagnosticsTip =>
+      'Solo se adjunta el texto que se muestra aquí. Salvo el número de pedido, no incluye la cuenta, el enlace de suscripción, los nodos ni los sitios visitados.';
+
+  @override
+  String get loxDiagnostics => 'Diagnóstico de conexión';
+
+  @override
+  String get loxDiagnosticsRunning => 'Realizando las comprobaciones…';
+
+  @override
+  String get loxRunAgain => 'Volver a comprobar';
+
+  @override
+  String get loxReport => 'Informe';
+
+  @override
+  String get loxReportTip =>
+      'Salvo el número de pedido, no incluye la cuenta, el enlace de suscripción, los nodos ni los sitios visitados. No se envía nada hasta que tú lo hagas.';
+
+  @override
+  String get loxCheckService => 'Servicio LoxCloud';
+
+  @override
+  String get loxCheckCore => 'Núcleo';
+
+  @override
+  String get loxCheckPlan => 'Plan';
+
+  @override
+  String get loxCheckConnection => 'Conexión a través del proxy';
+
+  @override
+  String get loxCheckPassed => 'Funciona';
+
+  @override
+  String get loxCheckSkipped => 'Sin comprobar: no está en uso.';
+
+  @override
+  String get loxAdviceService =>
+      'No se pudo acceder. Comprueba la red de este dispositivo.';
+
+  @override
+  String get loxAdviceCore => 'No se está ejecutando. Reinicia la aplicación.';
+
+  @override
+  String get loxAdvicePlan =>
+      'No hay ningún plan disponible ahora. Consulta la página de planes.';
+
+  @override
+  String get loxAdviceConnection =>
+      'El servidor actual no responde. Elige otro.';
+
+  @override
+  String get loxPlanName => 'Nombre del plan';
+
+  @override
+  String get loxPlanRenamed => 'Plan renombrado.';
+
+  @override
+  String get loxAskAboutPlan => 'Preguntar sobre este plan';
+
+  @override
+  String get loxRequestTrend => 'Tendencia de solicitudes';
+
+  @override
+  String get loxRequestTrendTip =>
+      'Cuenta las solicitudes de este plan en todos los dispositivos. No mide el tráfico.';
+
+  @override
+  String loxRequestCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count solicitudes',
+      one: '1 solicitud',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get loxLastDay => '24 horas';
+
+  @override
+  String loxLastDays(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count días',
+      one: '1 día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get loxTopNodes => 'Nodos más usados';
 }

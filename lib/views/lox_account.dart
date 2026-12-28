@@ -9,8 +9,10 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app_settings.dart';
+import 'lox_diagnostics.dart';
 import 'lox_messages.dart';
 import 'lox_news.dart';
+import 'lox_tickets.dart';
 
 /// The account tab: signing in, the account itself and the app's settings.
 class LoxAccountView extends ConsumerStatefulWidget {
@@ -128,8 +130,7 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
             _buildLoadingAccount(context, loading: _busy || restoring)
           else
             _buildLogin(context),
-          if (ref.watch(loxConfigProvider).allows('ticket'))
-            const _SupportSection(),
+          const _SupportSection(),
           const AppSettingsSection(),
           const AppInfoSection(),
         ],
@@ -276,15 +277,30 @@ class _SupportSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.appLocalizations;
     final web = ref.watch(loxWebBaseUrlProvider);
+    final loggedIn = ref.watch(loxAccountProvider).loggedIn;
     return generateSection(
       items: [
-        ListItem(
-          leading: const GlyphIcon(AppGlyphs.info),
-          title: Text(context.appLocalizations.loxSupportTickets),
-          trailing: const GlyphIcon(AppGlyphs.openExternal),
-          onTap: () =>
-              dialogs.openUrl(LoxWebPage.tickets.resolve(web).toString()),
+        if (ref.watch(loxConfigProvider).allows('ticket'))
+          if (loggedIn)
+            ListItem.open(
+              leading: const GlyphIcon(AppGlyphs.compose),
+              title: Text(l10n.loxSupportTickets),
+              builder: (_) => const LoxTicketsView(),
+            )
+          else
+            ListItem(
+              leading: const GlyphIcon(AppGlyphs.compose),
+              title: Text(l10n.loxSupportTickets),
+              trailing: const GlyphIcon(AppGlyphs.openExternal),
+              onTap: () =>
+                  dialogs.openUrl(LoxWebPage.tickets.resolve(web).toString()),
+            ),
+        ListItem.open(
+          leading: const GlyphIcon(AppGlyphs.radar),
+          title: Text(l10n.loxDiagnostics),
+          builder: (_) => const LoxDiagnosticsView(),
         ),
       ],
     );

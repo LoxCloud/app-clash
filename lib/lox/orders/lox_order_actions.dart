@@ -23,6 +23,13 @@ class LoxOrderActions {
     'resetUuid': resetCredentials,
   });
 
+  /// The backend refuses an empty [name].
+  Future<LoxChangeOutcome> rename(String orderId, String name) => _change(
+    'ProxyOrderService',
+    'UpdateProxyOrderComment',
+    {'orderId': orderId, 'comment': name},
+  );
+
   Future<LoxChangeOutcome> _change(
     String service,
     String method,

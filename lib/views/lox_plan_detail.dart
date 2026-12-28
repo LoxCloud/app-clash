@@ -7,7 +7,9 @@ import 'package:fl_clash/ui/ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'lox_request_stats.dart';
 import 'lox_rows.dart';
+import 'lox_tickets.dart';
 
 String loxOrderName(LoxOrder order) =>
     order.label.isEmpty ? 'LoxCloud #${order.id}' : order.label;
@@ -84,6 +86,22 @@ class LoxPlanDetailView extends ConsumerWidget {
 
   final String orderId;
 
+  Future<void> _rename(WidgetRef ref, LoxOrder order, String? value) async {
+    final name = value?.trim() ?? '';
+    if (name.isEmpty || name == loxOrderName(order)) return;
+    try {
+      final outcome = await ref
+          .read(loxOrderActionsProvider)
+          .rename(order.id, name);
+      showLoxChangeOutcome(
+        outcome,
+        done: currentAppLocalizations.loxPlanRenamed,
+      );
+    } on LoxRpcException catch (error) {
+      dialogs.showBanner(loxErrorText(error), level: BannerLevel.error);
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.appLocalizations;
@@ -114,6 +132,28 @@ class LoxPlanDetailView extends ConsumerWidget {
                 alignment: ListRowAlignment.top,
                 subtitle: LoxPlanFigures(order: order),
               ),
+              ListItem.input(
+                title: Text(l10n.loxPlanName),
+                subtitle: Text(loxOrderName(order)),
+                dialogTitle: l10n.loxPlanName,
+                value: loxOrderName(order),
+                maxLength: TextInputLimits.name,
+                validator: (value) => (value ?? '').trim().isEmpty
+                    ? l10n.emptyTip(l10n.loxPlanName)
+                    : null,
+                onChanged: (value) => unawaited(_rename(ref, order, value)),
+              ),
+              ListItem.open(
+                title: Text(l10n.loxRequestTrend),
+                builder: (_) => LoxRequestStatsView(orderId: orderId),
+              ),
+              if (ref.watch(loxConfigProvider).allows('ticket'))
+                ListItem(
+                  title: Text(l10n.loxAskAboutPlan),
+                  onTap: () => unawaited(
+                    showLoxTicketForm(context, subject: '#$orderId '),
+                  ),
+                ),
               ListItem(
                 title: Text(l10n.loxOpenInPanel),
                 trailing: const GlyphIcon(AppGlyphs.openExternal),
