@@ -214,7 +214,7 @@ void main() {
       );
     });
 
-    testWidgets('does not repeat past plans when nothing is live', (
+    testWidgets('lists the past plans to renew when nothing is live', (
       tester,
     ) async {
       await pumpLoxPage(
@@ -227,11 +227,9 @@ void main() {
         clock: () => _now,
       );
 
-      // "Renew your plan" already says it; a second list of the same orders
-      // would read as a different problem.
       expect(find.text('Renew your plan'), findsOneWidget);
-      expect(find.text('Past plans'), findsNothing);
-      expect(find.text('LoxCloud #9'), findsNothing);
+      expect(find.text('Past plans'), findsOneWidget);
+      expect(find.text('LoxCloud #9'), findsOneWidget);
     });
   });
 

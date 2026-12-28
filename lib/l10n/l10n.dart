@@ -9840,7 +9840,7 @@ abstract class AppLocalizations {
   /// No description provided for @loxNoPlanTip.
   ///
   /// In en, this message translates to:
-  /// **'Get a plan on the LoxCloud panel.'**
+  /// **'Choose a plan to get started.'**
   String get loxNoPlanTip;
 
   /// No description provided for @loxRenewPlan.
@@ -9852,7 +9852,7 @@ abstract class AppLocalizations {
   /// No description provided for @loxRenewPlanTip.
   ///
   /// In en, this message translates to:
-  /// **'You have no plan in use.'**
+  /// **'You have no plan in use. Renew a past plan or buy a new one.'**
   String get loxRenewPlanTip;
 
   /// No description provided for @loxRefreshPlans.
@@ -10478,6 +10478,330 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Most used nodes'**
   String get loxTopNodes;
+
+  /// No description provided for @loxStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy a plan'**
+  String get loxStore;
+
+  /// No description provided for @loxNoOffers.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is available right now.'**
+  String get loxNoOffers;
+
+  /// No description provided for @loxTopUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Top up'**
+  String get loxTopUp;
+
+  /// No description provided for @loxTopUpInPanel.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans are paid for from your balance. Topping up opens the web panel.'**
+  String get loxTopUpInPanel;
+
+  /// No description provided for @loxTrafficPerMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} GB per month'**
+  String loxTrafficPerMonth(Object count);
+
+  /// No description provided for @loxPriceFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'from {price}'**
+  String loxPriceFrom(Object price);
+
+  /// No description provided for @loxPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get loxPeriod;
+
+  /// No description provided for @loxMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 month} other{{count} months}}'**
+  String loxMonths(num count);
+
+  /// No description provided for @loxDiscountTip.
+  ///
+  /// In en, this message translates to:
+  /// **'If your account has a discount, it is taken off when you pay.'**
+  String get loxDiscountTip;
+
+  /// No description provided for @loxBuy.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy'**
+  String get loxBuy;
+
+  /// No description provided for @loxBuyConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy {plan} for {period}? Up to {price} is taken from your balance at once.'**
+  String loxBuyConfirm(Object plan, Object period, Object price);
+
+  /// No description provided for @loxBought.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan bought.'**
+  String get loxBought;
+
+  /// No description provided for @loxBalanceTooLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Your balance is too low. Top up first.'**
+  String get loxBalanceTooLow;
+
+  /// No description provided for @loxPaymentUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'The server’s answer was lost, so you may already have been charged. Check your balance and plans before you pay again.'**
+  String get loxPaymentUnconfirmed;
+
+  /// No description provided for @loxRenew.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew'**
+  String get loxRenew;
+
+  /// No description provided for @loxRenewConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {price} from your balance to add {period}?'**
+  String loxRenewConfirm(Object price, Object period);
+
+  /// No description provided for @loxRenewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan renewed.'**
+  String get loxRenewed;
+
+  /// No description provided for @loxRenewEarly.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew early'**
+  String get loxRenewEarly;
+
+  /// No description provided for @loxRenewEarlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts this month’s traffic over now'**
+  String get loxRenewEarlyHint;
+
+  /// No description provided for @loxRenewEarlyTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Your traffic starts over at once, and the days already used of this cycle are taken off, so the plan gets {count} more days.'**
+  String loxRenewEarlyTip(Object count);
+
+  /// No description provided for @loxRenewEarlyConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {price} from your balance? Your traffic starts over at once and the plan gets {count} more days.'**
+  String loxRenewEarlyConfirm(Object price, Object count);
+
+  /// No description provided for @loxUpgrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade'**
+  String get loxUpgrade;
+
+  /// No description provided for @loxUpgradeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Free, but halves the time left'**
+  String get loxUpgradeHint;
+
+  /// No description provided for @loxUpgradeTip.
+  ///
+  /// In en, this message translates to:
+  /// **'An upgrade is free and takes effect at once. It halves the time left and cannot be undone. Used traffic stays counted, and later renewals cost the new plan’s price.'**
+  String get loxUpgradeTip;
+
+  /// No description provided for @loxUpgradeConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to {plan}? The time left is halved, and this cannot be undone.'**
+  String loxUpgradeConfirm(Object plan);
+
+  /// No description provided for @loxUpgradeUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'The server’s answer was lost. Check the result: this never halves the time twice.'**
+  String get loxUpgradeUnconfirmed;
+
+  /// No description provided for @loxUpgradeCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the result'**
+  String get loxUpgradeCheck;
+
+  /// No description provided for @loxUpgraded.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan upgraded.'**
+  String get loxUpgraded;
+
+  /// No description provided for @loxChooseAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another plan'**
+  String get loxChooseAnother;
+
+  /// No description provided for @loxExpiryNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires now on'**
+  String get loxExpiryNow;
+
+  /// No description provided for @loxExpiryAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires after the upgrade on'**
+  String get loxExpiryAfter;
+
+  /// No description provided for @loxSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Account security'**
+  String get loxSecurity;
+
+  /// No description provided for @loxChangePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get loxChangePassword;
+
+  /// No description provided for @loxCurrentPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get loxCurrentPassword;
+
+  /// No description provided for @loxNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get loxNewPassword;
+
+  /// No description provided for @loxRepeatPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat new password'**
+  String get loxRepeatPassword;
+
+  /// No description provided for @loxPasswordTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least {count} characters.'**
+  String loxPasswordTooShort(Object count);
+
+  /// No description provided for @loxPasswordMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The new passwords do not match.'**
+  String get loxPasswordMismatch;
+
+  /// No description provided for @loxPasswordTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Devices that are signed in stay signed in. Sign them out separately if someone else may have access.'**
+  String get loxPasswordTip;
+
+  /// No description provided for @loxPasswordChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed.'**
+  String get loxPasswordChanged;
+
+  /// No description provided for @loxPasswordUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'The server’s answer was lost. Your password may already be the new one.'**
+  String get loxPasswordUnconfirmed;
+
+  /// No description provided for @loxWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'The current password is incorrect.'**
+  String get loxWrongPassword;
+
+  /// No description provided for @loxTurnOnTwoFactor.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on two-factor authentication'**
+  String get loxTurnOnTwoFactor;
+
+  /// No description provided for @loxTurnOffTwoFactor.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off two-factor authentication'**
+  String get loxTurnOffTwoFactor;
+
+  /// No description provided for @loxTwoFactorKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup key'**
+  String get loxTwoFactorKey;
+
+  /// No description provided for @loxTwoFactorTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the code with an authenticator app, or copy the key into it. Then enter the 6-digit code it shows.'**
+  String get loxTwoFactorTip;
+
+  /// No description provided for @loxTwoFactorOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-factor authentication is on.'**
+  String get loxTwoFactorOn;
+
+  /// No description provided for @loxBackupCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup codes'**
+  String get loxBackupCodes;
+
+  /// No description provided for @loxBackupCodesTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Save them somewhere safe. They are shown only now.'**
+  String get loxBackupCodesTip;
+
+  /// No description provided for @loxSignOutOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out other devices'**
+  String get loxSignOutOthers;
+
+  /// No description provided for @loxSignOutOthersConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Every other device has to sign in again. One in use now can keep access for up to 24 hours.'**
+  String get loxSignOutOthersConfirm;
+
+  /// No description provided for @loxSignedOutOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions ended: {count}'**
+  String loxSignedOutOthers(Object count);
+
+  /// No description provided for @loxRecentLogins.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent sign-ins'**
+  String get loxRecentLogins;
+
+  /// No description provided for @loxUnknownDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown device'**
+  String get loxUnknownDevice;
 }
 
 class _AppLocalizationsDelegate

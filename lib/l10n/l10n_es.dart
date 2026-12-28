@@ -5668,13 +5668,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get loxNoPlan => 'Aún no tienes un plan';
 
   @override
-  String get loxNoPlanTip => 'Consigue un plan en el panel de LoxCloud.';
+  String get loxNoPlanTip => 'Elige un plan para empezar.';
 
   @override
   String get loxRenewPlan => 'Renueva tu plan';
 
   @override
-  String get loxRenewPlanTip => 'No tienes ningún plan activo.';
+  String get loxRenewPlanTip =>
+      'No tienes ningún plan activo. Renueva uno anterior o compra uno nuevo.';
 
   @override
   String get loxRefreshPlans => 'Actualizar planes';
@@ -6037,4 +6038,203 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get loxTopNodes => 'Nodos más usados';
+
+  @override
+  String get loxStore => 'Comprar un plan';
+
+  @override
+  String get loxNoOffers => 'No hay nada disponible ahora.';
+
+  @override
+  String get loxTopUp => 'Recargar';
+
+  @override
+  String get loxTopUpInPanel =>
+      'Los planes se pagan con tu saldo. La recarga se abre en el panel web.';
+
+  @override
+  String loxTrafficPerMonth(Object count) {
+    return '$count GB al mes';
+  }
+
+  @override
+  String loxPriceFrom(Object price) {
+    return 'desde $price';
+  }
+
+  @override
+  String get loxPeriod => 'Duración';
+
+  @override
+  String loxMonths(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count meses',
+      one: '1 mes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get loxDiscountTip =>
+      'Si tu cuenta tiene un descuento, se aplica al pagar.';
+
+  @override
+  String get loxBuy => 'Comprar';
+
+  @override
+  String loxBuyConfirm(Object plan, Object period, Object price) {
+    return '¿Comprar $plan por $period? Se descontarán de inmediato hasta $price de tu saldo.';
+  }
+
+  @override
+  String get loxBought => 'Plan comprado.';
+
+  @override
+  String get loxBalanceTooLow => 'Tu saldo es insuficiente. Recarga primero.';
+
+  @override
+  String get loxPaymentUnconfirmed =>
+      'Se perdió la respuesta del servidor y puede que ya se te haya cobrado. Comprueba tu saldo y tus planes antes de volver a pagar.';
+
+  @override
+  String get loxRenew => 'Renovar';
+
+  @override
+  String loxRenewConfirm(Object price, Object period) {
+    return '¿Pagar $price de tu saldo para añadir $period?';
+  }
+
+  @override
+  String get loxRenewed => 'Plan renovado.';
+
+  @override
+  String get loxRenewEarly => 'Renovar por adelantado';
+
+  @override
+  String get loxRenewEarlyHint => 'Reinicia ahora el tráfico de este mes';
+
+  @override
+  String loxRenewEarlyTip(Object count) {
+    return 'Tu tráfico se reinicia de inmediato y se descuentan los días ya usados de este ciclo, así que el plan gana $count días.';
+  }
+
+  @override
+  String loxRenewEarlyConfirm(Object price, Object count) {
+    return '¿Pagar $price de tu saldo? Tu tráfico se reinicia de inmediato y el plan gana $count días.';
+  }
+
+  @override
+  String get loxUpgrade => 'Mejorar plan';
+
+  @override
+  String get loxUpgradeHint =>
+      'Gratis, pero reduce a la mitad el tiempo restante';
+
+  @override
+  String get loxUpgradeTip =>
+      'La mejora es gratis e inmediata. Reduce a la mitad el tiempo restante y no se puede deshacer. El tráfico usado se mantiene y las próximas renovaciones cuestan el precio del plan nuevo.';
+
+  @override
+  String loxUpgradeConfirm(Object plan) {
+    return '¿Cambiar a $plan? El tiempo restante se reduce a la mitad y no se puede deshacer.';
+  }
+
+  @override
+  String get loxUpgradeUnconfirmed =>
+      'Se perdió la respuesta del servidor. Comprueba el resultado: el tiempo nunca se reduce dos veces.';
+
+  @override
+  String get loxUpgradeCheck => 'Comprobar el resultado';
+
+  @override
+  String get loxUpgraded => 'Plan mejorado.';
+
+  @override
+  String get loxChooseAnother => 'Elegir otro plan';
+
+  @override
+  String get loxExpiryNow => 'Vencimiento actual';
+
+  @override
+  String get loxExpiryAfter => 'Vencimiento tras la mejora (estimado)';
+
+  @override
+  String get loxSecurity => 'Seguridad de la cuenta';
+
+  @override
+  String get loxChangePassword => 'Cambiar contraseña';
+
+  @override
+  String get loxCurrentPassword => 'Contraseña actual';
+
+  @override
+  String get loxNewPassword => 'Contraseña nueva';
+
+  @override
+  String get loxRepeatPassword => 'Repetir contraseña nueva';
+
+  @override
+  String loxPasswordTooShort(Object count) {
+    return 'Usa al menos $count caracteres.';
+  }
+
+  @override
+  String get loxPasswordMismatch => 'Las contraseñas nuevas no coinciden.';
+
+  @override
+  String get loxPasswordTip =>
+      'Los dispositivos con sesión iniciada la mantienen. Ciérralas aparte si alguien más puede tener acceso.';
+
+  @override
+  String get loxPasswordChanged => 'Contraseña cambiada.';
+
+  @override
+  String get loxPasswordUnconfirmed =>
+      'Se perdió la respuesta del servidor. Puede que tu contraseña ya sea la nueva.';
+
+  @override
+  String get loxWrongPassword => 'La contraseña actual es incorrecta.';
+
+  @override
+  String get loxTurnOnTwoFactor => 'Activar la autenticación en dos pasos';
+
+  @override
+  String get loxTurnOffTwoFactor => 'Desactivar la autenticación en dos pasos';
+
+  @override
+  String get loxTwoFactorKey => 'Clave de configuración';
+
+  @override
+  String get loxTwoFactorTip =>
+      'Escanea el código con una aplicación de autenticación o copia la clave en ella. Luego introduce el código de 6 dígitos que muestra.';
+
+  @override
+  String get loxTwoFactorOn => 'La autenticación en dos pasos está activada.';
+
+  @override
+  String get loxBackupCodes => 'Códigos de respaldo';
+
+  @override
+  String get loxBackupCodesTip =>
+      'Guárdalos en un lugar seguro. Solo se muestran ahora.';
+
+  @override
+  String get loxSignOutOthers => 'Cerrar sesión en otros dispositivos';
+
+  @override
+  String get loxSignOutOthersConfirm =>
+      'Los demás dispositivos tendrán que iniciar sesión de nuevo. Uno en uso puede mantener el acceso hasta 24 horas.';
+
+  @override
+  String loxSignedOutOthers(Object count) {
+    return 'Sesiones cerradas: $count';
+  }
+
+  @override
+  String get loxRecentLogins => 'Inicios de sesión recientes';
+
+  @override
+  String get loxUnknownDevice => 'Dispositivo desconocido';
 }

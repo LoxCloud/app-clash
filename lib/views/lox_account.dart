@@ -12,6 +12,7 @@ import 'app_settings.dart';
 import 'lox_diagnostics.dart';
 import 'lox_messages.dart';
 import 'lox_news.dart';
+import 'lox_security.dart';
 import 'lox_tickets.dart';
 
 /// The account tab: signing in, the account itself and the app's settings.
@@ -235,10 +236,17 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
         ListItem(title: Text(user.displayName), subtitle: Text(user.email)),
         const _MessagesItem(),
         if (user.money case final money?)
-          ListItem(title: Text(l10n.loxBalance), subtitle: Text('$money')),
-        ListItem(
-          title: Text(l10n.loxTwoFactor),
-          subtitle: Text(user.is2faEnabled ? l10n.loxOn : l10n.loxOff),
+          ListItem(
+            title: Text(l10n.loxBalance),
+            subtitle: Text(loxMoney(money)),
+          ),
+        ListItem.open(
+          title: Text(l10n.loxSecurity),
+          subtitle: Text(
+            '${l10n.loxTwoFactor} · '
+            '${user.is2faEnabled ? l10n.loxOn : l10n.loxOff}',
+          ),
+          builder: (_) => const LoxSecurityView(),
         ),
         ListItem(
           title: Text(l10n.loxEmailVerified),

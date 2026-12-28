@@ -5447,13 +5447,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get loxNoPlan => '아직 요금제가 없습니다';
 
   @override
-  String get loxNoPlanTip => 'LoxCloud 패널에서 요금제를 구매하세요.';
+  String get loxNoPlanTip => '요금제를 선택하여 시작하세요.';
 
   @override
   String get loxRenewPlan => '요금제 갱신';
 
   @override
-  String get loxRenewPlanTip => '사용 가능한 요금제가 없습니다.';
+  String get loxRenewPlanTip => '사용 중인 요금제가 없습니다. 이전 요금제를 갱신하거나 새로 구매하세요.';
 
   @override
   String get loxRefreshPlans => '요금제 새로 고침';
@@ -5802,4 +5802,198 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get loxTopNodes => '가장 많이 사용한 노드';
+
+  @override
+  String get loxStore => '요금제 구매';
+
+  @override
+  String get loxNoOffers => '현재 이용할 수 있는 항목이 없습니다.';
+
+  @override
+  String get loxTopUp => '충전';
+
+  @override
+  String get loxTopUpInPanel => '요금제는 잔액에서 결제됩니다. 충전은 웹 패널에서 진행합니다.';
+
+  @override
+  String loxTrafficPerMonth(Object count) {
+    return '월 ${count}GB';
+  }
+
+  @override
+  String loxPriceFrom(Object price) {
+    return '$price부터';
+  }
+
+  @override
+  String get loxPeriod => '기간';
+
+  @override
+  String loxMonths(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count개월',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get loxDiscountTip => '계정에 할인이 있으면 결제할 때 적용됩니다.';
+
+  @override
+  String get loxBuy => '구매';
+
+  @override
+  String loxBuyConfirm(Object plan, Object period, Object price) {
+    return '$plan($period)을(를) 구매할까요? 잔액에서 최대 $price이(가) 즉시 차감됩니다.';
+  }
+
+  @override
+  String get loxBought => '요금제를 구매했습니다.';
+
+  @override
+  String get loxBalanceTooLow => '잔액이 부족합니다. 먼저 충전하세요.';
+
+  @override
+  String get loxPaymentUnconfirmed =>
+      '서버 응답을 받지 못했습니다. 이미 결제되었을 수 있으니 다시 결제하기 전에 잔액과 요금제를 확인하세요.';
+
+  @override
+  String get loxRenew => '갱신';
+
+  @override
+  String loxRenewConfirm(Object price, Object period) {
+    return '잔액에서 $price을(를) 결제하고 $period 연장할까요?';
+  }
+
+  @override
+  String get loxRenewed => '요금제를 갱신했습니다.';
+
+  @override
+  String get loxRenewEarly => '조기 갱신';
+
+  @override
+  String get loxRenewEarlyHint => '이번 달 트래픽을 지금 초기화';
+
+  @override
+  String loxRenewEarlyTip(Object count) {
+    return '트래픽이 즉시 초기화되고 이번 주기에 지난 일수가 차감되어 유효 기간이 $count일 늘어납니다.';
+  }
+
+  @override
+  String loxRenewEarlyConfirm(Object price, Object count) {
+    return '잔액에서 $price을(를) 결제할까요? 트래픽이 즉시 초기화되고 유효 기간이 $count일 늘어납니다.';
+  }
+
+  @override
+  String get loxUpgrade => '업그레이드';
+
+  @override
+  String get loxUpgradeHint => '무료지만 남은 기간이 절반으로 줄어듭니다';
+
+  @override
+  String get loxUpgradeTip =>
+      '업그레이드는 무료이며 즉시 적용됩니다. 남은 기간이 절반으로 줄고 되돌릴 수 없습니다. 사용한 트래픽은 유지되며 이후 갱신은 새 요금제 가격으로 진행됩니다.';
+
+  @override
+  String loxUpgradeConfirm(Object plan) {
+    return '$plan(으)로 업그레이드할까요? 남은 기간이 절반으로 줄며 되돌릴 수 없습니다.';
+  }
+
+  @override
+  String get loxUpgradeUnconfirmed =>
+      '서버 응답을 받지 못했습니다. 결과를 확인하세요. 기간이 두 번 줄어들지는 않습니다.';
+
+  @override
+  String get loxUpgradeCheck => '결과 확인';
+
+  @override
+  String get loxUpgraded => '요금제를 업그레이드했습니다.';
+
+  @override
+  String get loxChooseAnother => '다른 요금제 선택';
+
+  @override
+  String get loxExpiryNow => '현재 만료일';
+
+  @override
+  String get loxExpiryAfter => '업그레이드 후 만료일(예상)';
+
+  @override
+  String get loxSecurity => '계정 보안';
+
+  @override
+  String get loxChangePassword => '비밀번호 변경';
+
+  @override
+  String get loxCurrentPassword => '현재 비밀번호';
+
+  @override
+  String get loxNewPassword => '새 비밀번호';
+
+  @override
+  String get loxRepeatPassword => '새 비밀번호 확인';
+
+  @override
+  String loxPasswordTooShort(Object count) {
+    return '$count자 이상 입력하세요.';
+  }
+
+  @override
+  String get loxPasswordMismatch => '새 비밀번호가 일치하지 않습니다.';
+
+  @override
+  String get loxPasswordTip =>
+      '로그인된 기기는 그대로 유지됩니다. 다른 사람이 접근할 수 있다면 따로 로그아웃하세요.';
+
+  @override
+  String get loxPasswordChanged => '비밀번호를 변경했습니다.';
+
+  @override
+  String get loxPasswordUnconfirmed =>
+      '서버 응답을 받지 못했습니다. 비밀번호가 이미 새 비밀번호로 변경되었을 수 있습니다.';
+
+  @override
+  String get loxWrongPassword => '현재 비밀번호가 올바르지 않습니다.';
+
+  @override
+  String get loxTurnOnTwoFactor => '2단계 인증 켜기';
+
+  @override
+  String get loxTurnOffTwoFactor => '2단계 인증 끄기';
+
+  @override
+  String get loxTwoFactorKey => '설정 키';
+
+  @override
+  String get loxTwoFactorTip =>
+      '인증 앱으로 코드를 스캔하거나 키를 복사해 입력한 다음, 표시된 6자리 코드를 입력하세요.';
+
+  @override
+  String get loxTwoFactorOn => '2단계 인증이 켜졌습니다.';
+
+  @override
+  String get loxBackupCodes => '백업 코드';
+
+  @override
+  String get loxBackupCodesTip => '안전한 곳에 보관하세요. 지금만 표시됩니다.';
+
+  @override
+  String get loxSignOutOthers => '다른 기기 로그아웃';
+
+  @override
+  String get loxSignOutOthersConfirm =>
+      '다른 모든 기기에서 다시 로그인해야 합니다. 사용 중인 기기는 최대 24시간 동안 접근할 수 있습니다.';
+
+  @override
+  String loxSignedOutOthers(Object count) {
+    return '종료된 세션: $count개';
+  }
+
+  @override
+  String get loxRecentLogins => '최근 로그인';
+
+  @override
+  String get loxUnknownDevice => '알 수 없는 기기';
 }

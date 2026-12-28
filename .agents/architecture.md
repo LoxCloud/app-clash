@@ -1063,6 +1063,11 @@ answer (`LoxChangeOutcome.unconfirmed`) from a refusal; a page never offers a lo
 order, and a ticket form shows the exact text before it is attached. The request trend counts requests, since the
 backend's per-order traffic history is declared but not served.
 
+Buying and renewing take the account's balance through `LoxOrderActions`; topping that balance up stays in the web
+panel. The backend cannot tell a repeated payment from a second one, so a page whose payment is unconfirmed offers no
+retry. An upgrade is the exception: its preview token carries it out once however often it is sent, so
+`LoxUpgradeView` keeps the token and sends it again to learn the result.
+
 ## Where A Route Opens
 
 On desktop each navigation destination has its own `Navigator` (`_NavigationPage` in `lib/pages/home.dart`). A mobile

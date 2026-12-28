@@ -38,7 +38,7 @@ Uri? parseWebBaseUrl(String? value) {
 
 /// The pages the account section links out to.
 enum LoxWebPage {
-  plans('/proxy/plan'),
+  billing('/billing'),
 
   /// The order list, where a plan is renewed.
   orders('/proxy/order'),

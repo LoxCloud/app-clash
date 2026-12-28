@@ -41,8 +41,12 @@ void main() {
 
       expect(find.text('Ada'), findsOneWidget);
       expect(find.text('a@b.test'), findsOneWidget);
-      expect(find.text('9.5'), findsOneWidget);
-      expect(find.text('On'), findsOneWidget, reason: '2FA is on');
+      expect(find.text('¥9.50'), findsOneWidget);
+      expect(
+        find.text('Two-factor authentication · On'),
+        findsOneWidget,
+        reason: '2FA is on',
+      );
       expect(find.text('Yes'), findsOneWidget, reason: 'the email is verified');
       expect(find.text('Sign out'), findsOneWidget);
     });
