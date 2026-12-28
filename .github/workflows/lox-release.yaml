@@ -176,6 +176,13 @@ jobs:
           sed "s/^version: .*/version: $VERSION/" pubspec.yaml >pubspec.yaml.tmp
           mv pubspec.yaml.tmp pubspec.yaml
 
+      - name: Free disk space for three ABIs and two Rust toolchains
+        if: matrix.platform == 'android'
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h /
+
       # Gradle signs with the debug key when keystore.jks is absent, but fails on
       # an empty one.
       - name: Set up Android signing
