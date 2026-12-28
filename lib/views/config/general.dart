@@ -53,55 +53,30 @@ class DelayTestTimeoutItem extends ConsumerWidget {
   }
 }
 
-/// The notification permission, asked for from the setting it belongs to
-/// rather than in front of every start. Its own row is where the answer is
-/// shown, so a refusal costs nothing but the notification.
-class NotificationPermissionItem extends ConsumerStatefulWidget {
+final _notificationPermissionProvider = FutureProvider.autoDispose<bool>(
+  (ref) =>
+      ref.read(systemActionProvider.notifier).isNotificationPermissionGranted(),
+);
+
+/// Shown only while the OS reports the permission missing.
+class NotificationPermissionItem extends ConsumerWidget {
   const NotificationPermissionItem({super.key});
 
-  @override
-  ConsumerState<NotificationPermissionItem> createState() =>
-      _NotificationPermissionItemState();
-}
-
-class _NotificationPermissionItemState
-    extends ConsumerState<NotificationPermissionItem> {
-  bool? _granted;
-
-  @override
-  void initState() {
-    super.initState();
-    unawaited(_refresh());
-  }
-
-  Future<void> _refresh() async {
-    final granted = await ref
-        .read(systemActionProvider.notifier)
-        .isNotificationPermissionGranted();
-    if (!mounted) return;
-    setState(() => _granted = granted);
-  }
-
-  Future<void> _request() async {
-    final granted = await ref
+  Future<void> _request(WidgetRef ref) async {
+    await ref
         .read(systemActionProvider.notifier)
         .requestNotificationPermission();
-    if (!mounted) return;
-    setState(() => _granted = granted);
+    if (ref.context.mounted) ref.invalidate(_notificationPermissionProvider);
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final appLocalizations = context.appLocalizations;
-    final granted = _granted;
-    if (granted == null || granted) {
-      return const SizedBox.shrink();
-    }
     return ListItem(
       title: Text(appLocalizations.notificationPermission),
       subtitle: Text(appLocalizations.notificationPermissionDesc),
       trailing: const GlyphIcon(AppGlyphs.openExternal),
-      onTap: () => unawaited(_request()),
+      onTap: () => unawaited(_request(ref)),
     );
   }
 }
@@ -320,7 +295,10 @@ ConfigToggleItem _appSettingToggle({
 class GeneralView extends ConsumerWidget {
   const GeneralView({super.key});
 
-  List<Widget> _startupItems(AppLocalizations appLocalizations) {
+  List<Widget> _startupItems(
+    AppLocalizations appLocalizations, {
+    required bool needsNotificationPermission,
+  }) {
     return [
       if (system.isDesktop || system.isAndroid)
         _appSettingToggle(
@@ -361,9 +339,7 @@ class GeneralView extends ConsumerWidget {
               state.copyWith(showNotificationStopAction: value),
         ),
       ],
-      // The row hides itself wherever the OS reports nothing missing, so it
-      // needs no platform guard of its own.
-      const NotificationPermissionItem(),
+      if (needsNotificationPermission) const NotificationPermissionItem(),
     ];
   }
 
@@ -483,7 +459,11 @@ class GeneralView extends ConsumerWidget {
         children: [
           generateSection(
             title: appLocalizations.startupAndBackground,
-            items: _startupItems(appLocalizations),
+            items: _startupItems(
+              appLocalizations,
+              needsNotificationPermission:
+                  ref.watch(_notificationPermissionProvider).value == false,
+            ),
             footer: appLocalizations.autoRunDesc,
           ),
           generateSection(

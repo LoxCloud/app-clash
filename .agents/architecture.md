@@ -1042,6 +1042,10 @@ watches; a page does not call `restore()` itself. The home page watches it throu
 the session with nothing in `bootstrap.dart`, and the sync that follows waits for `initProvider`, since the Core checks
 every new config.
 
+A launch opens on the account tab only when it has neither a stored session nor any profile; `openLoxSignInOnLaunch`
+decides that in `bootstrap.init`, reading the keystore without a request, and goes to the home page once someone signs in
+there. It only picks the tab: the destinations stay usable signed out, because a profile of one's own needs no account.
+
 `LoxPlanStrip` is the `header` of the home page's `DashboardView`, above the cards and outside what an edit arranges.
 `loxPlanStatusOf` decides what it says. The figures of the selected plan come from its profile's `subscriptionInfo`,
 which every refresh updates and which is there offline, not from the last bootstrap.
@@ -1051,13 +1055,6 @@ opens a dialog: maintenance and a required update are rows of the strip, any oth
 upstream self-update flow behind `loxUpdateChecker` stays off, because it downloads from the upstream repository.
 
 ## Where A Route Opens
-
-`HomePage` shows the account page alone until a session exists: `loxSignedInProvider` answers whether this install has
-one, read once in `bootstrap.init` from the keystore without a request (`LoxAuthRepository.peekStoredSession`), so a
-launch with nobody signed in lands on the sign-in form instead of the dashboard, and the dashboard comes back the
-moment a sign-in or a restored session arrives. A host that never ran the launch gate, as a widget test mounting a page
-on its own does, gets null and keeps the page it was asked for. The account page is still the tools list's LoxCloud row
-once signed in; the gate is not a second page, only what a launch without a session shows.
 
 On desktop each navigation destination has its own `Navigator` (`_NavigationPage` in `lib/pages/home.dart`). A mobile
 destination normally opens everything on the root navigator, `rootNavigatorKey` in `plugins/prism_ui/lib/navigator.dart`.
