@@ -54,7 +54,8 @@ flutter test --timeout=120s --concurrency=4
 
 推送前请把 hooks 恢复为提交里的默认值（`true`），发布构建需要它们。
 
-完整打包：`dart run tool/package.dart android`（或 `windows`、`macos`、`linux`），产物在 `dist/`。
+完整打包：`dart tool/package.dart android --allow-debug-signing`（`windows`、`macos`、`linux` 不带该参数），产物在
+`dist/`。该参数生成调试签名的测试包 `com.loxcloud.clash.dev`；不带时必须配齐正式签名，缺任何一项都会失败。
 
 ## 品牌与协议常量
 

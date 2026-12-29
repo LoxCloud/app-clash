@@ -22,26 +22,7 @@ void main() {
 
   String run(YamlMap job, String name) => step(job, name)['run'] as String;
 
-  String stepText(YamlMap step) {
-    final text = StringBuffer();
-    void walk(Object? node) {
-      switch (node) {
-        case String():
-          text.writeln(node);
-        case YamlMap():
-          for (final value in node.values) {
-            walk(value);
-          }
-        case YamlList():
-          for (final value in node) {
-            walk(value);
-          }
-      }
-    }
-
-    walk(step);
-    return text.toString();
-  }
+  String? action(YamlMap step) => (step['uses'] as String?)?.split('@').first;
 
   group('lox-release.yaml', () {
     test('is a workflow a tag or a hand start runs', () {
@@ -139,28 +120,75 @@ void main() {
       expect(run(job('build'), 'Package'), contains('tool/package.dart'));
     });
 
-    test('signs Android only when all four secrets are set', () {
-      final signing = run(job('build'), 'Set up Android signing');
+    ProcessResult sign(Directory temp, Map<String, String> secrets) {
+      Directory(p.join(temp.path, 'android/app')).createSync(recursive: true);
+      return Process.runSync(
+        'bash',
+        ['-c', run(job('build'), 'Set up Android signing')],
+        workingDirectory: temp.path,
+        environment: secrets,
+      );
+    }
 
-      for (final secret in [
-        'ANDROID_KEYSTORE_BASE64',
-        'ANDROID_KEY_ALIAS',
-        'ANDROID_STORE_PASSWORD',
-        'ANDROID_KEY_PASSWORD',
-      ]) {
+    const secrets = {
+      'KEYSTORE_BASE64': 'a2V5',
+      'SIGNING_KEY_ALIAS': 'alias',
+      'SIGNING_STORE_PASSWORD': 'store',
+      'SIGNING_KEY_PASSWORD': 'key',
+    };
+
+    test('fails the build when any Android signing secret is missing', () {
+      for (final name in secrets.keys) {
+        final temp = Directory.systemTemp.createTempSync('lox_signing');
+        addTearDown(() => temp.deleteSync(recursive: true));
+
+        final result = sign(temp, {...secrets, name: ''});
+
+        expect(result.exitCode, isNot(0), reason: name);
+        expect(result.stdout, contains('::error::no ANDROID_'));
         expect(
-          stepText(step(job('build'), 'Set up Android signing')),
-          contains(secret),
-          reason: '$secret is one of the four a release signs with',
+          File(p.join(temp.path, 'android/app/keystore.jks')).existsSync(),
+          isFalse,
         );
       }
-      // An empty keystore file makes Gradle fail, where a missing one falls back
-      // to the debug key; the gate has to run before the decode.
-      expect(signing, contains(r'if [[ -z "$KEYSTORE_BASE64"'));
+    });
+
+    test('writes the release key when all four secrets are set', () {
+      final temp = Directory.systemTemp.createTempSync('lox_signing');
+      addTearDown(() => temp.deleteSync(recursive: true));
+
+      expect(sign(temp, secrets).exitCode, 0);
       expect(
-        signing.indexOf(r'if [[ -z'),
-        lessThan(signing.indexOf('base64 --decode')),
-        reason: 'the four secrets are checked before anything is written',
+        File(p.join(temp.path, 'android/app/keystore.jks')).readAsStringSync(),
+        'key',
+      );
+      expect(
+        File(p.join(temp.path, 'android/local.properties')).readAsLinesSync(),
+        ['keyAlias=alias', 'storePassword=store', 'keyPassword=key'],
+      );
+    });
+
+    test('signs with the debug key only in a run started for it', () {
+      final input =
+          ((workflow()['on'] as YamlMap)['workflow_dispatch']
+                  as YamlMap)['inputs']['debug_signing']
+              as YamlMap;
+      final build = job('build');
+
+      expect(input['default'], isFalse);
+      for (final guarded in [
+        step(build, 'Set up Android signing')['if'],
+        build['environment'],
+      ]) {
+        expect(guarded, contains('!inputs.debug_signing'));
+      }
+      expect(
+        (step(build, 'Package')['env'] as YamlMap)['DEBUG_SIGNING'],
+        contains('inputs.debug_signing'),
+      );
+      expect(
+        run(build, 'Package'),
+        contains(r'if [[ "$DEBUG_SIGNING" == true ]]; then'),
       );
     });
 
@@ -210,7 +238,7 @@ void main() {
       ].join('\n').toLowerCase();
       final release = steps(
         job('publish'),
-      ).singleWhere((step) => step['uses'] == 'softprops/action-gh-release@v2');
+      ).singleWhere((step) => action(step) == 'softprops/action-gh-release');
 
       expect((release['with'] as YamlMap)['draft'].toString(), 'true');
       for (final upstream in [
@@ -231,7 +259,7 @@ void main() {
     test('opens a draft release for a tag alone', () {
       final release = steps(
         job('publish'),
-      ).singleWhere((step) => step['uses'] == 'softprops/action-gh-release@v2');
+      ).singleWhere((step) => action(step) == 'softprops/action-gh-release');
 
       expect(release['if'].toString(), contains('ref_type'));
       expect(release['if'].toString(), contains('tag'));
@@ -250,7 +278,7 @@ void main() {
 
       final upload = steps(
         job('build'),
-      ).singleWhere((step) => step['uses'] == 'actions/upload-artifact@v4');
+      ).singleWhere((step) => action(step) == 'actions/upload-artifact');
       expect((upload['with'] as YamlMap)['path'], './dist');
       expect(
         (step(publish, 'Download the artifacts')['with'] as YamlMap)['pattern'],
@@ -261,7 +289,7 @@ void main() {
     test('the draft release carries the whole dist directory', () {
       final release = steps(
         job('publish'),
-      ).singleWhere((step) => step['uses'] == 'softprops/action-gh-release@v2');
+      ).singleWhere((step) => action(step) == 'softprops/action-gh-release');
 
       expect((release['with'] as YamlMap)['files'], './dist/*');
     });
@@ -271,7 +299,7 @@ void main() {
       for (final name in ['build', 'publish']) {
         final flutter = steps(
           job(name),
-        ).singleWhere((step) => step['uses'] == 'subosito/flutter-action@v2');
+        ).singleWhere((step) => action(step) == 'subosito/flutter-action');
         expect(
           (flutter['with'] as YamlMap)['flutter-version'].toString(),
           contains('FLUTTER_VERSION'),
