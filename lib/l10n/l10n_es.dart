@@ -6237,4 +6237,70 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get loxUnknownDevice => 'Dispositivo desconocido';
+
+  @override
+  String get loxFilterLines => 'Filtrar líneas';
+
+  @override
+  String get loxAllLines => 'Todas las líneas';
+
+  @override
+  String get loxFavorites => 'Favoritos';
+
+  @override
+  String get loxFavorite => 'Favorito';
+
+  @override
+  String get loxRelay => 'Retransmisión';
+
+  @override
+  String get regionHK => 'Hong Kong';
+
+  @override
+  String get regionTW => 'Taiwán';
+
+  @override
+  String get regionCN => 'China continental';
+
+  @override
+  String get regionJP => 'Japón';
+
+  @override
+  String get regionKR => 'Corea del Sur';
+
+  @override
+  String get regionSG => 'Singapur';
+
+  @override
+  String get regionUS => 'Estados Unidos';
+
+  @override
+  String get regionCA => 'Canadá';
+
+  @override
+  String get regionGB => 'Reino Unido';
+
+  @override
+  String get regionFR => 'Francia';
+
+  @override
+  String get regionDE => 'Alemania';
+
+  @override
+  String get regionNL => 'Países Bajos';
+
+  @override
+  String get regionRU => 'Rusia';
+
+  @override
+  String get regionTR => 'Turquía';
+
+  @override
+  String get regionAU => 'Australia';
+
+  @override
+  String get regionIN => 'India';
+
+  @override
+  String get regionBR => 'Brasil';
 }

@@ -223,6 +223,16 @@ class Preferences {
     await store?.setString(loxManagedProfilesKey, value);
   }
 
+  Future<String?> getLoxTable(String key) async {
+    final store = await _store.value;
+    return store?.getString(key);
+  }
+
+  Future<void> setLoxTable(String key, String value) async {
+    final store = await _store.value;
+    await store?.setString(key, value);
+  }
+
   Future<String?> getLoxApiEndpoints() async {
     final store = await _store.value;
     return store?.getString(loxApiEndpointsKey);

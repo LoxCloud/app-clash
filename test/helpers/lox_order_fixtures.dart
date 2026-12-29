@@ -70,6 +70,9 @@ void serveLoxOrders({
         if (current) 'notModified': true,
         'etag': etag,
         if (!current) 'profileYaml': profile,
+        'nodeMeta': [
+          {'proxyName': 'HK 1', 'regionCode': 'HK', 'trafficRate': 1},
+        ],
         'subscriptionInfo': jsonDecode('{$traffic}'),
       }),
     );

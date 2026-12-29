@@ -8,6 +8,7 @@ import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'lox_line_filter.dart';
 import 'tab.dart';
 
 class ProxiesView extends ConsumerStatefulWidget {
@@ -169,7 +170,11 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
       isLoading: isLoading || !isInit,
       resizeToAvoidBottomInset: false,
       searchActions: [if (_isTab) delay ?? locate],
-      iconActions: [?delay, if (_isTab && !picker) locate],
+      iconActions: [
+        ?loxLineFilterAction(context, ref),
+        ?delay,
+        if (_isTab && !picker) locate,
+      ],
       menuItems: picker ? const [] : _buildMenuItems(context, style),
       title: PageLabel.proxies.label,
       searchState: AppBarSearchState(onSearch: _onSearch),

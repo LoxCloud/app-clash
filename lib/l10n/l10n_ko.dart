@@ -5996,4 +5996,70 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get loxUnknownDevice => '알 수 없는 기기';
+
+  @override
+  String get loxFilterLines => '회선 필터';
+
+  @override
+  String get loxAllLines => '모든 회선';
+
+  @override
+  String get loxFavorites => '즐겨찾기';
+
+  @override
+  String get loxFavorite => '즐겨찾기';
+
+  @override
+  String get loxRelay => '중계';
+
+  @override
+  String get regionHK => '홍콩';
+
+  @override
+  String get regionTW => '대만';
+
+  @override
+  String get regionCN => '중국 본토';
+
+  @override
+  String get regionJP => '일본';
+
+  @override
+  String get regionKR => '한국';
+
+  @override
+  String get regionSG => '싱가포르';
+
+  @override
+  String get regionUS => '미국';
+
+  @override
+  String get regionCA => '캐나다';
+
+  @override
+  String get regionGB => '영국';
+
+  @override
+  String get regionFR => '프랑스';
+
+  @override
+  String get regionDE => '독일';
+
+  @override
+  String get regionNL => '네덜란드';
+
+  @override
+  String get regionRU => '러시아';
+
+  @override
+  String get regionTR => '튀르키예';
+
+  @override
+  String get regionAU => '호주';
+
+  @override
+  String get regionIN => '인도';
+
+  @override
+  String get regionBR => '브라질';
 }

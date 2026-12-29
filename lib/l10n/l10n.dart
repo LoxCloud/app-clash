@@ -10802,6 +10802,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unknown device'**
   String get loxUnknownDevice;
+
+  /// No description provided for @loxFilterLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter lines'**
+  String get loxFilterLines;
+
+  /// No description provided for @loxAllLines.
+  ///
+  /// In en, this message translates to:
+  /// **'All lines'**
+  String get loxAllLines;
+
+  /// No description provided for @loxFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get loxFavorites;
+
+  /// No description provided for @loxFavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite'**
+  String get loxFavorite;
+
+  /// No description provided for @loxRelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Relay'**
+  String get loxRelay;
+
+  /// No description provided for @regionHK.
+  ///
+  /// In en, this message translates to:
+  /// **'Hong Kong'**
+  String get regionHK;
+
+  /// No description provided for @regionTW.
+  ///
+  /// In en, this message translates to:
+  /// **'Taiwan'**
+  String get regionTW;
+
+  /// No description provided for @regionCN.
+  ///
+  /// In en, this message translates to:
+  /// **'Mainland China'**
+  String get regionCN;
+
+  /// No description provided for @regionJP.
+  ///
+  /// In en, this message translates to:
+  /// **'Japan'**
+  String get regionJP;
+
+  /// No description provided for @regionKR.
+  ///
+  /// In en, this message translates to:
+  /// **'South Korea'**
+  String get regionKR;
+
+  /// No description provided for @regionSG.
+  ///
+  /// In en, this message translates to:
+  /// **'Singapore'**
+  String get regionSG;
+
+  /// No description provided for @regionUS.
+  ///
+  /// In en, this message translates to:
+  /// **'United States'**
+  String get regionUS;
+
+  /// No description provided for @regionCA.
+  ///
+  /// In en, this message translates to:
+  /// **'Canada'**
+  String get regionCA;
+
+  /// No description provided for @regionGB.
+  ///
+  /// In en, this message translates to:
+  /// **'United Kingdom'**
+  String get regionGB;
+
+  /// No description provided for @regionFR.
+  ///
+  /// In en, this message translates to:
+  /// **'France'**
+  String get regionFR;
+
+  /// No description provided for @regionDE.
+  ///
+  /// In en, this message translates to:
+  /// **'Germany'**
+  String get regionDE;
+
+  /// No description provided for @regionNL.
+  ///
+  /// In en, this message translates to:
+  /// **'Netherlands'**
+  String get regionNL;
+
+  /// No description provided for @regionRU.
+  ///
+  /// In en, this message translates to:
+  /// **'Russia'**
+  String get regionRU;
+
+  /// No description provided for @regionTR.
+  ///
+  /// In en, this message translates to:
+  /// **'Türkiye'**
+  String get regionTR;
+
+  /// No description provided for @regionAU.
+  ///
+  /// In en, this message translates to:
+  /// **'Australia'**
+  String get regionAU;
+
+  /// No description provided for @regionIN.
+  ///
+  /// In en, this message translates to:
+  /// **'India'**
+  String get regionIN;
+
+  /// No description provided for @regionBR.
+  ///
+  /// In en, this message translates to:
+  /// **'Brazil'**
+  String get regionBR;
 }
 
 class _AppLocalizationsDelegate

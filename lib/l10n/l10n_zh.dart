@@ -5845,4 +5845,70 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get loxUnknownDevice => '未知设备';
+
+  @override
+  String get loxFilterLines => '筛选线路';
+
+  @override
+  String get loxAllLines => '全部线路';
+
+  @override
+  String get loxFavorites => '收藏';
+
+  @override
+  String get loxFavorite => '收藏';
+
+  @override
+  String get loxRelay => '中转';
+
+  @override
+  String get regionHK => '香港';
+
+  @override
+  String get regionTW => '台湾';
+
+  @override
+  String get regionCN => '中国大陆';
+
+  @override
+  String get regionJP => '日本';
+
+  @override
+  String get regionKR => '韩国';
+
+  @override
+  String get regionSG => '新加坡';
+
+  @override
+  String get regionUS => '美国';
+
+  @override
+  String get regionCA => '加拿大';
+
+  @override
+  String get regionGB => '英国';
+
+  @override
+  String get regionFR => '法国';
+
+  @override
+  String get regionDE => '德国';
+
+  @override
+  String get regionNL => '荷兰';
+
+  @override
+  String get regionRU => '俄罗斯';
+
+  @override
+  String get regionTR => '土耳其';
+
+  @override
+  String get regionAU => '澳大利亚';
+
+  @override
+  String get regionIN => '印度';
+
+  @override
+  String get regionBR => '巴西';
 }

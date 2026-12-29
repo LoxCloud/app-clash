@@ -15,6 +15,7 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/lox/auth/launch_page.dart';
 import 'package:fl_clash/lox/lox_providers.dart';
 import 'package:fl_clash/lox/orders/lox_order_providers.dart';
+import 'package:fl_clash/lox/lines/lox_line_providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/navigation.dart';
 import 'package:flutter/widgets.dart';
@@ -126,6 +127,7 @@ class Bootstrap {
         ...appStateOverrides,
         ...configOverrides,
         hostCredentialProvider.overrideWithValue(hostCredential),
+        ...loxLineOverrides,
       ],
     );
     globalState.container = container;
