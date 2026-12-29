@@ -89,6 +89,12 @@ dart tool/package.dart android --allow-debug-signing   # or windows, macos, linu
 `--allow-debug-signing` makes a test APK, `com.loxcloud.clash.dev`, signed with the debug key. Without it an Android build
 needs the release key and stops when any part of it is missing.
 
+The source archive of a release, `FlClash-<version>-source.tar.gz`, holds both submodules at their pinned commits and
+builds without git, following its `SOURCE.md`. `dart tool/package.dart source` writes the one of `HEAD`. GitHub's own
+"Source code" archives lack the submodules.
+
+`tool/fetch_ca_bundle.sh` puts the CA bundle the Core embeds in place; run it once before packaging.
+
 Packages land in `dist/`. See `dart run tool/package.dart --help` for `--targets` and `--dry-run`.
 
 | Platform | Also needed |
@@ -144,4 +150,4 @@ is built on are:
 - [concord-net/concord](https://github.com/concord-net/concord) — the Core
 - [chen08209/prism_ui](https://github.com/chen08209/prism_ui) — the component library
 
-The About page links to this repository, the full license text and all three upstream projects. Their copyright notices and license texts are unchanged.
+Everything else the app bundles is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The About page links to this repository, the full license text and all three upstream projects. Their copyright notices and license texts are unchanged.

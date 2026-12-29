@@ -57,6 +57,11 @@ flutter test --timeout=120s --concurrency=4
 完整打包：`dart tool/package.dart android --allow-debug-signing`（`windows`、`macos`、`linux` 不带该参数），产物在
 `dist/`。该参数生成调试签名的测试包 `com.loxcloud.clash.dev`；不带时必须配齐正式签名，缺任何一项都会失败。
 
+打包前先运行一次 `tool/fetch_ca_bundle.sh`，取回内核内置的 CA 证书包。
+
+每个发行版本附带完整源码包 `FlClash-<版本>-source.tar.gz`，包含锁定提交的两个子模块，不需要 git，按包内 `SOURCE.md` 即可构建；
+`dart tool/package.dart source` 生成 `HEAD` 的源码包。GitHub 自动生成的「Source code」不含子模块，无法构建。
+
 ## 品牌与协议常量
 
 对外名称统一为 **`LoxCloud`**，包名统一为 **`com.loxcloud.clash`**。
@@ -89,3 +94,5 @@ flutter test --timeout=120s --concurrency=4
 - [concord-net/FlClash](https://github.com/concord-net/FlClash) — 应用本体，GPL-3.0
 - [concord-net/concord](https://github.com/concord-net/concord) — 内核
 - [chen08209/prism_ui](https://github.com/chen08209/prism_ui) — 组件库
+
+其余随附的第三方内容见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。

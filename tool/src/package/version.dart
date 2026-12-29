@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:fl_clash/common/release_asset.dart';
@@ -31,9 +32,21 @@ String checkReleaseTag(String tag) {
 
 typedef ResolvedVersion = ({String version, String commit, String? tag});
 
+/// Written into a source archive, which has no git history to ask.
+const sourceVersionFile = 'source.json';
+
 /// A tagged commit releases as its tag; any other build is a nightly of the
 /// pubspec version, dated by its commit so a rebuild keeps the same name.
 Future<ResolvedVersion> resolveVersion(String root, {String? tag}) async {
+  final recorded = File(p.join(root, sourceVersionFile));
+  if (recorded.existsSync()) {
+    final json = jsonDecode(recorded.readAsStringSync()) as Map;
+    return (
+      version: json['version'] as String,
+      commit: json['commit'] as String,
+      tag: json['tag'] as String?,
+    );
+  }
   final commit = await capture('git', [
     'rev-parse',
     'HEAD',
