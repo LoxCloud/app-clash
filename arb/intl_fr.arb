@@ -1803,5 +1803,6 @@
   "regionTR": "Turquie",
   "regionAU": "Australie",
   "regionIN": "Inde",
-  "regionBR": "Brésil"
+  "regionBR": "Brésil",
+  "loxOwnProfile": "Votre propre profil"
 }

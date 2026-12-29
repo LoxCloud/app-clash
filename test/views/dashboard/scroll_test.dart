@@ -25,8 +25,9 @@ void main() {
   Future<ScrollPosition> pumpDashboard(
     WidgetTester tester,
     Size size,
-    SupportPlatform platform,
-  ) async {
+    SupportPlatform platform, {
+    Widget? header,
+  }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -35,7 +36,9 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: TestApp(child: DashboardView(platform: platform)),
+        child: TestApp(
+          child: DashboardView(platform: platform, header: header),
+        ),
       ),
     );
     await tester.pump();
@@ -47,6 +50,34 @@ void main() {
   Future<void> teardown(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 5));
+  }
+
+  for (final (name, size, platform) in [
+    ('phone', const Size(412, 700), SupportPlatform.Android),
+    ('two-column', const Size(720, 640), SupportPlatform.MacOS),
+  ]) {
+    testWidgets('the header scrolls away with the $name cards', (tester) async {
+      await pumpDashboard(tester, size, platform);
+      final firstCard = tester.getTopLeft(find.byType(DashboardCard).first).dy;
+
+      final position = await pumpDashboard(
+        tester,
+        size,
+        platform,
+        header: const SizedBox(height: 60, child: Text('header')),
+      );
+      final header = tester.getTopLeft(find.text('header')).dy;
+      expect(
+        tester.getTopLeft(find.byType(DashboardCard).first).dy,
+        firstCard + 60,
+      );
+
+      position.jumpTo(50);
+      await tester.pump();
+      expect(tester.getTopLeft(find.text('header')).dy, header - 50);
+
+      await teardown(tester);
+    });
   }
 
   testWidgets('the phone cards keep their scroll end while scrolling', (

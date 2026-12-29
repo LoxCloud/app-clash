@@ -1046,7 +1046,8 @@ A launch opens on the account tab only when it has neither a stored session nor 
 decides that in `bootstrap.init`, reading the keystore without a request, and goes to the home page once someone signs in
 there. It only picks the tab: the destinations stay usable signed out, because a profile of one's own needs no account.
 
-`LoxPlanStrip` is the `header` of the home page's `DashboardView`, above the cards and outside what an edit arranges.
+`LoxPlanStrip` is the `header` of the home page's `DashboardView`, above the cards, which it scrolls with, and outside
+what an edit arranges. It names the plan in use, or the profile when that is one of the user's own, and never the node.
 `loxPlanStatusOf` decides what it says. The figures of the selected plan come from its profile's `subscriptionInfo`,
 which every refresh updates and which is there offline, not from the last bootstrap.
 

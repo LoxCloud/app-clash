@@ -47,7 +47,8 @@ class DashboardView extends ConsumerStatefulWidget {
   /// The host's platform when null.
   final SupportPlatform? platform;
 
-  /// Stays above the cards, outside what an edit arranges.
+  /// Above the cards, outside what an edit arranges. It scrolls with them, but
+  /// for the grid, which fills the window.
   final Widget? header;
 
   @override
@@ -96,7 +97,13 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
     return Scaffold(
       backgroundColor: DashboardColors.of(context).page,
       title: PageLabel.dashboard.label,
-      header: widget.header,
+      header: switch (widget.header) {
+        final header? when layout == _Layout.grid => Padding(
+          padding: EdgeInsets.symmetric(horizontal: context.listInsets.margin),
+          child: header,
+        ),
+        _ => null,
+      },
       statusActions: [if (!editing) const LiveStatusButton()],
       confirmationAction: editing
           ? IconButtonData(
@@ -123,6 +130,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
             scale: scale,
             child: switch (shown) {
               _Layout.phone => _MobileDashboard(
+                header: widget.header,
                 controller: _controller,
                 platform: platform,
                 gap: gap,
@@ -131,6 +139,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
                 onDone: () => _edit(null),
               ),
               _Layout.flow => _FlowDashboard(
+                header: widget.header,
                 platform: platform,
                 gap: gap,
                 editing: _editing == shown,
@@ -161,6 +170,7 @@ EdgeInsetsDirectional _desktopPaddingOf(BuildContext context) =>
 
 class _FlowDashboard extends ConsumerWidget {
   const _FlowDashboard({
+    required this.header,
     required this.platform,
     required this.gap,
     required this.editing,
@@ -168,6 +178,7 @@ class _FlowDashboard extends ConsumerWidget {
     required this.onDone,
   });
 
+  final Widget? header;
   final SupportPlatform platform;
   final double gap;
   final bool editing;
@@ -182,26 +193,64 @@ class _FlowDashboard extends ConsumerWidget {
     final padding = _desktopPaddingOf(context);
     return SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: padding.subtract(DashboardEditBadge.room),
-      child: DashboardFlow(
-        platform: platform,
-        widgets: [
-          for (final widget in saved)
-            if (widget.platforms.contains(platform)) widget,
-        ],
-        twoColumns: true,
-        gap: gap,
-        editing: editing,
-        revealPadding: EdgeInsets.only(
-          top: padding.top,
-          bottom: padding.bottom,
+      child: _UnderHeader(
+        header: header,
+        padding: padding,
+        child: DashboardFlow(
+          platform: platform,
+          widgets: [
+            for (final widget in saved)
+              if (widget.platforms.contains(platform)) widget,
+          ],
+          twoColumns: true,
+          gap: gap,
+          editing: editing,
+          revealPadding: EdgeInsets.only(
+            top: padding.top,
+            bottom: padding.bottom,
+          ),
+          cardBuilder: (widget, {required editing}) => RepaintBoundary(
+            key: cardKeyOf(widget),
+            child: widget.gridCard(gap: gap),
+          ),
+          onDone: onDone,
         ),
-        cardBuilder: (widget, {required editing}) => RepaintBoundary(
-          key: cardKeyOf(widget),
-          child: widget.gridCard(gap: gap),
-        ),
-        onDone: onDone,
       ),
+    );
+  }
+}
+
+class _UnderHeader extends StatelessWidget {
+  const _UnderHeader({
+    required this.header,
+    required this.padding,
+    required this.child,
+  });
+
+  final Widget? header;
+  final EdgeInsetsDirectional padding;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final cards = padding.subtract(DashboardEditBadge.room);
+    final header = this.header;
+    if (header == null) return Padding(padding: cards, child: child);
+    final badge = DashboardEditBadge.room.resolve(Directionality.of(context));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: padding.copyWith(top: padding.top - badge.top, bottom: 0),
+          child: header,
+        ),
+        Padding(
+          padding: padding
+              .copyWith(top: badge.top)
+              .subtract(DashboardEditBadge.room),
+          child: child,
+        ),
+      ],
     );
   }
 }
@@ -451,6 +500,7 @@ class _Dimmed extends StatelessWidget {
 
 class _MobileDashboard extends ConsumerWidget {
   const _MobileDashboard({
+    required this.header,
     required this.controller,
     required this.platform,
     required this.gap,
@@ -459,6 +509,7 @@ class _MobileDashboard extends ConsumerWidget {
     required this.onDone,
   });
 
+  final Widget? header;
   final ScrollController controller;
   final SupportPlatform platform;
   final double gap;
@@ -479,16 +530,17 @@ class _MobileDashboard extends ConsumerWidget {
         SliverLayoutBuilder(
           builder: (context, constraints) {
             final side = dashboardMobileSideOf(constraints.crossAxisExtent);
-            return SliverPadding(
-              padding: EdgeInsetsDirectional.fromSTEB(
-                side,
-                top,
-                side,
-                bottom,
-              ).subtract(DashboardEditBadge.room),
-              // A lazy list estimates the cards it has not laid out from the
-              // ones it has; cards this uneven move the scroll end as it goes.
-              sliver: SliverToBoxAdapter(
+            // A lazy list estimates the cards it has not laid out from the ones
+            // it has; cards this uneven move the scroll end as it goes.
+            return SliverToBoxAdapter(
+              child: _UnderHeader(
+                header: header,
+                padding: EdgeInsetsDirectional.fromSTEB(
+                  side,
+                  top,
+                  side,
+                  bottom,
+                ),
                 child: DashboardFlow(
                   platform: platform,
                   widgets: [

@@ -15,10 +15,13 @@ import '../helpers/test_app.dart';
 import '../helpers/test_profiles.dart';
 
 void main() {
-  setUp(() async {
+  Future<void> clearPreferences() {
     SharedPreferences.setMockInitialValues({});
-    await preferences.rebind();
-  });
+    return preferences.rebind();
+  }
+
+  setUp(clearPreferences);
+  tearDown(clearPreferences);
 
   Future<ProviderContainer> pump(
     WidgetTester tester, {

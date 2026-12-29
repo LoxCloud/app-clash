@@ -1803,5 +1803,6 @@
   "regionTR": "Турция",
   "regionAU": "Австралия",
   "regionIN": "Индия",
-  "regionBR": "Бразилия"
+  "regionBR": "Бразилия",
+  "loxOwnProfile": "Ваш профиль"
 }

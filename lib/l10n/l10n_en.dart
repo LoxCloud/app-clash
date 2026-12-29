@@ -6238,4 +6238,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get regionBR => 'Brazil';
+
+  @override
+  String get loxOwnProfile => 'Your own profile';
 }
