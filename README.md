@@ -49,6 +49,12 @@ git submodule update --init --recursive
 | Rust | **1.99.0** (pinned by `plugins/native/rust/rust-toolchain.toml`) | the Core and the `native` plugin |
 | Android SDK + NDK | NDK `r28c`, Java 17 | Android builds only |
 
+The Core refuses any other Go version. With another one installed, put 1.27.3 first on `PATH`; `go` fetches it itself:
+
+```bash
+export PATH="$(GOTOOLCHAIN=go1.27.3 go env GOROOT)/bin:$PATH"
+```
+
 Linux desktop builds also need `libgtk-3-dev`, `ninja-build`, `libsecret-1-dev`, `cmake`, `clang` and `pkg-config`.
 CI installs them with `apt`.
 

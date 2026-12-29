@@ -49,7 +49,7 @@ ${[for (final MapEntry(:key, :value) in submodules.entries) '| `$key` | `$value`
 
 ## Build
 
-Install the toolchain `README.md` lists, then run in this directory:
+Install the toolchain `README.md` lists, in those versions, then run in this directory:
 
 ```bash
 bash tool/fetch_ca_bundle.sh

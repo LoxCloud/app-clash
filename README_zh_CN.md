@@ -29,7 +29,8 @@ git submodule update --init --recursive
 ## 工具链
 
 Flutter **3.50.3**（Dart 3.14.3）、Go **1.27.3**、Rust **1.99.0**（由
-`plugins/native/rust/rust-toolchain.toml` 锁定）。Linux 桌面构建另需 `libgtk-3-dev`、`ninja-build`、
+`plugins/native/rust/rust-toolchain.toml` 锁定）。内核只接受这个 Go 版本，装了其他版本时，先运行
+`export PATH="$(GOTOOLCHAIN=go1.27.3 go env GOROOT)/bin:$PATH"`，`go` 会自动下载 1.27.3。Linux 桌面构建另需 `libgtk-3-dev`、`ninja-build`、
 `libsecret-1-dev`、`cmake`、`clang`、`pkg-config`。
 
 ## 构建与测试
