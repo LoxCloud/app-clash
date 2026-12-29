@@ -5911,4 +5911,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get regionBR => '巴西';
+
+  @override
+  String get loxOwnProfile => '个人配置';
 }

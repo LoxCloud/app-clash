@@ -19,12 +19,16 @@ void main() {
     LoxPlanStatus? status,
     LoxClientConfig config = const LoxClientConfig(),
     LoxClientUpdate? update,
+    Profile? profile,
     Widget child = const LoxPlanStrip(),
   }) async {
     final container = ProviderContainer(
       overrides: [
         loxTokenStoreProvider.overrideWithValue(InMemoryLoxTokenStore()),
-        profilesProvider.overrideWith(TestProfiles.new),
+        profilesProvider.overrideWith(() => TestProfiles([?profile])),
+        loxSessionRestoreProvider.overrideWith((ref) {}),
+        if (profile != null)
+          currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
         loxPlanStatusProvider.overrideWithValue(status),
         loxClientConfigProvider.overrideWith((ref) => config),
         loxClientUpdateProvider.overrideWith((ref) => update),
@@ -72,18 +76,47 @@ void main() {
     ),
   );
 
-  testWidgets('shows the server, the plan and what is left of it', (
-    tester,
-  ) async {
+  testWidgets('shows the plan in use and what is left of it', (tester) async {
     final container = await pump(tester, status: active);
 
-    expect(find.text('HK 01 · Pro'), findsOneWidget);
+    expect(find.text('Pro'), findsOneWidget);
     expect(
       find.text('3KB of 4KB left across all devices · No expiry'),
       findsOneWidget,
     );
-    await tester.tap(find.text('HK 01 · Pro'));
+    await tester.tap(find.text('Pro'));
     expect(container.read(currentPageLabelProvider), PageLabel.plans);
+  });
+
+  testWidgets('names a profile of the user\'s own and offers the others', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      profile: Profile.normal(label: 'Office').copyWith(
+        subscriptionInfo: const SubscriptionInfo(download: 1024, total: 4096),
+      ),
+    );
+
+    expect(find.text('Office'), findsOneWidget);
+    expect(find.text('Your own profile · 1KB / 4KB'), findsOneWidget);
+  });
+
+  testWidgets('keeps the profile in use above the plan it could use', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      profile: Profile.normal(label: 'Office'),
+      status: const LoxPlanStatus(
+        LoxPlanPhase.unselected,
+        label: 'Pro',
+        profileId: 7,
+      ),
+    );
+
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    expect(top('Office'), lessThan(top('Use Pro')));
   });
 
   testWidgets('is empty when there is nothing to say', (tester) async {
@@ -126,7 +159,7 @@ void main() {
     double top(String text) => tester.getTopLeft(find.text(text)).dy;
     expect(find.text('Back at 9'), findsOneWidget);
     expect(top('Update required'), lessThan(top('Back at 9')));
-    expect(top('Back at 9'), lessThan(top('HK 01 · Pro')));
+    expect(top('Back at 9'), lessThan(top('Pro')));
   });
 
   testWidgets('leaves an update nobody has to take to the account tab', (

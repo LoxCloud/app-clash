@@ -1803,5 +1803,6 @@
   "regionTR": "土耳其",
   "regionAU": "澳大利亚",
   "regionIN": "印度",
-  "regionBR": "巴西"
+  "regionBR": "巴西",
+  "loxOwnProfile": "个人配置"
 }

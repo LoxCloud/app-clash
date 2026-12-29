@@ -6062,4 +6062,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get regionBR => '브라질';
+
+  @override
+  String get loxOwnProfile => '내 프로필';
 }

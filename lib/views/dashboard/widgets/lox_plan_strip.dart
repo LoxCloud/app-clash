@@ -11,6 +11,8 @@ import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'profile_detail.dart';
+
 typedef _Row = ({Glyph glyph, String title, String? detail, VoidCallback? go});
 
 /// Without a profile there is nothing to connect through, so the start button
@@ -27,8 +29,6 @@ bool openPlansWithoutProfile(WidgetRef ref) {
   return true;
 }
 
-/// The plan in use with the server it goes through, and what stands in the way
-/// of connecting. Empty while there is nothing to say.
 class LoxPlanStrip extends ConsumerWidget {
   const LoxPlanStrip({super.key});
 
@@ -55,17 +55,13 @@ class LoxPlanStrip extends ConsumerWidget {
               : config.maintenanceMessage,
           go: () => ref.invalidate(loxClientConfigProvider),
         ),
+      ?_ownProfileRow(context, ref, status),
       if (status != null)
         _planRow(context, ref, status, payment: config.allows('payment')),
     ];
     if (rows.isEmpty) return const SizedBox.shrink();
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-        context.listInsets.margin,
-        4,
-        context.listInsets.margin,
-        12,
-      ),
+      padding: const EdgeInsets.only(top: 4, bottom: 12),
       child: generateSection(
         items: [
           for (final (:glyph, :title, :detail, :go) in rows)
@@ -79,6 +75,33 @@ class LoxPlanStrip extends ConsumerWidget {
             ),
         ],
       ),
+    );
+  }
+
+  _Row? _ownProfileRow(
+    BuildContext context,
+    WidgetRef ref,
+    LoxPlanStatus? status,
+  ) {
+    final profile = ref.watch(currentProfileProvider);
+    if (profile == null || status?.traffic != null) return null;
+    final info = profile.subscriptionInfo;
+    // Until the session is back, a plan's profile cannot be told from others.
+    final restoring = ref.watch(loxSessionRestoreProvider).isLoading;
+    return (
+      glyph: AppGlyphs.profiles,
+      title: profile.realLabel,
+      detail: restoring
+          ? null
+          : [
+              context.appLocalizations.loxOwnProfile,
+              if (info != null && info.total > 0)
+                [
+                  (info.upload + info.download).traffic.show,
+                  info.total.traffic.show,
+                ].join(' / '),
+            ].join(' · '),
+      go: () => showProfilesSheet(context),
     );
   }
 
@@ -125,13 +148,15 @@ class LoxPlanStrip extends ConsumerWidget {
       LoxPlanPhase.ended => (
         glyph: AppGlyphs.warning,
         title: l10n.loxRenewPlan,
-        detail: status.expiry?.label ?? l10n.loxRenewPlanTip,
+        detail: status.expiry == null
+            ? l10n.loxRenewPlanTip
+            : '${status.label} · ${status.expiry!.label}',
         go: plans,
       ),
       LoxPlanPhase.exhausted => (
         glyph: AppGlyphs.warning,
         title: l10n.loxOutOfTraffic,
-        detail: l10n.loxTopUpTip,
+        detail: '${status.label} · ${l10n.loxTopUpTip}',
         go: plans,
       ),
       LoxPlanPhase.unselected => (
@@ -143,7 +168,7 @@ class LoxPlanStrip extends ConsumerWidget {
       ),
       LoxPlanPhase.active => (
         glyph: AppGlyphs.layers,
-        title: [?_serverOf(ref), status.label].join(' · '),
+        title: status.label,
         detail: [
           _trafficText(context, status.traffic!),
           status.expiry!.label,
@@ -152,20 +177,6 @@ class LoxPlanStrip extends ConsumerWidget {
         go: status.error == null ? plans : refresh,
       ),
     };
-  }
-
-  /// The server the first group sends traffic through.
-  String? _serverOf(WidgetRef ref) {
-    final group = ref.watch(
-      currentGroupsStateProvider.select(
-        (state) => state.value.firstOrNull?.name,
-      ),
-    );
-    if (group == null) return null;
-    final name = ref.watch(
-      realSelectedProxyStateProvider(group).select((state) => state.proxyName),
-    );
-    return name.isEmpty ? null : name;
   }
 
   String _trafficText(BuildContext context, LoxTrafficSummary traffic) {

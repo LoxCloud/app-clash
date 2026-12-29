@@ -10934,6 +10934,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Brazil'**
   String get regionBR;
+
+  /// No description provided for @loxOwnProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own profile'**
+  String get loxOwnProfile;
 }
 
 class _AppLocalizationsDelegate
