@@ -360,7 +360,7 @@ void main() {
     await _pumpHost(tester, homeBuilder: (_) => const DisclaimerView());
 
     expect(find.text('Disclaimer'), findsWidgets);
-    expect(find.text('Data collection and privacy'), findsOneWidget);
+    expect(find.text('Data on your device'), findsOneWidget);
     expect(find.byType(FilledButton), findsNothing);
   });
 

@@ -1,5 +1,5 @@
 name: 问题反馈 / Bug report
-description: FlClash 出错、闪退或不能正常代理 / FlClash fails, crashes or does not proxy as it should
+description: LoxCloud 出错、闪退或不能正常代理 / LoxCloud fails, crashes or does not proxy as it should
 title: "[BUG] "
 labels: [bug]
 body:
@@ -7,8 +7,9 @@ body:
     attributes:
       value: |
         这些不在本仓库处理 / Not handled here:
-        - 使用方法、机场或节点的问题，请到 Telegram 群交流 / Usage, subscription-provider and node problems: ask in the Telegram group.
-        - 手机系统或安全软件拦截安装、报毒、停掉 VPN，FlClash 无法改变 / A phone's system or security app blocking the install, flagging it or stopping the VPN is outside FlClash's control.
+        - 账号、套餐、付款或 LoxCloud 线路的问题，请在应用中提交工单，或发邮件到 support@loxcloud.com / Account, plan, payment and LoxCloud line problems: open a ticket in the app or write to support@loxcloud.com.
+        - 使用方法的问题，请到 [Telegram 群](https://t.me/LoxCloudGroup) 交流 / Usage questions: ask in the [Telegram group](https://t.me/LoxCloudGroup).
+        - 手机系统或安全软件拦截安装、报毒、停掉 VPN，LoxCloud 无法改变 / A phone's system or security app blocking the install, flagging it or stopping the VPN is outside LoxCloud's control.
 
         缺项的 issue 会被标记 `needs-info`，7 天内未补全会被关闭。/ An incomplete issue is labelled `needs-info` and closed after 7 days.
   - type: input
@@ -38,14 +39,12 @@ body:
         - Android APK arm64
         - Android APK armv7
         - Android APK amd64
-        - Android F-Droid
         - Windows amd64 安装版 / installer (setup.exe)
         - Windows amd64 便携版 / portable (zip)
         - Windows arm64 安装版 / installer (setup.exe)
         - Windows arm64 便携版 / portable (zip)
         - macOS Apple 芯片 / Apple silicon (arm64 dmg)
         - macOS Intel (amd64 dmg)
-        - macOS Homebrew
         - Linux amd64 deb
         - Linux amd64 rpm
         - Linux amd64 AppImage
@@ -112,7 +111,7 @@ body:
     id: steps
     attributes:
       label: 复现步骤 / Steps to reproduce
-      description: 从打开 FlClash 开始，按顺序写每一步点了哪里。/ From opening FlClash, each step in order and what you tapped or clicked.
+      description: 从打开 LoxCloud 开始，按顺序写每一步点了哪里。/ From opening LoxCloud, each step in order and what you tapped or clicked.
       placeholder: |
         1. 在“配置”页导入订阅 / Import a subscription on the Profiles page
         2. 在仪表盘打开“虚拟网卡” / Turn on TUN in the Dashboard

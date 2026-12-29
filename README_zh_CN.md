@@ -1,7 +1,7 @@
 # LoxCloud
 
 基于 [concord-net/FlClash](https://github.com/concord-net/FlClash) 的 LoxCloud 多平台客户端，覆盖 Android、Windows、macOS
-与 Linux。本仓库为私有下游分支，在上游基础上改造品牌、接入 LoxCloud 账号与托管订阅。
+与 Linux。本仓库是下游分支，在上游基础上改造品牌、接入 LoxCloud 账号与托管订阅。
 
 完整文档以英文版为准：[README.md](README.md)。这里只记录中文用户最容易踩的几处差异。
 
@@ -71,9 +71,20 @@ flutter test --timeout=120s --concurrency=4
 定义了 `LoxUpdateChecker` 扩展点，默认注入 `DisabledLoxUpdateChecker`（空实现，不发任何请求），启动时不再检查更新，
 关于页在没有更新源时隐藏检查按钮。后续接入后端 `ClientService/CheckUpdate` 时替换该实现即可。
 
+## 隐私
+
+应用设置中的「免责声明」写明了哪些数据只留在设备上、LoxCloud 会收到哪些数据，以及会访问哪些第三方，文案是 `arb/` 里的
+`disclaimerPrivacyContent` 和 `disclaimerServiceDataContent`。应用或服务端发送、记录的内容有变化时，须同步修改各语言文案。
+
+## 支持与安全
+
+- 账号、套餐与付款：在应用中提交工单，或发邮件到 support@loxcloud.com
+- 使用交流：[Telegram 群](https://t.me/LoxCloudGroup)
+- 安全漏洞：按 [SECURITY.md](SECURITY.md) 私下报告
+
 ## 许可证与致谢
 
-沿用上游 **GPL-3.0**（见 [LICENSE](LICENSE)）。本项目基于以下上游项目构建，关于页保留了它们的链接与致谢：
+沿用上游 **GPL-3.0**（见 [LICENSE](LICENSE)）。本项目基于以下上游项目构建，关于页提供本仓库链接、许可证全文，并保留了它们的链接与致谢：
 
 - [concord-net/FlClash](https://github.com/concord-net/FlClash) — 应用本体，GPL-3.0
 - [concord-net/concord](https://github.com/concord-net/concord) — 内核

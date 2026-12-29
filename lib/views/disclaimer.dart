@@ -13,7 +13,7 @@ class DisclaimerView extends StatelessWidget {
     (
       title: l.disclaimerSoftwareTitle,
       content:
-          '${l.disclaimerSoftwareContent}\n\n${l.disclaimerNoServiceStatement}',
+          '${l.disclaimerSoftwareContent}\n\n${l.disclaimerServiceStatement}',
     ),
     (title: l.disclaimerUsageTitle, content: l.disclaimerUsageContent),
     (
@@ -27,6 +27,10 @@ class DisclaimerView extends StatelessWidget {
     (title: l.disclaimerWarrantyTitle, content: l.disclaimerWarrantyContent),
     (title: l.disclaimerLiabilityTitle, content: l.disclaimerLiabilityContent),
     (title: l.disclaimerPrivacyTitle, content: l.disclaimerPrivacyContent),
+    (
+      title: l.disclaimerServiceDataTitle,
+      content: l.disclaimerServiceDataContent,
+    ),
     (title: l.disclaimerLicenseTitle, content: l.disclaimerLicenseContent),
     (title: l.disclaimerChangesTitle, content: l.disclaimerChangesContent),
     (title: l.disclaimerAcceptTitle, content: l.disclaimerAcceptContent),

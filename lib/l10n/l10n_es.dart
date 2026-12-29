@@ -526,9 +526,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get project => 'Proyecto';
-
-  @override
   String get core => 'Núcleo';
 
   @override
@@ -1399,32 +1396,28 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get disclaimerSoftwareContent =>
-      'El Software es un cliente proxy de red de código abierto basado en el núcleo Concord. Solo ofrece herramientas locales como la gestión de configuración, el enrutamiento basado en reglas y el reenvío de tráfico.';
-
-  @override
-  String get disclaimerNoServiceStatement =>
-      'El Software en sí no proporciona ningún servidor proxy, nodo, suscripción ni servicio de acceso a la red, y no mantiene ninguna relación de asociación, representación ni garantía con ningún proveedor de dichos servicios.';
+      'El Software es un cliente proxy de red de código abierto basado en el núcleo Concord. La gestión de configuración, el enrutamiento basado en reglas y el reenvío de tráfico se ejecutan en tu dispositivo.';
 
   @override
   String get disclaimerUsageTitle => 'Sobre el uso';
 
   @override
   String get disclaimerUsageContent =>
-      'Cualquier actividad comercial que alguien realice con el Software, incluida la distribución de pago, la venta en paquete o su uso como parte de un servicio comercial, no tiene relación con los desarrolladores del Software, que no la respaldan, apoyan ni garantizan.\n\nEres responsable de cumplir las leyes del país o región donde te encuentres y asumes las consecuencias de cualquier uso ilegal del Software.';
+      'Cualquier actividad comercial que otros realicen con el Software, incluida la distribución de pago, la venta en paquete o su uso como parte de un servicio comercial, no tiene relación con LoxCloud ni con los desarrolladores del Software, que no la respaldan, apoyan ni garantizan.\n\nEres responsable de cumplir las leyes del país o región donde te encuentres y asumes las consecuencias de cualquier uso ilegal del Software.';
 
   @override
   String get disclaimerResponsibilityTitle => 'Tu responsabilidad';
 
   @override
   String get disclaimerResponsibilityContent =>
-      'Eres responsable de asegurarte de que el uso del Software sea legal donde vives, y asumes tú solo la responsabilidad legal de todo lo que hagas con él y de sus consecuencias.\n\nLas suscripciones, los nodos y las configuraciones que importas son decisión tuya. Que su origen sea legal, su contenido seguro y su servicio fiable es un asunto entre tú y sus proveedores.';
+      'Eres responsable de asegurarte de que el uso del Software sea legal donde vives, y asumes tú solo la responsabilidad legal de todo lo que hagas con él y de sus consecuencias.\n\nLas suscripciones, los nodos y las configuraciones que importas por tu cuenta son decisión tuya. Que su origen sea legal, su contenido seguro y su servicio fiable es un asunto entre tú y sus proveedores.';
 
   @override
   String get disclaimerThirdPartyTitle => 'Contenido de terceros';
 
   @override
   String get disclaimerThirdPartyContent =>
-      'Los enlaces de suscripción, los archivos de configuración, los conjuntos de reglas, los scripts, los recursos externos y los enlaces externos los proporcionan terceros. Los desarrolladores no pueden revisar ni garantizar, ni lo hacen, su legalidad, exactitud, seguridad o disponibilidad.\n\nCualquier fuga de datos, pérdida económica, bloqueo de cuenta u otra pérdida causada por contenido de terceros debe resolverse entre tú y el tercero; los desarrolladores no asumen ninguna responsabilidad por ello.';
+      'Aparte del servicio LoxCloud, los enlaces de suscripción, los archivos de configuración, los conjuntos de reglas, los scripts, los recursos externos y los enlaces externos que uses los proporcionan terceros. LoxCloud y los desarrolladores no pueden revisar ni garantizar, ni lo hacen, su legalidad, exactitud, seguridad o disponibilidad.\n\nCualquier fuga de datos, pérdida económica, bloqueo de cuenta u otra pérdida causada por contenido de terceros debe resolverse entre tú y el tercero; LoxCloud y los desarrolladores no asumen ninguna responsabilidad por ello.';
 
   @override
   String get disclaimerWarrantyTitle => 'Sin garantía';
@@ -1441,11 +1434,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'En la máxima medida permitida por la ley aplicable, ni los desarrolladores ni ningún colaborador serán responsables de ningún daño directo, indirecto, incidental, especial, punitivo o emergente derivado del uso o de la imposibilidad de usar el Software, incluidos, entre otros, la pérdida de datos, los daños al dispositivo, los fallos de red, la interrupción de la actividad, el lucro cesante o cualquier disputa legal resultante, incluso si se les hubiera advertido de la posibilidad de tales daños.';
 
   @override
-  String get disclaimerPrivacyTitle => 'Recopilación de datos y privacidad';
+  String get disclaimerPrivacyTitle => 'Datos en tu dispositivo';
 
   @override
   String get disclaimerPrivacyContent =>
-      'El Software no recopila ni sube tus URL de suscripción, los detalles de los nodos, el contenido de las configuraciones, los sitios web visitados, los registros de conexión, el contenido del tráfico ni los registros. Estos datos permanecen en tu dispositivo y los desarrolladores no tienen acceso a ellos.\n\nEl Software solo accede a la red cuando usas una función que lo necesita, como obtener la URL de suscripción que indicaste al actualizar un perfil o conectarse a GitHub al buscar actualizaciones.\n\nEl Software no incluye ningún servicio de analítica ni de informes de fallos en ninguna plataforma.';
+      'El Software no envía a LoxCloud los perfiles que importas por tu cuenta, tus ajustes, los registros de conexión ni los registros de la aplicación. Permanecen en tu dispositivo salvo que los exportes o hagas una copia en un servidor WebDAV que hayas configurado. Los tokens de inicio de sesión se guardan en el almacén de credenciales del sistema.\n\nAlgunas funciones contactan con terceros: actualizar un perfil contacta con la URL de suscripción que añadiste; mostrar tu IP de salida y su calidad contacta con servicios de consulta de IP como Cloudflare, ipinfo.io e ip-api.com; actualizar los datos de enrutamiento contacta con GitHub; y probar la latencia contacta con la dirección de prueba de los ajustes. Estos servicios ven la dirección IP de la que procede la solicitud, y algunas consultas de IP se envían sin cifrar.\n\nEl Software no incluye ningún servicio de analítica ni de informes de fallos en ninguna plataforma.';
 
   @override
   String get disclaimerLicenseTitle => 'Licencia de código abierto';
@@ -6306,4 +6299,24 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get loxOwnProfile => 'Tu propio perfil';
+
+  @override
+  String get sourceCode => 'Código fuente';
+
+  @override
+  String get openSourceLicense => 'Licencia de código abierto';
+
+  @override
+  String get upstreamProject => 'Proyecto de origen';
+
+  @override
+  String get disclaimerServiceStatement =>
+      'LoxCloud gestiona las cuentas de LoxCloud, los planes que se venden en el Software y los perfiles y nodos que incluyen («el servicio LoxCloud»). El Software también funciona sin cuenta, con suscripciones, nodos y configuraciones que importes de otros. Estos no forman parte del servicio LoxCloud, y LoxCloud no mantiene ninguna relación de asociación, representación ni garantía con sus proveedores.';
+
+  @override
+  String get disclaimerServiceDataTitle => 'Datos que recibe LoxCloud';
+
+  @override
+  String get disclaimerServiceDataContent =>
+      'Cada solicitud a LoxCloud incluye la versión de la aplicación, el sistema operativo y tu dirección IP. Al iniciar sesión se envían tu correo, tu contraseña y el código de verificación en dos pasos. LoxCloud guarda una lista de los inicios de sesión recientes, que puedes ver en la seguridad de la cuenta.\n\nLoxCloud proporciona el perfil de tu plan, por lo que conoce tus planes, sus nodos y el tráfico que consumen. Cuando te conectas a través de un nodo de LoxCloud, LoxCloud también registra los nombres de dominio que visitas, junto con la hora, el nodo y tu plan. La tendencia de solicitudes se calcula a partir de estos registros. El tráfico de los nodos que importas por tu cuenta no pasa por LoxCloud.\n\nComprar, renovar, mejorar o restablecer un plan envía el plan o pedido correspondiente. Las recargas se hacen en una página web; el Software no gestiona tus datos de pago.\n\nUn ticket envía el asunto y el texto que escribes. El informe de diagnóstico solo se adjunta mientras su interruptor del formulario está activado, y el formulario lo muestra completo antes de enviarlo. Contiene las versiones de la aplicación y del sistema, el número de pedido, el estado de la conexión y los resultados de las comprobaciones, y ninguna cuenta, enlace de suscripción ni nodo.\n\nSi tienes preguntas sobre tus datos, escribe a support@loxcloud.com.';
 }
