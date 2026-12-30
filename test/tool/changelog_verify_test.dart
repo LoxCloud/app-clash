@@ -93,6 +93,41 @@ void main() {
     markdown: renderMarkdown(changelog),
   );
 
+  test('a fork derives its versions from the commit it imported', () {
+    run(['tag', '--delete', 'v1.0.0', 'v1.1.0']);
+    final imported = (tag: 'v1.1.0', commit: run(['rev-parse', 'HEAD']));
+    final inherited = Changelog(
+      versions: [curated(entryId: 'abcdef0')],
+      imported: imported,
+    );
+    final added = commit('feat(d): add accounts');
+
+    final decoded = decodeChangelog(encodeChangelog(inherited));
+    expect(decoded.imported, imported);
+    expect(check(decoded).problems, isEmpty);
+
+    final released = builder()
+        .build(
+          pending: const PendingVersion(version: '1.2.0', date: '2026-02-03'),
+          recorded: decoded,
+        )
+        .changelog;
+    expect(released.versions.map((version) => version.tag), [
+      'v1.2.0',
+      'v1.1.0',
+    ]);
+    expect(released.versions.first.groups.single.entries.single.id, added);
+    expect(check(released).problems, isEmpty);
+
+    run(['tag', 'v1.2.0']);
+    commit('fix(d): keep the account');
+    expect(check(released).problems, isEmpty);
+    expect(
+      check(Changelog(versions: decoded.versions, imported: imported)).problems,
+      [contains('v1.2.0 is tagged in git but missing')],
+    );
+  });
+
   test('merges and omit cover the entries git derives', () {
     final changelog = Changelog(
       versions: [

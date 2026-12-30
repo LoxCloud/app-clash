@@ -1,5 +1,9 @@
 {
   "schemaVersion": 2,
+  "imported": {
+    "tag": "v0.9.7",
+    "commit": "72cfaff1b291ab984c0d290f08cfeae2fd085fe8"
+  },
   "versions": [
     {
       "version": "0.9.7",
