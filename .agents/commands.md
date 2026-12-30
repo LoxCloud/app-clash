@@ -27,6 +27,10 @@ dart tool/package.dart macos --arch amd64  # the Intel package, on an Apple Sili
 dart tool/package.dart linux --dry-run --arch arm64   # names and steps only, any platform
 ```
 
+An Android package needs the release key: `android/app/keystore.jks`, and `storePassword`, `keyAlias` and `keyPassword` in
+`android/local.properties`. Without them the run stops; `--allow-debug-signing` (`DEBUG_SIGNING=1` with `make`) builds a
+test APK signed with the debug key under `com.loxcloud.clash.dev` instead, and `--env stable` refuses it.
+
 Artifacts land in `dist/` as `FlClash-<version>-<os>-<arch>[-<form>].<ext>`, with `manifest.json` and
 `FlClash-<version>-SHA256SUMS`; see Packaging in `architecture.md`.
 

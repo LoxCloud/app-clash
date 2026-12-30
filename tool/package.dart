@@ -9,6 +9,7 @@ import 'package:path/path.dart' as p;
 import 'package:yaml/yaml.dart';
 
 import 'src/package/android.dart';
+import 'src/package/android_signing.dart';
 import 'src/package/context.dart';
 import 'src/package/linux.dart';
 import 'src/package/macos.dart';
@@ -77,6 +78,14 @@ ArgParser createPackageArgParser() {
       help:
           'Prefix of every artifact name (default: $releaseFilePrefix, which '
           'the site, release notes and in-app updater look the files up by).',
+    )
+    ..addFlag(
+      'allow-debug-signing',
+      negatable: false,
+      help:
+          'Sign an Android test build with the debug key, as '
+          '$androidApplicationId.dev, when no release key is set up. Refused '
+          'with --env stable.',
     )
     ..addFlag(
       'dry-run',
@@ -225,6 +234,7 @@ List<Step> planBuild(
   String? apiBaseUrl,
   String? webBaseUrl,
   required List<ReleaseArch> androidArches,
+  bool debugSigned = false,
   required bool verbose,
 }) {
   final defines = buildDefines(
@@ -275,6 +285,11 @@ List<Step> planBuild(
     );
   }
   if (context.os == ReleaseOs.macos) steps.add(verifyMacosSlice(context));
+  if (context.os == ReleaseOs.android) {
+    steps.add(
+      verifyApkSigning(context, androidArches, debugSigned: debugSigned),
+    );
+  }
   if (verifyTsnetPin(context) case final task?) steps.add(task);
   return steps;
 }
@@ -365,6 +380,14 @@ Future<int> _package(ArgResults results) async {
     filePrefix: results['file-prefix'] as String,
   );
   final verbose = results['verbose'] as bool;
+  final debugSigned =
+      os == ReleaseOs.android &&
+      !dryRun &&
+      resolveDebugSigning(
+        missingSigningParts(root),
+        env: env,
+        allowDebugSigning: results['allow-debug-signing'] as bool,
+      );
   final plans = [
     for (final target in targets)
       planTarget(context, target, androidArches: androidArches),
@@ -377,6 +400,7 @@ Future<int> _package(ArgResults results) async {
       apiBaseUrl: lox.api,
       webBaseUrl: lox.web,
       androidArches: androidArches,
+      debugSigned: debugSigned,
       verbose: verbose,
     ),
     for (final plan in plans) ...plan.steps,

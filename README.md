@@ -83,8 +83,11 @@ Leave the hooks at their committed values (`true`) in anything you push; the rel
 A full package build, which does compile everything, is:
 
 ```bash
-dart run tool/package.dart android   # or windows, macos, linux
+dart tool/package.dart android --allow-debug-signing   # or windows, macos, linux without the flag
 ```
+
+`--allow-debug-signing` makes a test APK, `com.loxcloud.clash.dev`, signed with the debug key. Without it an Android build
+needs the release key and stops when any part of it is missing.
 
 Packages land in `dist/`. See `dart run tool/package.dart --help` for `--targets` and `--dry-run`.
 

@@ -138,7 +138,10 @@ page and says to download the update there.
 
 `.github/workflows/lox-release.yaml` packages LoxCloud's own releases and skips `check`: the site, the release notes
 template and the cask link to upstream's files, some of which its matrix does not build, and LoxCloud builds ship with
-the in-app updater off. Its notes list the files it built. Add a check there once a LoxCloud updater looks files up by
+the in-app updater off. A tag needs all four `ANDROID_*` signing secrets, which the build reads
+in the `release` environment; only a hand-started run with `debug_signing` packages an APK without them. Every action in
+`.github/workflows/` is pinned to a full commit, which `test/tool/workflow_security_test.dart` checks. Its notes list the
+files it built. Add a check there once a LoxCloud updater looks files up by
 name.
 
 ### Backfilling Old Names By Hand

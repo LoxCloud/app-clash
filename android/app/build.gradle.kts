@@ -14,13 +14,16 @@ val localProperties = Properties().apply {
 }
 
 val releaseStoreFile = file("keystore.jks")
-val releaseStorePassword = localProperties.getProperty("storePassword")
-val releaseKeyAlias = localProperties.getProperty("keyAlias")
-val releaseKeyPassword = localProperties.getProperty("keyPassword")
-val hasReleaseSigning = releaseStoreFile.exists() &&
-    releaseStorePassword != null &&
-    releaseKeyAlias != null &&
-    releaseKeyPassword != null
+val releaseSigning = listOf("storePassword", "keyAlias", "keyPassword").associateWith { name ->
+    localProperties.getProperty(name)?.takeIf(String::isNotBlank)
+}
+val hasReleaseSigning = releaseStoreFile.exists() && releaseSigning.values.all { it != null }
+
+if (!hasReleaseSigning && (releaseStoreFile.exists() || releaseSigning.values.any { it != null })) {
+    val missing = releaseSigning.filterValues { it == null }.keys +
+        listOfNotNull("keystore.jks".takeUnless { releaseStoreFile.exists() })
+    throw GradleException("The Android signing setup is incomplete: no ${missing.joinToString()}")
+}
 
 android {
     namespace = "com.loxcloud.clash"
@@ -44,9 +47,9 @@ android {
         if (hasReleaseSigning) {
             create("release") {
                 storeFile = releaseStoreFile
-                storePassword = releaseStorePassword
-                keyAlias = releaseKeyAlias
-                keyPassword = releaseKeyPassword
+                storePassword = releaseSigning["storePassword"]
+                keyAlias = releaseSigning["keyAlias"]
+                keyPassword = releaseSigning["keyPassword"]
             }
         }
     }

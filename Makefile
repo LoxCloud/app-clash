@@ -169,8 +169,8 @@ core-schema: ## Rewrite concord/schema/ after an API or config change
 package: ## Package this host into dist/; ARCH=, FORM=, DRY=1, APP_ENV=, TAG=
 	$(PACKAGE) $(PACKAGE_FLAGS)
 
-package-android: ## Package the Android APKs
-	$(PACKAGE) android $(PACKAGE_FLAGS)
+package-android: ## Package the Android APKs (DEBUG_SIGNING=1 for a test build without the release key)
+	$(PACKAGE) android $(PACKAGE_FLAGS) $(if $(DEBUG_SIGNING),--allow-debug-signing)
 
 package-windows: ## Package Windows exe and zip (on Windows, elsewhere with DRY=1)
 	$(PACKAGE) windows $(PACKAGE_FLAGS)
