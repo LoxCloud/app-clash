@@ -1889,6 +1889,9 @@ and step without building, for any platform.
 - Each run writes `dist/manifest.json` and `FlClash-<version>-SHA256SUMS`. The release job merges the per-platform
   runs with `dart run tool/package.dart merge`, checks the result with `check` (Release File Names in the `release` skill),
   and its release notes, Homebrew cask and F-Droid copy read names from the merged manifest.
+- `dart tool/package.dart source` writes the GPL source archive a release ships beside its packages: `git archive` of `HEAD`
+  and of each submodule's pinned commit, `SOURCE.md` with the build steps and the changes since the FlClash import, and
+  `source.json`, which `resolveVersion` reads where there is no git history.
 - Android signing never falls back in silence. `resolveDebugSigning` stops a run without the release key unless it passes
   `--allow-debug-signing`, Gradle refuses a half-filled signing setup, and `verifyApkSigning` reads each built APK's
   application id and certificate, comparing the latter with `ANDROID_SIGNING_CERT_SHA256` when that is set.

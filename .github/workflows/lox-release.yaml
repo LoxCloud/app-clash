@@ -57,8 +57,6 @@ env:
   FLUTTER_VERSION: '3.50.3'
   GO_VERSION: '1.27.3'
   NDK_VERSION: r28c
-  CA_BUNDLE: cacert-2026-09-25.pem
-  CA_BUNDLE_SHA256: a41b5d356aea97a529fe27e0f7316d2f9d946d75927476cf9cf1b90637d00505
 
 jobs:
   plan:
@@ -262,10 +260,7 @@ jobs:
 
       - name: Fetch the CA bundle
         shell: bash
-        run: |
-          bundle=concord/assets/ca-certificates.crt
-          curl -fsSL --retry 3 -o "$bundle" "https://curl.se/ca/$CA_BUNDLE"
-          echo "$CA_BUNDLE_SHA256  $bundle" | sha256sum -c -
+        run: bash tool/fetch_ca_bundle.sh
 
       - name: Install dependencies
         run: |
@@ -350,6 +345,9 @@ jobs:
       - name: Merge the build manifests
         run: dart run tool/package.dart merge artifacts/* --out dist
 
+      - name: Write the source archive
+        run: dart run tool/package.dart source --out dist
+
       - name: Write the release notes
         shell: bash
         env:
@@ -376,6 +374,11 @@ jobs:
             echo "| File | SHA-256 |"
             echo "| --- | --- |"
             jq -r '.artifacts[] | "| \(.name) | `\(.sha256)` |"' dist/manifest.json
+            source="$(cd dist && ls ./*-source.tar.gz)"
+            echo "| ${source#./} | \`$(sha256sum "dist/$source" | cut -d' ' -f1)\` |"
+            echo
+            echo "\`${source#./}\` is the complete source of these packages, with both submodules and build steps."
+            echo "GitHub's own \"Source code\" archives lack the submodules and do not build."
           } >>release.md
 
       - name: Upload the merged release

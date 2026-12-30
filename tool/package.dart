@@ -15,6 +15,7 @@ import 'src/package/linux.dart';
 import 'src/package/macos.dart';
 import 'src/package/manifest.dart';
 import 'src/package/release_contract.dart';
+import 'src/package/source_archive.dart';
 import 'src/package/steps.dart';
 import 'src/package/tools.dart';
 import 'src/package/tsnet_pin.dart';
@@ -101,6 +102,7 @@ void _usage(ArgParser parser) {
     ..writeln('Usage: dart tool/package.dart [platform] [options]')
     ..writeln('       dart tool/package.dart merge <dir>... [--out dist]')
     ..writeln('       dart tool/package.dart check <dir>')
+    ..writeln('       dart tool/package.dart source [--out dist]')
     ..writeln()
     ..writeln('Platform: the host platform (default) or android.')
     ..writeln(parser.usage);
@@ -460,6 +462,17 @@ Future<int> _merge(List<String> arguments) async {
   return 0;
 }
 
+Future<int> _source(List<String> arguments) async {
+  final parser = ArgParser()..addOption('out', defaultsTo: 'dist');
+  final output = parser.parse(arguments)['out'] as String;
+  final archive = await writeSourceArchive(Directory.current.path, output);
+  if (File(p.join(output, manifestName)).existsSync()) {
+    await addChecksum(output, archive);
+  }
+  stdout.writeln('wrote ${p.basename(archive.path)} in $output');
+  return 0;
+}
+
 int _check(List<String> arguments) {
   if (arguments.length != 1) {
     throw const PackageError('check takes one merged directory');
@@ -486,6 +499,9 @@ Future<void> main(List<String> arguments) async {
   try {
     if (arguments.firstOrNull == 'merge') {
       exit(await _merge(arguments.skip(1).toList()));
+    }
+    if (arguments.firstOrNull == 'source') {
+      exit(await _source(arguments.skip(1).toList()));
     }
     if (arguments.firstOrNull == 'check') {
       exit(_check(arguments.skip(1).toList()));
