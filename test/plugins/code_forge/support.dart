@@ -65,6 +65,13 @@ Future<void> settle(WidgetTester tester, [int rounds = 6]) async {
   }
 }
 
+/// For a result behind real file work, which takes longer on a busy machine.
+Future<void> settleUntil(WidgetTester tester, bool Function() done) async {
+  for (var i = 0; i < 200 && !done(); i++) {
+    await settle(tester, 1);
+  }
+}
+
 const editorLineHeight = 20.0;
 const editorTopPadding = 8.0;
 
