@@ -23,7 +23,7 @@ Two submodules are vendored, both public and fetched over HTTPS so no deploy key
 
 | Path | Repository | Pinned commit |
 | --- | --- | --- |
-| `concord` | [concord-net/concord](https://github.com/concord-net/concord) | `75f4014f32e149732979cf167485820199263400` |
+| `concord` | [concord-net/concord](https://github.com/concord-net/concord) | `681f54bb28278a28875bfd8bf2304e551f71a5ec` |
 | `plugins/prism_ui` | [chen08209/prism_ui](https://github.com/chen08209/prism_ui) | `c661c8040033daac613f12e8bedae0f4d061e69f` |
 
 Clone with the submodules, or fetch them after a plain clone:
