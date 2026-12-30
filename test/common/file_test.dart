@@ -17,6 +17,17 @@ void main() {
     }
   });
 
+  test(
+    'safeDelete of one file from several places at once completes',
+    () async {
+      final file = File(join(root.path, 'cache'))..createSync();
+
+      await Future.wait([for (var i = 0; i < 8; i++) file.safeDelete()]);
+
+      expect(file.existsSync(), isFalse);
+    },
+  );
+
   group('safeDeletePath', () {
     test('removes a file', () async {
       final path = join(root.path, 'config.yaml');

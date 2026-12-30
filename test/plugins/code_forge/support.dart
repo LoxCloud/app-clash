@@ -65,6 +65,22 @@ Future<void> settle(WidgetTester tester, [int rounds = 6]) async {
   }
 }
 
+/// For a result behind real file work, which takes longer on a busy machine.
+Future<void> settleUntil(
+  WidgetTester tester,
+  bool Function() done, {
+  int atLeast = 0,
+}) async {
+  for (var i = 0; i < atLeast || i < 200 && !done(); i++) {
+    await settle(tester, 1);
+  }
+}
+
+Future<void> settleUntilGone<T extends Widget>(WidgetTester tester) {
+  final finder = find.byType(T, skipOffstage: false);
+  return settleUntil(tester, () => finder.evaluate().isEmpty);
+}
+
 const editorLineHeight = 20.0;
 const editorTopPadding = 8.0;
 

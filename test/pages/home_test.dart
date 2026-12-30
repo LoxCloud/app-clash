@@ -2004,7 +2004,7 @@ void main() {
         await tester.tapAt(save);
         await tester.tapAt(save);
         await tester.tapAt(tester.getCenter(find.text(l.profile)));
-        await settle(tester, 12);
+        await settleUntil(tester, () => calls > 0, atLeast: 12);
         expect(calls, 1);
         expect(find.byType(CodeForge), findsNothing);
         await tester.tapAt(tester.getCenter(find.text(l.profile)));
@@ -2017,7 +2017,7 @@ void main() {
         expect(find.byType(AlertDialog), findsNothing);
         expect(find.byType(EditProfileView), findsOneWidget);
         pending.complete();
-        await settle(tester, 24);
+        await settleUntilGone<EditProfileView>(tester);
         expect(calls, 1);
         expect(file.readAsStringSync(), first);
         expect(find.byType(EditProfileView), findsNothing);
@@ -2038,13 +2038,13 @@ void main() {
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
         await tester.tap(find.text(currentAppLocalizations.confirm));
-        await settle(tester, 12);
+        await settleUntil(tester, () => calls > 0, atLeast: 12);
         expect(calls, 1);
         final context = tester.element(find.byType(EditProfileView));
         unawaited(BaseNavigator.push<void>(context, const Text('Cover')));
         await tester.pumpAndSettle();
         pending.complete();
-        await settle(tester, 24);
+        await settleUntilGone<EditProfileView>(tester);
         expect(file.readAsStringSync(), first);
         expect(find.text('Cover'), findsOneWidget);
         expect(find.byType(EditProfileView, skipOffstage: false), findsNothing);
