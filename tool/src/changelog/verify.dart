@@ -35,19 +35,23 @@ ChangelogCheck checkChangelog({
   }
 
   final newest = changelog.versions.firstOrNull;
-  final pending = newest != null && !git.tagExists(newest.tag)
+  final pending =
+      newest != null &&
+          !isImported(newest, changelog.imported) &&
+          !git.tagExists(newest.tag)
       ? PendingVersion(version: newest.version, date: newest.date)
       : null;
   final expected = ChangelogBuilder(
     git,
     boundary: boundary,
-  ).build(pending: pending);
+  ).build(pending: pending, imported: changelog.imported);
   final expectedByTag = <String, ChangelogVersion>{
     for (final version in expected.changelog.versions) version.tag: version,
   };
 
   final skipped = <String>[];
   for (final version in changelog.versions) {
+    if (isImported(version, changelog.imported)) continue;
     final reference = expectedByTag[version.tag];
     if (reference == null) {
       if (git.tagIsReachable(version.tag)) {

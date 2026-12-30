@@ -137,19 +137,27 @@ class ChangelogVersion {
       );
 }
 
+/// Where a fork took over a project's tree without its history. Versions up to
+/// [tag] are that project's, and git derives later ones from [commit] on.
+typedef ImportedHistory = ({String tag, String commit});
+
 class Changelog {
   const Changelog({
     required this.versions,
+    this.imported,
     this.schemaVersion = changelogSchemaVersion,
   });
 
   final int schemaVersion;
   final List<ChangelogVersion> versions;
+  final ImportedHistory? imported;
 
   static const empty = Changelog(versions: <ChangelogVersion>[]);
 
   Map<String, dynamic> toJson() => <String, dynamic>{
     'schemaVersion': schemaVersion,
+    if (imported case (:final tag, :final commit))
+      'imported': {'tag': tag, 'commit': commit},
     'versions': versions.map((version) => version.toJson()).toList(),
   };
 
@@ -160,6 +168,13 @@ class Changelog {
     }
     return Changelog(
       schemaVersion: schemaVersion,
+      imported: switch (json['imported']) {
+        {'tag': final String tag, 'commit': final String commit} => (
+          tag: tag,
+          commit: commit,
+        ),
+        _ => null,
+      },
       versions: (json['versions'] as List<dynamic>)
           .map(
             (version) =>

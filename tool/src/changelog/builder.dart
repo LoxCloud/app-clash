@@ -52,12 +52,18 @@ class ChangelogBuilder {
 
   /// A stable version [recorded] already holds is kept as written, so wording,
   /// merges and omissions edited after a release survive the next one.
-  ChangelogBuildResult build({PendingVersion? pending, Changelog? recorded}) {
+  ChangelogBuildResult build({
+    PendingVersion? pending,
+    Changelog? recorded,
+    ImportedHistory? imported,
+  }) {
+    final origin = imported ?? recorded?.imported;
     final kept = <String, ChangelogVersion>{
       for (final version in recorded?.versions ?? const <ChangelogVersion>[])
         if (!version.prerelease) version.tag: version,
     };
-    final boundaryTag = VersionTag.tryParse(boundary);
+    final boundaryTag = VersionTag.tryParse(origin?.tag ?? boundary);
+    final base = origin?.commit ?? boundaryTag?.name;
     final stable = git
         .stableTags()
         .where((tag) => boundaryTag == null || tag.compareTo(boundaryTag) > 0)
@@ -68,7 +74,7 @@ class ChangelogBuilder {
 
     if (pending != null && !git.tagExists(pending.tag)) {
       final commits = git.commits(
-        from: stable.isEmpty ? boundaryTag?.name : stable.first.name,
+        from: stable.isEmpty ? base : stable.first.name,
         to: 'HEAD',
       );
       commitIdsByTag[pending.tag] = _idsOf(commits);
@@ -87,7 +93,7 @@ class ChangelogBuilder {
       final tag = stable[index];
       final previous = index + 1 < stable.length
           ? stable[index + 1].name
-          : boundaryTag?.name;
+          : base;
       final commits = git.commits(from: previous, to: tag.name);
       commitIdsByTag[tag.name] = _idsOf(commits);
       final existing = kept[tag.name];
@@ -105,8 +111,14 @@ class ChangelogBuilder {
       );
     }
 
+    if (origin != null) {
+      versions.addAll(
+        kept.values.where((version) => isImported(version, origin)),
+      );
+    }
+
     return ChangelogBuildResult(
-      changelog: Changelog(versions: versions),
+      changelog: Changelog(versions: versions, imported: origin),
       warnings: parser.warnings,
       commitIdsByTag: commitIdsByTag,
     );
@@ -114,6 +126,12 @@ class ChangelogBuilder {
 
   Set<String> _idsOf(List<RawCommit> commits) =>
       commits.map((commit) => commit.shortHash).toSet();
+}
+
+bool isImported(ChangelogVersion version, ImportedHistory? origin) {
+  final last = VersionTag.tryParse(origin?.tag ?? '');
+  final tag = VersionTag.tryParse(version.tag);
+  return last != null && tag != null && tag.compareTo(last) <= 0;
 }
 
 final _frozenComment = RegExp(r'\s*<!--.*?-->', dotAll: true);

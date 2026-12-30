@@ -85,6 +85,9 @@ omission to the version's range. It also checks the newest version before its ta
 checked before it is tagged. `release` and `build` keep every stable version `changelog.json` already records as
 written and derive only the new one, so an edit outlives later releases.
 
+This repository imported FlClash v0.9.7 without its history or tags, which `imported` in `changelog.json` records: that
+version and the ones below it are upstream's and stay as written, and LoxCloud's own start from the import commit.
+
 Entries at or below `v0.8.96` are frozen: they predate the pipeline, live under the `<!-- changelog:frozen -->` marker
 in `CHANGELOG.md`, and are never regenerated.
 
