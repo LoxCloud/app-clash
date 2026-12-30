@@ -519,9 +519,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get project => 'Project';
-
-  @override
   String get core => 'Core';
 
   @override
@@ -1384,32 +1381,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get disclaimerSoftwareContent =>
-      'The Software is an open-source network proxy client built on the Concord core. It only provides local tooling such as configuration management, rule-based routing, and traffic forwarding.';
-
-  @override
-  String get disclaimerNoServiceStatement =>
-      'The Software itself does not provide any proxy server, node, subscription, or network access service, and has no partnership, agency, or guarantee relationship with any provider of such services.';
+      'The Software is an open-source network proxy client built on the Concord core. Configuration management, rule-based routing, and traffic forwarding run on your device.';
 
   @override
   String get disclaimerUsageTitle => 'About use';
 
   @override
   String get disclaimerUsageContent =>
-      'Any commercial activity anyone carries out with the Software, including paid distribution, bundled sales, or use as part of a commercial service, is unrelated to the Software\'s developers, who do not endorse, support, or guarantee it.\n\nYou are responsible for complying with the laws where you live, and you bear the consequences of any unlawful use of the Software.';
+      'Any commercial activity others carry out with the Software, including paid distribution, bundled sales, or use as part of a commercial service, is unrelated to LoxCloud and the Software\'s developers, who do not endorse, support, or guarantee it.\n\nYou are responsible for complying with the laws where you live, and you bear the consequences of any unlawful use of the Software.';
 
   @override
   String get disclaimerResponsibilityTitle => 'Your responsibility';
 
   @override
   String get disclaimerResponsibilityContent =>
-      'You are responsible for making sure that using the Software is lawful where you live, and you alone bear the legal responsibility for everything you do with it and its consequences.\n\nThe subscriptions, nodes, and configurations you import are your own choice. Whether their source is lawful, their content is safe, and their service is reliable is a matter between you and their providers.';
+      'You are responsible for making sure that using the Software is lawful where you live, and you alone bear the legal responsibility for everything you do with it and its consequences.\n\nThe subscriptions, nodes, and configurations you import yourself are your own choice. Whether their source is lawful, their content is safe, and their service is reliable is a matter between you and their providers.';
 
   @override
   String get disclaimerThirdPartyTitle => 'Third-party content';
 
   @override
   String get disclaimerThirdPartyContent =>
-      'Subscription links, configuration files, rule sets, scripts, external resources, and external links are all provided by third parties. The developers cannot and do not review or guarantee their legality, accuracy, security, or availability.\n\nAny data leak, financial loss, account ban, or other loss caused by third-party content is to be settled between you and the third party; the developers bear no responsibility for it.';
+      'Apart from the LoxCloud service, the subscription links, configuration files, rule sets, scripts, external resources, and external links you use are provided by third parties. LoxCloud and the developers cannot and do not review or guarantee their legality, accuracy, security, or availability.\n\nAny data leak, financial loss, account ban, or other loss caused by third-party content is to be settled between you and the third party; LoxCloud and the developers bear no responsibility for it.';
 
   @override
   String get disclaimerWarrantyTitle => 'No warranty';
@@ -1426,11 +1419,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'To the maximum extent permitted by applicable law, neither the developers nor any contributor shall be liable for any direct, indirect, incidental, special, punitive, or consequential damages arising from the use of or inability to use the Software, including but not limited to data loss, device damage, network failures, business interruption, lost profits, or any resulting legal dispute, even if advised of the possibility of such damages.';
 
   @override
-  String get disclaimerPrivacyTitle => 'Data collection and privacy';
+  String get disclaimerPrivacyTitle => 'Data on your device';
 
   @override
   String get disclaimerPrivacyContent =>
-      'The Software does not collect or upload your subscription URLs, node details, configuration content, visited websites, connection records, traffic content, or logs. This data stays on your device and the developers have no access to it.\n\nThe Software only reaches the network when you use a feature that needs it, such as fetching the subscription URL you provided when updating a profile, or contacting GitHub when checking for updates.\n\nThe Software includes no analytics or crash reporting service on any platform.';
+      'The Software does not send LoxCloud the profiles you import yourself, your settings, connection records, or logs. They stay on your device unless you export them or back them up to a WebDAV server you set up. Your sign-in tokens are kept in the system\'s credential storage.\n\nSome features contact third parties: updating a profile contacts the subscription URL you added, showing your exit IP and its quality contacts IP lookup services such as Cloudflare, ipinfo.io, and ip-api.com, updating routing data contacts GitHub, and testing latency contacts the test address in the settings. These services see the IP address the request comes from, and some IP lookups are sent unencrypted.\n\nThe Software includes no analytics or crash reporting service on any platform.';
 
   @override
   String get disclaimerLicenseTitle => 'Open-source license';
@@ -6241,4 +6234,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loxOwnProfile => 'Your own profile';
+
+  @override
+  String get sourceCode => 'Source code';
+
+  @override
+  String get openSourceLicense => 'Open-source license';
+
+  @override
+  String get upstreamProject => 'Upstream project';
+
+  @override
+  String get disclaimerServiceStatement =>
+      'LoxCloud operates LoxCloud accounts, the plans sold in the Software, and the profiles and nodes those plans include (\"the LoxCloud service\"). The Software also works without an account, with subscriptions, nodes, and configurations you import from others. Those are not part of the LoxCloud service, and LoxCloud has no partnership, agency, or guarantee relationship with their providers.';
+
+  @override
+  String get disclaimerServiceDataTitle => 'Data LoxCloud receives';
+
+  @override
+  String get disclaimerServiceDataContent =>
+      'Every request to LoxCloud carries the app version, the operating system, and your IP address. Signing in sends your email, password, and two-step code. LoxCloud keeps a list of recent sign-ins, which you can see under account security.\n\nLoxCloud provides your plan\'s profile, so it knows your plans, their nodes, and the traffic they use. When you connect through a LoxCloud node, LoxCloud also records the domain names you visit, with the time, the node, and your plan. The request trend is counted from these records. Traffic through nodes you import yourself does not pass through LoxCloud.\n\nBuying, renewing, upgrading, or resetting a plan sends the plan or order concerned. You top up on a web page; the Software does not handle your payment details.\n\nA ticket sends the subject and text you write. The diagnostic report is attached only while its switch in the form is on, and the form shows it in full before you send it. It holds the app and system versions, the order number, the connection state, and the check results, and no account, subscription link, or node.\n\nFor questions about your data, write to support@loxcloud.com.';
 }

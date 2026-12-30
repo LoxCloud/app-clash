@@ -106,6 +106,7 @@ void main() {
         reason: 'the upstream app is the third credit',
       );
       expect(upstreamRepository, 'concord-net/FlClash');
+      expect(about, contains(r'https://github.com/$sourceRepository'));
     });
 
     test('still declares GPL-3.0', () {

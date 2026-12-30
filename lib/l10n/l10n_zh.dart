@@ -503,9 +503,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get project => '项目';
-
-  @override
   String get core => '内核';
 
   @override
@@ -1344,32 +1341,28 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get disclaimerSoftwareContent =>
-      '本软件是基于 Concord 内核的开源网络代理客户端，仅提供配置管理、规则分流与流量转发等本地工具功能。';
-
-  @override
-  String get disclaimerNoServiceStatement =>
-      '本软件自身不提供任何代理服务器、节点、订阅、机场或网络接入服务，也不与任何此类服务的提供者存在合作、代理或担保关系。';
+      '本软件是基于 Concord 内核的开源网络代理客户端，配置管理、规则分流与流量转发均在你的设备上运行。';
 
   @override
   String get disclaimerUsageTitle => '使用说明';
 
   @override
   String get disclaimerUsageContent =>
-      '任何人基于本软件开展的商业活动，包括付费分发、捆绑销售或作为商业服务的组成部分，均与本软件的开发者无关，开发者不为其提供背书、支持或担保。\n\n你须自行遵守所在国家或地区的法律法规，因违法使用本软件产生的后果由你自行承担。';
+      '他人基于本软件开展的商业活动，包括付费分发、捆绑销售或作为商业服务的组成部分，均与 LoxCloud 及本软件的开发者无关，LoxCloud 与开发者不为其提供背书、支持或担保。\n\n你须自行遵守所在国家或地区的法律法规，因违法使用本软件产生的后果由你自行承担。';
 
   @override
   String get disclaimerResponsibilityTitle => '用户责任';
 
   @override
   String get disclaimerResponsibilityContent =>
-      '你应自行确认使用本软件在你所在国家或地区是合法的，并对使用本软件的全部行为及其后果独立承担法律责任。\n\n你导入的订阅、节点与配置由你自行选择和判断，其来源是否合法、内容是否安全、服务是否稳定，均由你与相关提供者自行负责。';
+      '你应自行确认使用本软件在你所在国家或地区是合法的，并对使用本软件的全部行为及其后果独立承担法律责任。\n\n你自行导入的订阅、节点与配置由你自行选择和判断，其来源是否合法、内容是否安全、服务是否稳定，均由你与相关提供者自行负责。';
 
   @override
   String get disclaimerThirdPartyTitle => '第三方内容';
 
   @override
   String get disclaimerThirdPartyContent =>
-      '订阅链接、配置文件、规则集、脚本、外部资源及外部链接均由第三方提供，开发者无法也不会对其合法性、准确性、安全性和可用性进行审查或担保。\n\n因使用第三方内容导致的数据泄露、财产损失、账号封禁或其他任何损失，由你与第三方自行解决，开发者不承担任何责任。';
+      '除 LoxCloud 服务外，你使用的订阅链接、配置文件、规则集、脚本、外部资源及外部链接均由第三方提供，LoxCloud 与开发者无法也不会对其合法性、准确性、安全性和可用性进行审查或担保。\n\n因使用第三方内容导致的数据泄露、财产损失、账号封禁或其他任何损失，由你与第三方自行解决，LoxCloud 与开发者不承担任何责任。';
 
   @override
   String get disclaimerWarrantyTitle => '无担保声明';
@@ -1386,11 +1379,11 @@ class AppLocalizationsZh extends AppLocalizations {
       '在适用法律允许的最大范围内，开发者及所有贡献者均不对因使用或无法使用本软件而产生的任何直接、间接、偶然、特殊、惩罚性或后果性损害承担责任，包括但不限于数据丢失、设备损坏、网络异常、业务中断、利润损失或因此引起的任何法律纠纷，即使已被告知发生此类损害的可能性。';
 
   @override
-  String get disclaimerPrivacyTitle => '数据收集与隐私';
+  String get disclaimerPrivacyTitle => '设备上的数据';
 
   @override
   String get disclaimerPrivacyContent =>
-      '本软件不会收集或上传你的订阅地址、节点信息、配置内容、访问的网站、连接记录、流量内容和日志，这些数据仅保存在你的设备本地，开发者无法获取。\n\n本软件只会在你使用相应功能时访问外部网络，例如更新订阅时访问你提供的订阅地址、检查更新时访问 GitHub。\n\n本软件在所有平台上均未集成任何数据统计或崩溃上报服务。';
+      '本软件不会向 LoxCloud 发送你自行导入的配置、你的设置、连接记录和日志。除非你主动导出，或备份到你设置的 WebDAV 服务器，否则它们只保存在你的设备上。登录凭证保存在系统的凭据存储中。\n\n部分功能会访问第三方：更新配置时访问你添加的订阅地址；显示出口 IP 及其质量时访问 Cloudflare、ipinfo.io、ip-api.com 等 IP 查询服务；更新路由数据时访问 GitHub；测试延迟时访问设置中的测试地址。这些服务能看到发出请求的 IP 地址，部分 IP 查询未加密。\n\n本软件在所有平台上均未集成数据统计或崩溃上报服务。';
 
   @override
   String get disclaimerLicenseTitle => '开源协议';
@@ -5914,4 +5907,24 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get loxOwnProfile => '个人配置';
+
+  @override
+  String get sourceCode => '源代码';
+
+  @override
+  String get openSourceLicense => '开源许可证';
+
+  @override
+  String get upstreamProject => '上游项目';
+
+  @override
+  String get disclaimerServiceStatement =>
+      'LoxCloud 运营 LoxCloud 账号、本软件内销售的套餐，以及套餐包含的托管配置和节点（以下简称“LoxCloud 服务”）。不登录账号也可以使用本软件，并导入他人提供的订阅、节点与配置；这些内容不属于 LoxCloud 服务，LoxCloud 与其提供者不存在合作、代理或担保关系。';
+
+  @override
+  String get disclaimerServiceDataTitle => 'LoxCloud 收到的数据';
+
+  @override
+  String get disclaimerServiceDataContent =>
+      '每次请求 LoxCloud 都会带上应用版本、操作系统和你的 IP 地址。登录时会发送邮箱、密码和两步验证码。LoxCloud 会保存最近的登录记录，你可以在账号安全中查看。\n\n套餐配置由 LoxCloud 提供，因此 LoxCloud 知道你的套餐、其中的节点和已用流量。通过 LoxCloud 节点连接时，LoxCloud 还会记录你访问的域名，以及对应的时间、节点和套餐，请求趋势即由这些记录统计得出。经由你自行导入的节点的流量不经过 LoxCloud。\n\n购买、续费、升级或重置套餐时，会发送相应的套餐或订单。充值在网页上完成，本软件不处理你的支付信息。\n\n提交工单时，会发送你填写的主题和内容。只有表单中的开关打开时才会附带诊断报告，发送前可在表单中看到全文。报告包含应用和系统版本、订单号、连接状态和检查结果，不含账号、订阅链接和节点。\n\n对你的数据有疑问，请联系 support@loxcloud.com。';
 }

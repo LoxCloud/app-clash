@@ -233,8 +233,8 @@ void main() {
     expect(find.byType(AboutView), findsOneWidget);
     // The brand is what the hero shows; appName stays the protocol value.
     expect(find.text(brandName), findsOneWidget);
-    // Upstream's Telegram channel is gone; the GPL-3.0 attribution links stay.
     expect(find.text('Telegram'), findsNothing);
+    expect(find.text('github.com/LoxCloud/app-clash'), findsOneWidget);
     expect(find.text('github.com/concord-net/FlClash'), findsOneWidget);
     expect(find.text('github.com/concord-net/concord'), findsOneWidget);
     expect(find.text('github.com/chen08209/prism_ui'), findsOneWidget);
@@ -252,8 +252,8 @@ void main() {
         .read(themeSettingProvider.notifier)
         .update((state) => state.copyWith(filledPrefixIcons: true));
     await tester.pump();
-    expect(find.byType(GlyphBadge), findsNWidgets(3));
-    expectVariedGlyphSections([3]);
+    expect(find.byType(GlyphBadge), findsNWidgets(5));
+    expectVariedGlyphSections([5]);
     final hero = find.byWidgetPredicate(
       (widget) => widget.runtimeType.toString() == '_AboutHero',
     );
@@ -345,8 +345,8 @@ void main() {
     final more = tester.getRect(find.widgetWithText(ListHeader, l10n.more));
     expect(more.top, greaterThan(tester.getRect(hero).bottom));
     expect(find.byGlyph(AppGlyphs.code), findsOneWidget);
-    final titleStart = tester.getRect(find.text(l10n.project)).left;
-    expect(tester.getRect(find.text(l10n.project)).left, titleStart);
+    final titleStart = tester.getRect(find.text(l10n.upstreamProject)).left;
+    expect(tester.getRect(find.text(l10n.upstreamProject)).left, titleStart);
     expect(find.text(l10n.autoCheckUpdate), findsNothing);
     expect(find.text(l10n.updateChannel), findsNothing);
     expect(tester.takeException(), null);

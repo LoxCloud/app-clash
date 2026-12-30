@@ -1,7 +1,8 @@
 globalThis.FlClashSite = (() => {
   'use strict';
 
-  const REPO = 'https://github.com/concord-net/FlClash';
+  const REPO = 'https://github.com/LoxCloud/app-clash';
+  const UPSTREAM = 'https://github.com/concord-net/FlClash';
   const FIRST_PAGE = 6;
   const MAX_STAGGER = 16;
   const TYPE_BY_TITLE = {
@@ -17,9 +18,9 @@ globalThis.FlClashSite = (() => {
 
   const STRINGS = {
     en: {
-      pageTitle: 'FlClash – Clash proxy client for Android, Windows, macOS and Linux',
+      pageTitle: 'LoxCloud – Clash proxy client for Android, Windows, macOS and Linux',
       pageDescription:
-        'FlClash is a free, open-source Clash proxy client for Android, Windows, macOS and Linux, built on the Concord core, with rule routing, TUN mode and subscription import. No ads.',
+        'LoxCloud is a free, open-source Clash proxy client for Android, Windows, macOS and Linux, built on the Concord core, with rule routing, TUN mode and subscription import. No ads.',
       skip: 'Skip to downloads',
       langGroup: 'Language',
       heroFor: 'for',
@@ -27,7 +28,7 @@ globalThis.FlClashSite = (() => {
       heroRelease: (v, d) => `${v} · ${d}`,
       ctaDownload: (p) => `Download for ${p}`,
       ctaChoose: 'Choose a download',
-      ctaIos: 'FlClash does not run on iOS. Pick a build for another device below.',
+      ctaIos: 'LoxCloud does not run on iOS. Pick a build for another device below.',
       scrollHint: 'Scroll for downloads and the changelog',
       dlTitle: 'Download',
       dlMeta: (v, d) => `Version ${v} · Released ${d}`,
@@ -56,13 +57,8 @@ globalThis.FlClashSite = (() => {
       noteDeb: '.deb package for Debian, Ubuntu and their derivatives',
       noteRpm: '.rpm package for Fedora, openSUSE and their derivatives',
       noteAppImage: 'Runs on most distributions without installing',
-      tipFdroidTitle: 'F-Droid',
-      tipFdroid: 'Add the FlClash repository to your F-Droid client to get updates there.',
-      tipFdroidLink: 'Open the F-Droid repository',
       tipIntentTitle: 'Automation',
       tipIntent: 'Other apps can start, stop or toggle the proxy with these intent actions.',
-      tipBrewTitle: 'Homebrew',
-      tipBrew: 'Install from the terminal, and upgrade with brew later.',
       tipTrayTitle: 'Tray icon',
       tipTray:
         'The tray icon is a StatusNotifierItem. KDE Plasma, XFCE and most panels show it as is; GNOME needs the AppIndicator and KStatusNotifierItem Support extension.',
@@ -92,9 +88,9 @@ globalThis.FlClashSite = (() => {
       stars: (n) => `${n} stars on GitHub`,
     },
     zh: {
-      pageTitle: 'FlClash – 基于 Concord 内核的多平台代理客户端，支持 Android、Windows、macOS、Linux',
+      pageTitle: 'LoxCloud – 基于 Concord 内核的多平台代理客户端，支持 Android、Windows、macOS、Linux',
       pageDescription:
-        'FlClash 是免费开源的 Clash 代理客户端，基于 Concord 内核，支持 Android、Windows、macOS 与 Linux，提供规则分流、TUN 模式与订阅导入，没有广告。',
+        'LoxCloud 是免费开源的 Clash 代理客户端，基于 Concord 内核，支持 Android、Windows、macOS 与 Linux，提供规则分流、TUN 模式与订阅导入，没有广告。',
       skip: '跳到下载',
       langGroup: '语言',
       heroFor: '适用于',
@@ -102,7 +98,7 @@ globalThis.FlClashSite = (() => {
       heroRelease: (v, d) => `${v} · ${d}`,
       ctaDownload: (p) => `下载 ${p} 版`,
       ctaChoose: '选择下载版本',
-      ctaIos: 'FlClash 不支持 iOS，可以在下方选择其他设备的版本。',
+      ctaIos: 'LoxCloud 不支持 iOS，可以在下方选择其他设备的版本。',
       scrollHint: '向下滚动查看下载和更新日志',
       dlTitle: '下载',
       dlMeta: (v, d) => `版本 ${v} · ${d}发布`,
@@ -131,13 +127,8 @@ globalThis.FlClashSite = (() => {
       noteDeb: '.deb 安装包，也适用于其衍生版',
       noteRpm: '.rpm 安装包，也适用于其衍生版',
       noteAppImage: '适用于多数发行版，无需安装',
-      tipFdroidTitle: 'F-Droid',
-      tipFdroid: '在 F-Droid 客户端中添加 FlClash 仓库，即可在那里接收更新。',
-      tipFdroidLink: '打开 F-Droid 仓库',
       tipIntentTitle: '自动化',
       tipIntent: '其他应用可以通过以下 Intent Action 启动、停止或切换代理。',
-      tipBrewTitle: 'Homebrew',
-      tipBrew: '在终端中安装，之后用 brew 升级。',
       tipTrayTitle: '托盘图标',
       tipTray: '托盘图标是 StatusNotifierItem。KDE Plasma、XFCE 和多数面板直接显示；GNOME 需要安装 AppIndicator and KStatusNotifierItem Support 扩展。',
       clTitle: '更新日志',
@@ -274,7 +265,7 @@ globalThis.FlClashSite = (() => {
         : '';
       const entries = group.entries.map((entry) => {
         const scope = entry.scope ? `<span class="scope">${highlight(entry.scope, query)}</span>` : '';
-        const hash = entry.id ? `<a class="hash" href="${REPO}/commit/${entry.id}">${entry.id.slice(0, 7)}</a>` : '';
+        const hash = entry.id ? `<a class="hash" href="${UPSTREAM}/commit/${entry.id}">${entry.id.slice(0, 7)}</a>` : '';
         return `<li class="entry"${order()}><span class="entry-text">${scope}${highlight(entry.text, query)}</span>${hash}</li>`;
       });
       return (
@@ -291,7 +282,7 @@ globalThis.FlClashSite = (() => {
       `<article class="release" id="${tag}"><header class="release-head"><div class="ver-row">` +
       `<a class="ver" href="#${tag}">${highlight(version.version, query)}</a>` +
       (isLatest ? `<span class="latest">${escapeHtml(t('clLatest'))}</span>` : '') +
-      `</div>${date}<span class="when"><a href="${REPO}/releases/tag/${tag}" ` +
+      `</div>${date}<span class="when"><a href="${UPSTREAM}/releases/tag/${tag}" ` +
       `aria-label="${escapeHtml(t('clOnGithubLabel', version.tag))}">${escapeHtml(t('clOnGithub'))} ${ICON_EXTERNAL}</a>` +
       `</span></header><div class="release-body">${empty}${sections.join('')}</div></article>`
     );

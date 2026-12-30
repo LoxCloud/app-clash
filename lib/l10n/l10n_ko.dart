@@ -504,9 +504,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get project => '프로젝트';
-
-  @override
   String get core => '코어';
 
   @override
@@ -1349,32 +1346,28 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get disclaimerSoftwareContent =>
-      '본 소프트웨어는 Concord 코어를 기반으로 한 오픈 소스 네트워크 프록시 클라이언트입니다. 구성 관리, 규칙 기반 라우팅, 트래픽 전달과 같은 로컬 도구만 제공합니다.';
-
-  @override
-  String get disclaimerNoServiceStatement =>
-      '본 소프트웨어 자체는 프록시 서버, 노드, 구독, 네트워크 접속 서비스를 일절 제공하지 않으며, 이러한 서비스의 어떤 제공자와도 제휴, 대리 또는 보증 관계가 없습니다.';
+      '본 소프트웨어는 Concord 코어를 기반으로 한 오픈 소스 네트워크 프록시 클라이언트입니다. 구성 관리, 규칙 기반 라우팅, 트래픽 전달은 사용자의 기기에서 실행됩니다.';
 
   @override
   String get disclaimerUsageTitle => '사용 안내';
 
   @override
   String get disclaimerUsageContent =>
-      '유료 배포, 끼워 팔기, 상용 서비스의 일부로 사용하는 것 등 누구든 본 소프트웨어로 하는 상업 활동은 본 소프트웨어의 개발자와 무관하며, 개발자는 이를 보증하거나 지원하거나 보장하지 않습니다.\n\n거주 국가 또는 지역의 법령은 직접 준수해야 하며, 본 소프트웨어를 불법적으로 사용하여 생긴 결과는 본인이 책임집니다.';
+      '유료 배포, 끼워 팔기, 상용 서비스의 일부로 사용하는 것 등 다른 사람이 본 소프트웨어로 하는 상업 활동은 LoxCloud 및 본 소프트웨어의 개발자와 무관하며, 이를 보증하거나 지원하거나 보장하지 않습니다.\n\n거주 국가 또는 지역의 법령은 직접 준수해야 하며, 본 소프트웨어를 불법적으로 사용하여 생긴 결과는 본인이 책임집니다.';
 
   @override
   String get disclaimerResponsibilityTitle => '사용자의 책임';
 
   @override
   String get disclaimerResponsibilityContent =>
-      '본 소프트웨어의 사용이 거주지에서 적법한지 확인할 책임은 사용자에게 있으며, 본 소프트웨어로 한 모든 행위와 그 결과에 대한 법적 책임은 사용자 본인이 부담합니다.\n\n가져오는 구독, 노드, 구성은 사용자 본인의 선택입니다. 출처의 적법성, 콘텐츠의 안전성, 서비스의 신뢰성은 사용자와 해당 제공자 사이의 문제입니다.';
+      '본 소프트웨어의 사용이 거주지에서 적법한지 확인할 책임은 사용자에게 있으며, 본 소프트웨어로 한 모든 행위와 그 결과에 대한 법적 책임은 사용자 본인이 부담합니다.\n\n직접 가져온 구독, 노드, 구성은 사용자 본인의 선택입니다. 출처의 적법성, 콘텐츠의 안전성, 서비스의 신뢰성은 사용자와 해당 제공자 사이의 문제입니다.';
 
   @override
   String get disclaimerThirdPartyTitle => '제3자 콘텐츠';
 
   @override
   String get disclaimerThirdPartyContent =>
-      '구독 링크, 구성 파일, 규칙 세트, 스크립트, 외부 리소스, 외부 링크는 모두 제3자가 제공합니다. 개발자는 이들의 적법성, 정확성, 안전성, 가용성을 심사하거나 보증할 수 없으며 보증하지 않습니다.\n\n제3자 콘텐츠로 인한 데이터 유출, 금전적 손실, 계정 정지 및 기타 손해는 사용자와 해당 제3자 사이에서 해결해야 하며, 개발자는 이에 대해 책임을 지지 않습니다.';
+      'LoxCloud 서비스를 제외하고, 사용하는 구독 링크, 구성 파일, 규칙 세트, 스크립트, 외부 리소스, 외부 링크는 제3자가 제공합니다. LoxCloud와 개발자는 이들의 적법성, 정확성, 안전성, 가용성을 심사하거나 보증할 수 없으며 보증하지 않습니다.\n\n제3자 콘텐츠로 인한 데이터 유출, 금전적 손실, 계정 정지 및 기타 손해는 사용자와 해당 제3자 사이에서 해결해야 하며, LoxCloud와 개발자는 이에 대해 책임을 지지 않습니다.';
 
   @override
   String get disclaimerWarrantyTitle => '보증 부인';
@@ -1391,11 +1384,11 @@ class AppLocalizationsKo extends AppLocalizations {
       '관련 법률이 허용하는 최대 범위에서, 개발자와 기여자는 본 소프트웨어의 사용 또는 사용 불능으로 발생하는 직접, 간접, 부수적, 특별, 징벌적 또는 결과적 손해에 대해 책임을 지지 않습니다. 여기에는 데이터 손실, 기기 손상, 네트워크 장애, 사업 중단, 이익 손실 및 그로 인한 법적 분쟁이 포함되며 이에 국한되지 않고, 그러한 손해의 가능성을 사전에 통지받은 경우에도 마찬가지입니다.';
 
   @override
-  String get disclaimerPrivacyTitle => '데이터 수집 및 개인정보 보호';
+  String get disclaimerPrivacyTitle => '기기에 있는 데이터';
 
   @override
   String get disclaimerPrivacyContent =>
-      '본 소프트웨어는 구독 URL, 노드 정보, 구성 내용, 방문한 웹사이트, 연결 기록, 트래픽 내용, 로그를 수집하거나 업로드하지 않습니다. 이 데이터는 사용자의 기기에만 저장되며 개발자는 접근할 수 없습니다.\n\n본 소프트웨어는 프로필을 업데이트할 때 사용자가 입력한 구독 URL을 가져오거나 업데이트를 확인할 때 GitHub에 접속하는 등 기능이 필요할 때만 네트워크에 접속합니다.\n\n본 소프트웨어에는 어떤 플랫폼에서도 분석 또는 비정상 종료 보고 서비스가 포함되어 있지 않습니다.';
+      '본 소프트웨어는 직접 가져온 프로필, 설정, 연결 기록, 로그를 LoxCloud에 보내지 않습니다. 내보내거나 직접 설정한 WebDAV 서버에 백업하지 않는 한 사용자의 기기에만 저장됩니다. 로그인 토큰은 시스템의 자격 증명 저장소에 보관됩니다.\n\n일부 기능은 제3자에 접속합니다. 프로필을 업데이트할 때는 추가한 구독 URL, 출구 IP와 그 품질을 표시할 때는 Cloudflare, ipinfo.io, ip-api.com 등의 IP 조회 서비스, 라우팅 데이터를 업데이트할 때는 GitHub, 지연 시간을 테스트할 때는 설정의 테스트 주소에 접속합니다. 이러한 서비스는 요청을 보낸 IP 주소를 볼 수 있으며, 일부 IP 조회는 암호화되지 않습니다.\n\n본 소프트웨어에는 어떤 플랫폼에서도 분석 또는 비정상 종료 보고 서비스가 포함되어 있지 않습니다.';
 
   @override
   String get disclaimerLicenseTitle => '오픈 소스 라이선스';
@@ -6065,4 +6058,24 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get loxOwnProfile => '내 프로필';
+
+  @override
+  String get sourceCode => '소스 코드';
+
+  @override
+  String get openSourceLicense => '오픈 소스 라이선스';
+
+  @override
+  String get upstreamProject => '업스트림 프로젝트';
+
+  @override
+  String get disclaimerServiceStatement =>
+      'LoxCloud는 LoxCloud 계정, 본 소프트웨어에서 판매하는 요금제, 그리고 요금제에 포함된 프로필과 노드(이하 \"LoxCloud 서비스\")를 운영합니다. 본 소프트웨어는 계정 없이도 다른 곳에서 받은 구독, 노드, 구성을 가져와 사용할 수 있습니다. 이들은 LoxCloud 서비스에 포함되지 않으며, LoxCloud는 그 제공자와 제휴, 대리 또는 보증 관계가 없습니다.';
+
+  @override
+  String get disclaimerServiceDataTitle => 'LoxCloud가 받는 데이터';
+
+  @override
+  String get disclaimerServiceDataContent =>
+      'LoxCloud에 보내는 모든 요청에는 앱 버전, 운영 체제, IP 주소가 포함됩니다. 로그인할 때는 이메일, 비밀번호, 2단계 인증 코드를 보냅니다. LoxCloud는 최근 로그인 기록을 보관하며, 계정 보안에서 확인할 수 있습니다.\n\n요금제 프로필은 LoxCloud가 제공하므로 LoxCloud는 사용자의 요금제, 해당 노드, 사용한 트래픽을 알고 있습니다. LoxCloud 노드를 통해 연결하면 LoxCloud는 방문한 도메인 이름도 시간, 노드, 요금제와 함께 기록합니다. 요청 추이는 이 기록으로 집계합니다. 직접 가져온 노드를 통한 트래픽은 LoxCloud를 거치지 않습니다.\n\n요금제를 구매, 갱신, 업그레이드 또는 재설정하면 해당 요금제나 주문을 보냅니다. 충전은 웹 페이지에서 하며, 본 소프트웨어는 결제 정보를 처리하지 않습니다.\n\n티켓은 작성한 제목과 내용을 보냅니다. 진단 보고서는 양식의 스위치가 켜져 있을 때만 첨부되며, 보내기 전에 양식에 전체 내용이 표시됩니다. 앱과 시스템 버전, 주문 번호, 연결 상태, 검사 결과가 포함되고 계정, 구독 링크, 노드는 포함되지 않습니다.\n\n데이터에 관한 문의는 support@loxcloud.com으로 보내 주세요.';
 }

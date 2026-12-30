@@ -3,8 +3,8 @@
 A multi-platform proxy client for LoxCloud, built on the Concord core. Android, Windows, macOS and Linux.
 
 This repository is a downstream fork of [concord-net/FlClash](https://github.com/concord-net/FlClash), rebranded and
-extended with LoxCloud accounts, orders and hosted profiles. It is **private** and ships no public releases, so the
-upstream GitHub self-update is disabled here (see [Self-update](#self-update)).
+extended with LoxCloud accounts, orders and hosted profiles. The upstream GitHub self-update is disabled here (see
+[Self-update](#self-update)).
 
 ## Upstream baseline
 
@@ -15,7 +15,7 @@ The tree was imported from an exact upstream tag. Everything below is pinned; a 
 | Upstream project | [concord-net/FlClash](https://github.com/concord-net/FlClash) |
 | Upstream version | **`v0.9.7`** |
 | Upstream commit | `d488ab617865816df06690b39a98f5a14c9b7f46` (2026-12-20) |
-| Imported into | `LoxCloud/app-clash`, branch `feat/kon-333-flclash-mvp` |
+| Imported into | `LoxCloud/app-clash`, 2026-12-25 |
 
 ## Submodules
 
@@ -123,6 +123,18 @@ Upstream FlClash updates itself from `concord-net/FlClash` GitHub Releases. That
 `test/providers/lox_update_disabled_test.dart` asserts all of the above. A future backend `ClientService/CheckUpdate`
 is what replaces the disabled checker; nothing else has to change.
 
+## Privacy
+
+The app states what stays on the device, what LoxCloud receives and which third parties it contacts under
+**Disclaimer** in its settings; the text is `disclaimerPrivacyContent` and `disclaimerServiceDataContent` in `arb/`. A
+change to what the app or the service sends or records has to change that text too, in every language.
+
+## Support and security
+
+- Account, plan and payment questions: a ticket in the app, or support@loxcloud.com
+- Usage questions: [Telegram group](https://t.me/LoxCloudGroup)
+- Vulnerabilities: in private, as [SECURITY.md](SECURITY.md) says
+
 ## License and attribution
 
 LoxCloud is distributed under the [GPL-3.0 license](LICENSE), inherited from FlClash. The upstream projects this app
@@ -132,4 +144,4 @@ is built on are:
 - [concord-net/concord](https://github.com/concord-net/concord) — the Core
 - [chen08209/prism_ui](https://github.com/chen08209/prism_ui) — the component library
 
-The About page keeps links to all three. Their copyright notices and license texts are unchanged.
+The About page links to this repository, the full license text and all three upstream projects. Their copyright notices and license texts are unchanged.

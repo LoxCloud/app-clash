@@ -7,6 +7,7 @@ import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/dashboard/widgets/live_status.dart';
 import 'package:fl_clash/views/dashboard/widgets/live_status_builtin.dart';
+import 'package:fl_clash/views/license.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -63,7 +64,19 @@ class AboutView extends ConsumerWidget {
       items: [
         _buildLinkItem(
           leading: buildLeading(AppGlyphs.code),
-          title: appLocalizations.project,
+          title: appLocalizations.sourceCode,
+          url: 'https://github.com/$sourceRepository',
+          label: 'github.com/$sourceRepository',
+        ),
+        ListItem.open(
+          leading: buildLeading(AppGlyphs.gavel),
+          title: Text(appLocalizations.openSourceLicense),
+          subtitle: const Text('GPL-3.0'),
+          widget: const LicenseView(),
+        ),
+        _buildLinkItem(
+          leading: buildLeading(AppGlyphs.split),
+          title: appLocalizations.upstreamProject,
           url: 'https://github.com/$upstreamRepository',
           label: 'github.com/$upstreamRepository',
         ),
@@ -81,7 +94,7 @@ class AboutView extends ConsumerWidget {
         ),
         // Upstream's Telegram channel is gone from this build: it is FlClash's
         // support channel, and a LoxCloud user asking there gets answers about
-        // a different app. The three links above stay, as GPL-3.0 asks.
+        // a different app. The upstream links above stay, as GPL-3.0 asks.
       ],
     );
   }

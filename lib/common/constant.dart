@@ -162,9 +162,12 @@ const loxApiEndpointsKey = 'lox_api_endpoints';
 /// Only two things read it: the GPL-3.0 attribution links on the About page,
 /// and the release-download helpers in `request.dart`, which no build reaches
 /// while [loxUpdateChecker] is the disabled one. It is deliberately not the
-/// LoxCloud repository: this fork ships no public releases, so pointing an
-/// updater here would download upstream FlClash over a LoxCloud install.
+/// LoxCloud repository, which [sourceRepository] names: an updater reading
+/// this one would download upstream FlClash over a LoxCloud install.
 const upstreamRepository = 'concord-net/FlClash';
+
+/// Where the source of this build is published, as GPL-3.0 asks.
+const sourceRepository = 'LoxCloud/app-clash';
 const maxMobileWidth = 600;
 const maxLaptopWidth = 840;
 const defaultTestUrl = 'https://www.gstatic.com/generate_204';
