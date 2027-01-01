@@ -6043,8 +6043,64 @@ class AppLocalizationsFr extends AppLocalizations {
   String get loxTopUp => 'Recharger';
 
   @override
-  String get loxTopUpInPanel =>
-      'Les forfaits sont payés avec votre solde. La recharge s’ouvre dans le panneau web.';
+  String get loxPaidFromBalance => 'Les forfaits sont payés avec votre solde.';
+
+  @override
+  String get loxTopUpOnWeb => 'Recharger sur le web';
+
+  @override
+  String get loxPayMethod => 'Moyen de paiement';
+
+  @override
+  String get loxAmount => 'Montant';
+
+  @override
+  String get loxTopUpAmountTip =>
+      'Ce montant est ajouté à votre solde. La page de paiement indique ce que vous payez.';
+
+  @override
+  String loxTopUpRange(Object min, Object max) {
+    return 'Saisissez un montant de $min à $max, avec deux décimales au plus.';
+  }
+
+  @override
+  String get loxContinueToPay => 'Continuer vers le paiement';
+
+  @override
+  String get loxTopUpUnconfirmed =>
+      'La réponse du serveur a été perdue. Vous n’avez rien payé, vous pouvez donc réessayer.';
+
+  @override
+  String get loxScanToPay =>
+      'Scannez le code avec l’application de paiement choisie.';
+
+  @override
+  String get loxOpenPayPage => 'Ouvrir la page de paiement';
+
+  @override
+  String get loxTopUpWaitTip =>
+      'Votre solde est mis à jour dès réception du paiement, en général sous 5 minutes. Si cela prend plus de temps, créez un ticket d’assistance.';
+
+  @override
+  String get loxTopUpWaiting => 'En attente du paiement';
+
+  @override
+  String get loxTopUpPaid => 'Payé';
+
+  @override
+  String get loxTopUpFailed => 'Échec du paiement';
+
+  @override
+  String get loxTopUpRefunded => 'Remboursé';
+
+  @override
+  String get loxTopUpAgain => 'Faire une autre recharge';
+
+  @override
+  String get loxTopUpHistory => 'Historique des recharges';
+
+  @override
+  String get loxNoTopUps => 'Aucune recharge pour le moment';
 
   @override
   String loxTrafficPerMonth(Object count) {
@@ -6322,5 +6378,5 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get disclaimerServiceDataContent =>
-      'Chaque requête à LoxCloud contient la version de l\'application, le système d\'exploitation et votre adresse IP. La connexion envoie votre e-mail, votre mot de passe et votre code de vérification en deux étapes. LoxCloud conserve la liste des connexions récentes, visible dans la sécurité du compte.\n\nLoxCloud fournit le profil de votre forfait et connaît donc vos forfaits, leurs nœuds et le trafic consommé. Lorsque vous passez par un nœud LoxCloud, LoxCloud enregistre aussi les noms de domaine que vous visitez, avec l\'heure, le nœud et votre forfait. La tendance des requêtes est calculée à partir de ces enregistrements. Le trafic des nœuds que vous importez vous-même ne passe pas par LoxCloud.\n\nL\'achat, le renouvellement, le changement ou la réinitialisation d\'un forfait envoie le forfait ou la commande concernés. Le rechargement se fait sur une page web ; le Logiciel ne traite pas vos données de paiement.\n\nUn ticket envoie l\'objet et le texte que vous rédigez. Le rapport de diagnostic n\'est joint que si l\'option du formulaire est activée, et le formulaire l\'affiche en entier avant l\'envoi. Il contient les versions de l\'application et du système, le numéro de commande, l\'état de la connexion et les résultats des vérifications, mais aucun compte, lien d\'abonnement ni nœud.\n\nPour toute question sur vos données, écrivez à support@loxcloud.com.';
+      'Chaque requête à LoxCloud contient la version de l\'application, le système d\'exploitation et votre adresse IP. La connexion envoie votre e-mail, votre mot de passe et votre code de vérification en deux étapes. LoxCloud conserve la liste des connexions récentes, visible dans la sécurité du compte.\n\nLoxCloud fournit le profil de votre forfait et connaît donc vos forfaits, leurs nœuds et le trafic consommé. Lorsque vous passez par un nœud LoxCloud, LoxCloud enregistre aussi les noms de domaine que vous visitez, avec l\'heure, le nœud et votre forfait. La tendance des requêtes est calculée à partir de ces enregistrements. Le trafic des nœuds que vous importez vous-même ne passe pas par LoxCloud.\n\nL\'achat, le renouvellement, le changement ou la réinitialisation d\'un forfait envoie le forfait ou la commande concernés. Une recharge envoie le montant et le moyen de paiement choisi. Vous payez sur la page ou dans l\'application du prestataire de paiement ; le Logiciel ne traite pas vos données de paiement.\n\nUn ticket envoie l\'objet et le texte que vous rédigez. Le rapport de diagnostic n\'est joint que si l\'option du formulaire est activée, et le formulaire l\'affiche en entier avant l\'envoi. Il contient les versions de l\'application et du système, le numéro de commande, l\'état de la connexion et les résultats des vérifications, mais aucun compte, lien d\'abonnement ni nœud.\n\nPour toute question sur vos données, écrivez à support@loxcloud.com.';
 }

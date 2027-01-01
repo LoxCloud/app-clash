@@ -5806,7 +5806,62 @@ class AppLocalizationsKo extends AppLocalizations {
   String get loxTopUp => '충전';
 
   @override
-  String get loxTopUpInPanel => '요금제는 잔액에서 결제됩니다. 충전은 웹 패널에서 진행합니다.';
+  String get loxPaidFromBalance => '요금제는 잔액에서 결제됩니다.';
+
+  @override
+  String get loxTopUpOnWeb => '웹에서 충전';
+
+  @override
+  String get loxPayMethod => '결제 수단';
+
+  @override
+  String get loxAmount => '금액';
+
+  @override
+  String get loxTopUpAmountTip => '이 금액이 잔액에 추가됩니다. 실제 결제 금액은 결제 페이지에 표시됩니다.';
+
+  @override
+  String loxTopUpRange(Object min, Object max) {
+    return '$min에서 $max 사이의 금액을 소수점 둘째 자리까지 입력하세요.';
+  }
+
+  @override
+  String get loxContinueToPay => '결제 계속하기';
+
+  @override
+  String get loxTopUpUnconfirmed =>
+      '서버 응답을 받지 못했습니다. 아직 결제되지 않았으므로 다시 시도할 수 있습니다.';
+
+  @override
+  String get loxScanToPay => '선택한 결제 앱으로 코드를 스캔하세요.';
+
+  @override
+  String get loxOpenPayPage => '결제 페이지 열기';
+
+  @override
+  String get loxTopUpWaitTip =>
+      '결제가 확인되면 잔액이 업데이트되며, 보통 5분 이내입니다. 더 오래 걸리면 지원 티켓을 작성하세요.';
+
+  @override
+  String get loxTopUpWaiting => '결제 대기 중';
+
+  @override
+  String get loxTopUpPaid => '결제 완료';
+
+  @override
+  String get loxTopUpFailed => '결제 실패';
+
+  @override
+  String get loxTopUpRefunded => '환불됨';
+
+  @override
+  String get loxTopUpAgain => '다시 충전하기';
+
+  @override
+  String get loxTopUpHistory => '충전 내역';
+
+  @override
+  String get loxNoTopUps => '충전 내역이 없습니다';
 
   @override
   String loxTrafficPerMonth(Object count) {
@@ -6077,5 +6132,5 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get disclaimerServiceDataContent =>
-      'LoxCloud에 보내는 모든 요청에는 앱 버전, 운영 체제, IP 주소가 포함됩니다. 로그인할 때는 이메일, 비밀번호, 2단계 인증 코드를 보냅니다. LoxCloud는 최근 로그인 기록을 보관하며, 계정 보안에서 확인할 수 있습니다.\n\n요금제 프로필은 LoxCloud가 제공하므로 LoxCloud는 사용자의 요금제, 해당 노드, 사용한 트래픽을 알고 있습니다. LoxCloud 노드를 통해 연결하면 LoxCloud는 방문한 도메인 이름도 시간, 노드, 요금제와 함께 기록합니다. 요청 추이는 이 기록으로 집계합니다. 직접 가져온 노드를 통한 트래픽은 LoxCloud를 거치지 않습니다.\n\n요금제를 구매, 갱신, 업그레이드 또는 재설정하면 해당 요금제나 주문을 보냅니다. 충전은 웹 페이지에서 하며, 본 소프트웨어는 결제 정보를 처리하지 않습니다.\n\n티켓은 작성한 제목과 내용을 보냅니다. 진단 보고서는 양식의 스위치가 켜져 있을 때만 첨부되며, 보내기 전에 양식에 전체 내용이 표시됩니다. 앱과 시스템 버전, 주문 번호, 연결 상태, 검사 결과가 포함되고 계정, 구독 링크, 노드는 포함되지 않습니다.\n\n데이터에 관한 문의는 support@loxcloud.com으로 보내 주세요.';
+      'LoxCloud에 보내는 모든 요청에는 앱 버전, 운영 체제, IP 주소가 포함됩니다. 로그인할 때는 이메일, 비밀번호, 2단계 인증 코드를 보냅니다. LoxCloud는 최근 로그인 기록을 보관하며, 계정 보안에서 확인할 수 있습니다.\n\n요금제 프로필은 LoxCloud가 제공하므로 LoxCloud는 사용자의 요금제, 해당 노드, 사용한 트래픽을 알고 있습니다. LoxCloud 노드를 통해 연결하면 LoxCloud는 방문한 도메인 이름도 시간, 노드, 요금제와 함께 기록합니다. 요청 추이는 이 기록으로 집계합니다. 직접 가져온 노드를 통한 트래픽은 LoxCloud를 거치지 않습니다.\n\n요금제를 구매, 갱신, 업그레이드 또는 재설정하면 해당 요금제나 주문을 보냅니다. 충전하면 금액과 선택한 결제 수단을 보냅니다. 결제는 결제 서비스 업체의 페이지나 앱에서 하며, 본 소프트웨어는 결제 정보를 처리하지 않습니다.\n\n티켓은 작성한 제목과 내용을 보냅니다. 진단 보고서는 양식의 스위치가 켜져 있을 때만 첨부되며, 보내기 전에 양식에 전체 내용이 표시됩니다. 앱과 시스템 버전, 주문 번호, 연결 상태, 검사 결과가 포함되고 계정, 구독 링크, 노드는 포함되지 않습니다.\n\n데이터에 관한 문의는 support@loxcloud.com으로 보내 주세요.';
 }
