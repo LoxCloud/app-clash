@@ -5719,7 +5719,62 @@ class AppLocalizationsJa extends AppLocalizations {
   String get loxTopUp => 'チャージ';
 
   @override
-  String get loxTopUpInPanel => 'プランは残高から支払われます。チャージはウェブパネルで行います。';
+  String get loxPaidFromBalance => 'プランは残高から支払われます。';
+
+  @override
+  String get loxTopUpOnWeb => 'ウェブでチャージ';
+
+  @override
+  String get loxPayMethod => '支払い方法';
+
+  @override
+  String get loxAmount => '金額';
+
+  @override
+  String get loxTopUpAmountTip => 'この金額が残高に追加されます。実際の支払額は支払いページに表示されます。';
+
+  @override
+  String loxTopUpRange(Object min, Object max) {
+    return '$min から $max までの金額を小数点以下 2 桁以内で入力してください。';
+  }
+
+  @override
+  String get loxContinueToPay => '支払いに進む';
+
+  @override
+  String get loxTopUpUnconfirmed =>
+      'サーバーの応答を受け取れませんでした。まだ支払いは行われていないため、もう一度お試しください。';
+
+  @override
+  String get loxScanToPay => '選択した決済アプリでコードを読み取ってください。';
+
+  @override
+  String get loxOpenPayPage => '支払いページを開く';
+
+  @override
+  String get loxTopUpWaitTip =>
+      '入金が確認されると残高が更新されます。通常は 5 分以内です。時間がかかる場合はサポートチケットを作成してください。';
+
+  @override
+  String get loxTopUpWaiting => '支払い待ち';
+
+  @override
+  String get loxTopUpPaid => '支払い済み';
+
+  @override
+  String get loxTopUpFailed => '支払い失敗';
+
+  @override
+  String get loxTopUpRefunded => '返金済み';
+
+  @override
+  String get loxTopUpAgain => 'もう一度チャージ';
+
+  @override
+  String get loxTopUpHistory => 'チャージ履歴';
+
+  @override
+  String get loxNoTopUps => 'チャージ履歴はまだありません';
 
   @override
   String loxTrafficPerMonth(Object count) {
@@ -5990,5 +6045,5 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get disclaimerServiceDataContent =>
-      'LoxCloud へのリクエストには毎回、アプリのバージョン、OS、IP アドレスが含まれます。ログイン時にはメールアドレス、パスワード、2 段階認証コードを送信します。LoxCloud は最近のログイン履歴を保存しており、アカウントのセキュリティで確認できます。\n\nプランの設定は LoxCloud が提供するため、LoxCloud は契約中のプラン、そのノード、使用した通信量を把握しています。LoxCloud のノード経由で接続すると、アクセスしたドメイン名も、時刻、ノード、プランとともに LoxCloud に記録されます。リクエストの推移はこの記録から集計したものです。ご自身でインポートしたノードを通る通信は LoxCloud を経由しません。\n\nプランの購入、更新、アップグレード、リセットでは、対象のプランまたは注文を送信します。チャージはウェブページで行い、本ソフトウェアは支払い情報を扱いません。\n\nチケットでは、入力した件名と本文を送信します。診断レポートはフォームのスイッチがオンのときだけ添付され、送信前に全文がフォームに表示されます。アプリとシステムのバージョン、注文番号、接続状態、チェック結果を含み、アカウント、サブスクリプションリンク、ノードは含みません。\n\nデータに関するお問い合わせは support@loxcloud.com までご連絡ください。';
+      'LoxCloud へのリクエストには毎回、アプリのバージョン、OS、IP アドレスが含まれます。ログイン時にはメールアドレス、パスワード、2 段階認証コードを送信します。LoxCloud は最近のログイン履歴を保存しており、アカウントのセキュリティで確認できます。\n\nプランの設定は LoxCloud が提供するため、LoxCloud は契約中のプラン、そのノード、使用した通信量を把握しています。LoxCloud のノード経由で接続すると、アクセスしたドメイン名も、時刻、ノード、プランとともに LoxCloud に記録されます。リクエストの推移はこの記録から集計したものです。ご自身でインポートしたノードを通る通信は LoxCloud を経由しません。\n\nプランの購入、更新、アップグレード、リセットでは、対象のプランまたは注文を送信します。チャージでは、金額と選択した支払い方法を送信します。支払いは決済事業者のページまたはアプリで行い、本ソフトウェアは支払い情報を扱いません。\n\nチケットでは、入力した件名と本文を送信します。診断レポートはフォームのスイッチがオンのときだけ添付され、送信前に全文がフォームに表示されます。アプリとシステムのバージョン、注文番号、接続状態、チェック結果を含み、アカウント、サブスクリプションリンク、ノードは含みません。\n\nデータに関するお問い合わせは support@loxcloud.com までご連絡ください。';
 }

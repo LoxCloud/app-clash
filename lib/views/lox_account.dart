@@ -14,6 +14,7 @@ import 'lox_messages.dart';
 import 'lox_news.dart';
 import 'lox_security.dart';
 import 'lox_tickets.dart';
+import 'lox_top_up.dart';
 
 /// The account tab: signing in, the account itself and the app's settings.
 class LoxAccountView extends ConsumerStatefulWidget {
@@ -236,10 +237,17 @@ class _LoxAccountViewState extends ConsumerState<LoxAccountView> {
         ListItem(title: Text(user.displayName), subtitle: Text(user.email)),
         const _MessagesItem(),
         if (user.money case final money?)
-          ListItem(
-            title: Text(l10n.loxBalance),
-            subtitle: Text(loxMoney(money)),
-          ),
+          if (ref.watch(loxConfigProvider).allows('payment'))
+            ListItem.open(
+              title: Text(l10n.loxBalance),
+              subtitle: Text(loxMoney(money)),
+              builder: (_) => const LoxTopUpView(),
+            )
+          else
+            ListItem(
+              title: Text(l10n.loxBalance),
+              subtitle: Text(loxMoney(money)),
+            ),
         ListItem.open(
           title: Text(l10n.loxSecurity),
           subtitle: Text(

@@ -5978,8 +5978,63 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loxTopUp => 'Top up';
 
   @override
-  String get loxTopUpInPanel =>
-      'Plans are paid for from your balance. Topping up opens the web panel.';
+  String get loxPaidFromBalance => 'Plans are paid for from your balance.';
+
+  @override
+  String get loxTopUpOnWeb => 'Top up on the web';
+
+  @override
+  String get loxPayMethod => 'Payment method';
+
+  @override
+  String get loxAmount => 'Amount';
+
+  @override
+  String get loxTopUpAmountTip =>
+      'The amount is added to your balance. The payment page shows what you pay.';
+
+  @override
+  String loxTopUpRange(Object min, Object max) {
+    return 'Enter an amount from $min to $max, with at most two decimals.';
+  }
+
+  @override
+  String get loxContinueToPay => 'Continue to payment';
+
+  @override
+  String get loxTopUpUnconfirmed =>
+      'The server’s answer was lost. You have not paid anything, so you can try again.';
+
+  @override
+  String get loxScanToPay => 'Scan the code with the payment app you chose.';
+
+  @override
+  String get loxOpenPayPage => 'Open the payment page';
+
+  @override
+  String get loxTopUpWaitTip =>
+      'Your balance updates once the payment arrives, usually within 5 minutes. If it takes longer, open a support ticket.';
+
+  @override
+  String get loxTopUpWaiting => 'Waiting for payment';
+
+  @override
+  String get loxTopUpPaid => 'Paid';
+
+  @override
+  String get loxTopUpFailed => 'Payment failed';
+
+  @override
+  String get loxTopUpRefunded => 'Refunded';
+
+  @override
+  String get loxTopUpAgain => 'Make another top-up';
+
+  @override
+  String get loxTopUpHistory => 'Top-up history';
+
+  @override
+  String get loxNoTopUps => 'No top-ups yet';
 
   @override
   String loxTrafficPerMonth(Object count) {
@@ -6253,5 +6308,5 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get disclaimerServiceDataContent =>
-      'Every request to LoxCloud carries the app version, the operating system, and your IP address. Signing in sends your email, password, and two-step code. LoxCloud keeps a list of recent sign-ins, which you can see under account security.\n\nLoxCloud provides your plan\'s profile, so it knows your plans, their nodes, and the traffic they use. When you connect through a LoxCloud node, LoxCloud also records the domain names you visit, with the time, the node, and your plan. The request trend is counted from these records. Traffic through nodes you import yourself does not pass through LoxCloud.\n\nBuying, renewing, upgrading, or resetting a plan sends the plan or order concerned. You top up on a web page; the Software does not handle your payment details.\n\nA ticket sends the subject and text you write. The diagnostic report is attached only while its switch in the form is on, and the form shows it in full before you send it. It holds the app and system versions, the order number, the connection state, and the check results, and no account, subscription link, or node.\n\nFor questions about your data, write to support@loxcloud.com.';
+      'Every request to LoxCloud carries the app version, the operating system, and your IP address. Signing in sends your email, password, and two-step code. LoxCloud keeps a list of recent sign-ins, which you can see under account security.\n\nLoxCloud provides your plan\'s profile, so it knows your plans, their nodes, and the traffic they use. When you connect through a LoxCloud node, LoxCloud also records the domain names you visit, with the time, the node, and your plan. The request trend is counted from these records. Traffic through nodes you import yourself does not pass through LoxCloud.\n\nBuying, renewing, upgrading, or resetting a plan sends the plan or order concerned. Topping up sends the amount and the payment method you choose. You pay on the payment provider\'s page or in its app; the Software does not handle your payment details.\n\nA ticket sends the subject and text you write. The diagnostic report is attached only while its switch in the form is on, and the form shows it in full before you send it. It holds the app and system versions, the order number, the connection state, and the check results, and no account, subscription link, or node.\n\nFor questions about your data, write to support@loxcloud.com.';
 }

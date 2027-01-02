@@ -5662,7 +5662,60 @@ class AppLocalizationsZh extends AppLocalizations {
   String get loxTopUp => '充值';
 
   @override
-  String get loxTopUpInPanel => '套餐从余额扣款，充值会打开网页面板。';
+  String get loxPaidFromBalance => '套餐从余额扣款。';
+
+  @override
+  String get loxTopUpOnWeb => '在网页上充值';
+
+  @override
+  String get loxPayMethod => '支付方式';
+
+  @override
+  String get loxAmount => '金额';
+
+  @override
+  String get loxTopUpAmountTip => '金额会充入余额，实际支付金额以支付页面为准。';
+
+  @override
+  String loxTopUpRange(Object min, Object max) {
+    return '请输入 $min 到 $max 之间的金额，最多两位小数。';
+  }
+
+  @override
+  String get loxContinueToPay => '继续支付';
+
+  @override
+  String get loxTopUpUnconfirmed => '未收到服务器的答复。你还没有付款，可以重试。';
+
+  @override
+  String get loxScanToPay => '请用所选的支付应用扫码。';
+
+  @override
+  String get loxOpenPayPage => '打开支付页面';
+
+  @override
+  String get loxTopUpWaitTip => '付款到账后余额会自动更新，通常在 5 分钟内。如果长时间未到账，请提交工单。';
+
+  @override
+  String get loxTopUpWaiting => '等待支付';
+
+  @override
+  String get loxTopUpPaid => '已支付';
+
+  @override
+  String get loxTopUpFailed => '支付失败';
+
+  @override
+  String get loxTopUpRefunded => '已退款';
+
+  @override
+  String get loxTopUpAgain => '重新充值';
+
+  @override
+  String get loxTopUpHistory => '充值记录';
+
+  @override
+  String get loxNoTopUps => '暂无充值记录';
 
   @override
   String loxTrafficPerMonth(Object count) {
@@ -5926,5 +5979,5 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get disclaimerServiceDataContent =>
-      '每次请求 LoxCloud 都会带上应用版本、操作系统和你的 IP 地址。登录时会发送邮箱、密码和两步验证码。LoxCloud 会保存最近的登录记录，你可以在账号安全中查看。\n\n套餐配置由 LoxCloud 提供，因此 LoxCloud 知道你的套餐、其中的节点和已用流量。通过 LoxCloud 节点连接时，LoxCloud 还会记录你访问的域名，以及对应的时间、节点和套餐，请求趋势即由这些记录统计得出。经由你自行导入的节点的流量不经过 LoxCloud。\n\n购买、续费、升级或重置套餐时，会发送相应的套餐或订单。充值在网页上完成，本软件不处理你的支付信息。\n\n提交工单时，会发送你填写的主题和内容。只有表单中的开关打开时才会附带诊断报告，发送前可在表单中看到全文。报告包含应用和系统版本、订单号、连接状态和检查结果，不含账号、订阅链接和节点。\n\n对你的数据有疑问，请联系 support@loxcloud.com。';
+      '每次请求 LoxCloud 都会带上应用版本、操作系统和你的 IP 地址。登录时会发送邮箱、密码和两步验证码。LoxCloud 会保存最近的登录记录，你可以在账号安全中查看。\n\n套餐配置由 LoxCloud 提供，因此 LoxCloud 知道你的套餐、其中的节点和已用流量。通过 LoxCloud 节点连接时，LoxCloud 还会记录你访问的域名，以及对应的时间、节点和套餐，请求趋势即由这些记录统计得出。经由你自行导入的节点的流量不经过 LoxCloud。\n\n购买、续费、升级或重置套餐时，会发送相应的套餐或订单。充值时会发送金额和你选择的支付方式。付款在支付服务商的页面或应用中完成，本软件不处理你的支付信息。\n\n提交工单时，会发送你填写的主题和内容。只有表单中的开关打开时才会附带诊断报告，发送前可在表单中看到全文。报告包含应用和系统版本、订单号、连接状态和检查结果，不含账号、订阅链接和节点。\n\n对你的数据有疑问，请联系 support@loxcloud.com。';
 }

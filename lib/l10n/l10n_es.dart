@@ -6042,8 +6042,64 @@ class AppLocalizationsEs extends AppLocalizations {
   String get loxTopUp => 'Recargar';
 
   @override
-  String get loxTopUpInPanel =>
-      'Los planes se pagan con tu saldo. La recarga se abre en el panel web.';
+  String get loxPaidFromBalance => 'Los planes se pagan con tu saldo.';
+
+  @override
+  String get loxTopUpOnWeb => 'Recargar en la web';
+
+  @override
+  String get loxPayMethod => 'Método de pago';
+
+  @override
+  String get loxAmount => 'Importe';
+
+  @override
+  String get loxTopUpAmountTip =>
+      'Este importe se añade a tu saldo. La página de pago muestra lo que pagas.';
+
+  @override
+  String loxTopUpRange(Object min, Object max) {
+    return 'Introduce un importe de $min a $max, con dos decimales como máximo.';
+  }
+
+  @override
+  String get loxContinueToPay => 'Continuar con el pago';
+
+  @override
+  String get loxTopUpUnconfirmed =>
+      'Se perdió la respuesta del servidor. No has pagado nada, así que puedes volver a intentarlo.';
+
+  @override
+  String get loxScanToPay =>
+      'Escanea el código con la aplicación de pago que elegiste.';
+
+  @override
+  String get loxOpenPayPage => 'Abrir la página de pago';
+
+  @override
+  String get loxTopUpWaitTip =>
+      'Tu saldo se actualiza cuando llega el pago, normalmente en 5 minutos. Si tarda más, abre un ticket de soporte.';
+
+  @override
+  String get loxTopUpWaiting => 'Esperando el pago';
+
+  @override
+  String get loxTopUpPaid => 'Pagado';
+
+  @override
+  String get loxTopUpFailed => 'El pago ha fallado';
+
+  @override
+  String get loxTopUpRefunded => 'Reembolsado';
+
+  @override
+  String get loxTopUpAgain => 'Hacer otra recarga';
+
+  @override
+  String get loxTopUpHistory => 'Historial de recargas';
+
+  @override
+  String get loxNoTopUps => 'Aún no hay recargas';
 
   @override
   String loxTrafficPerMonth(Object count) {
@@ -6318,5 +6374,5 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get disclaimerServiceDataContent =>
-      'Cada solicitud a LoxCloud incluye la versión de la aplicación, el sistema operativo y tu dirección IP. Al iniciar sesión se envían tu correo, tu contraseña y el código de verificación en dos pasos. LoxCloud guarda una lista de los inicios de sesión recientes, que puedes ver en la seguridad de la cuenta.\n\nLoxCloud proporciona el perfil de tu plan, por lo que conoce tus planes, sus nodos y el tráfico que consumen. Cuando te conectas a través de un nodo de LoxCloud, LoxCloud también registra los nombres de dominio que visitas, junto con la hora, el nodo y tu plan. La tendencia de solicitudes se calcula a partir de estos registros. El tráfico de los nodos que importas por tu cuenta no pasa por LoxCloud.\n\nComprar, renovar, mejorar o restablecer un plan envía el plan o pedido correspondiente. Las recargas se hacen en una página web; el Software no gestiona tus datos de pago.\n\nUn ticket envía el asunto y el texto que escribes. El informe de diagnóstico solo se adjunta mientras su interruptor del formulario está activado, y el formulario lo muestra completo antes de enviarlo. Contiene las versiones de la aplicación y del sistema, el número de pedido, el estado de la conexión y los resultados de las comprobaciones, y ninguna cuenta, enlace de suscripción ni nodo.\n\nSi tienes preguntas sobre tus datos, escribe a support@loxcloud.com.';
+      'Cada solicitud a LoxCloud incluye la versión de la aplicación, el sistema operativo y tu dirección IP. Al iniciar sesión se envían tu correo, tu contraseña y el código de verificación en dos pasos. LoxCloud guarda una lista de los inicios de sesión recientes, que puedes ver en la seguridad de la cuenta.\n\nLoxCloud proporciona el perfil de tu plan, por lo que conoce tus planes, sus nodos y el tráfico que consumen. Cuando te conectas a través de un nodo de LoxCloud, LoxCloud también registra los nombres de dominio que visitas, junto con la hora, el nodo y tu plan. La tendencia de solicitudes se calcula a partir de estos registros. El tráfico de los nodos que importas por tu cuenta no pasa por LoxCloud.\n\nComprar, renovar, mejorar o restablecer un plan envía el plan o pedido correspondiente. Al recargar se envían el importe y el método de pago que elijas. Pagas en la página o la aplicación del proveedor de pagos; el Software no gestiona tus datos de pago.\n\nUn ticket envía el asunto y el texto que escribes. El informe de diagnóstico solo se adjunta mientras su interruptor del formulario está activado, y el formulario lo muestra completo antes de enviarlo. Contiene las versiones de la aplicación y del sistema, el número de pedido, el estado de la conexión y los resultados de las comprobaciones, y ninguna cuenta, enlace de suscripción ni nodo.\n\nSi tienes preguntas sobre tus datos, escribe a support@loxcloud.com.';
 }

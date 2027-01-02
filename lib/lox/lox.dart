@@ -17,6 +17,7 @@ export 'auth/lox_security.dart';
 export 'auth/lox_session.dart';
 export 'auth/token_store.dart';
 export 'billing/lox_billing.dart';
+export 'billing/lox_top_up.dart';
 export 'client/client_config.dart';
 export 'error_text.dart';
 export 'messages/lox_messages.dart';

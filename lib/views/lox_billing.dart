@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'lox_rows.dart';
+import 'lox_top_up.dart';
 
 /// A payment whose answer was lost locks the page: the backend cannot tell a
 /// second one from a retry.
@@ -66,34 +67,7 @@ mixin _PaymentState<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   }
 }
 
-class _PeriodRow extends StatelessWidget {
-  const _PeriodRow({
-    required this.months,
-    required this.price,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final int months;
-  final double price;
-  final bool selected;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      selected: selected,
-      child: ListItem(
-        title: Text(context.appLocalizations.loxMonths(months)),
-        subtitle: Text(loxMoney(price)),
-        trailing: selected ? const SelectionCheck() : null,
-        onTap: onTap,
-      ),
-    );
-  }
-}
-
-/// The balance a payment is taken from, read again on return from the panel.
+/// The balance a payment is taken from, read again on return to the app.
 class _BalanceSection extends ConsumerStatefulWidget {
   const _BalanceSection();
 
@@ -122,21 +96,18 @@ class _BalanceSectionState extends ConsumerState<_BalanceSection> {
   Widget build(BuildContext context) {
     final l10n = context.appLocalizations;
     final money = ref.watch(loxAccountProvider).user?.money;
-    final web = ref.watch(loxWebBaseUrlProvider);
     return generateSection(
       items: [
         ListItem(
           title: Text(l10n.loxBalance),
           subtitle: Text(money == null ? '—' : loxMoney(money)),
         ),
-        ListItem(
+        ListItem.open(
           title: Text(l10n.loxTopUp),
-          trailing: const GlyphIcon(AppGlyphs.openExternal),
-          onTap: () =>
-              unawaited(dialogs.openUrl('${LoxWebPage.billing.resolve(web)}')),
+          builder: (_) => const LoxTopUpView(),
         ),
       ],
-      footer: l10n.loxTopUpInPanel,
+      footer: l10n.loxPaidFromBalance,
     );
   }
 }
@@ -236,9 +207,9 @@ class _LoxOfferViewState extends ConsumerState<LoxOfferView>
             items: [
               for (final MapEntry(key: months, value: price)
                   in offer.prices.entries)
-                _PeriodRow(
-                  months: months,
-                  price: price,
+                LoxChoiceRow(
+                  title: l10n.loxMonths(months),
+                  subtitle: loxMoney(price),
                   selected: months == _months,
                   onTap: busy ? null : () => setState(() => _months = months),
                 ),
@@ -246,7 +217,7 @@ class _LoxOfferViewState extends ConsumerState<LoxOfferView>
             footer: l10n.loxDiscountTip,
           ),
           const _BalanceSection(),
-          _PaySection(
+          LoxPaySection(
             label: l10n.loxBuy,
             busy: busy,
             error: error,
@@ -254,37 +225,6 @@ class _LoxOfferViewState extends ConsumerState<LoxOfferView>
           ),
         ],
       ),
-    );
-  }
-}
-
-class _PaySection extends StatelessWidget {
-  const _PaySection({
-    required this.label,
-    required this.busy,
-    required this.error,
-    required this.onPay,
-  });
-
-  final String label;
-  final bool busy;
-  final String? error;
-
-  final Future<void> Function()? onPay;
-
-  @override
-  Widget build(BuildContext context) {
-    final onPay = this.onPay;
-    return generateSection(
-      items: [
-        if (error case final error?) LoxErrorRow(message: error),
-        if (onPay != null)
-          ListItem(
-            leading: const GlyphIcon(AppGlyphs.checkCircle),
-            title: Text(busy ? context.appLocalizations.loxWorking : label),
-            onTap: busy ? null : () => unawaited(onPay()),
-          ),
-      ],
     );
   }
 }
@@ -348,9 +288,9 @@ class _LoxRenewViewState extends ConsumerState<LoxRenewView>
                 else if (quotes.isEmpty)
                   ListItem(title: Text(l10n.loxNoOffers)),
                 for (final entry in quotes.entries)
-                  _PeriodRow(
-                    months: entry.key,
-                    price: entry.value.price,
+                  LoxChoiceRow(
+                    title: l10n.loxMonths(entry.key),
+                    subtitle: loxMoney(entry.value.price),
                     selected: entry.key == months,
                     onTap: busy
                         ? null
@@ -363,7 +303,7 @@ class _LoxRenewViewState extends ConsumerState<LoxRenewView>
             ),
             const _BalanceSection(),
             if (months != null && quote != null)
-              _PaySection(
+              LoxPaySection(
                 label: title,
                 busy: busy,
                 error: error,

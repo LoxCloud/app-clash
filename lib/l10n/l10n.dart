@@ -10485,11 +10485,113 @@ abstract class AppLocalizations {
   /// **'Top up'**
   String get loxTopUp;
 
-  /// No description provided for @loxTopUpInPanel.
+  /// No description provided for @loxPaidFromBalance.
   ///
   /// In en, this message translates to:
-  /// **'Plans are paid for from your balance. Topping up opens the web panel.'**
-  String get loxTopUpInPanel;
+  /// **'Plans are paid for from your balance.'**
+  String get loxPaidFromBalance;
+
+  /// No description provided for @loxTopUpOnWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Top up on the web'**
+  String get loxTopUpOnWeb;
+
+  /// No description provided for @loxPayMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment method'**
+  String get loxPayMethod;
+
+  /// No description provided for @loxAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get loxAmount;
+
+  /// No description provided for @loxTopUpAmountTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount is added to your balance. The payment page shows what you pay.'**
+  String get loxTopUpAmountTip;
+
+  /// No description provided for @loxTopUpRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount from {min} to {max}, with at most two decimals.'**
+  String loxTopUpRange(Object min, Object max);
+
+  /// No description provided for @loxContinueToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to payment'**
+  String get loxContinueToPay;
+
+  /// No description provided for @loxTopUpUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'The server’s answer was lost. You have not paid anything, so you can try again.'**
+  String get loxTopUpUnconfirmed;
+
+  /// No description provided for @loxScanToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the code with the payment app you chose.'**
+  String get loxScanToPay;
+
+  /// No description provided for @loxOpenPayPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the payment page'**
+  String get loxOpenPayPage;
+
+  /// No description provided for @loxTopUpWaitTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Your balance updates once the payment arrives, usually within 5 minutes. If it takes longer, open a support ticket.'**
+  String get loxTopUpWaitTip;
+
+  /// No description provided for @loxTopUpWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for payment'**
+  String get loxTopUpWaiting;
+
+  /// No description provided for @loxTopUpPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get loxTopUpPaid;
+
+  /// No description provided for @loxTopUpFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment failed'**
+  String get loxTopUpFailed;
+
+  /// No description provided for @loxTopUpRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded'**
+  String get loxTopUpRefunded;
+
+  /// No description provided for @loxTopUpAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Make another top-up'**
+  String get loxTopUpAgain;
+
+  /// No description provided for @loxTopUpHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Top-up history'**
+  String get loxTopUpHistory;
+
+  /// No description provided for @loxNoTopUps.
+  ///
+  /// In en, this message translates to:
+  /// **'No top-ups yet'**
+  String get loxNoTopUps;
 
   /// No description provided for @loxTrafficPerMonth.
   ///
@@ -10962,7 +11064,7 @@ abstract class AppLocalizations {
   /// No description provided for @disclaimerServiceDataContent.
   ///
   /// In en, this message translates to:
-  /// **'Every request to LoxCloud carries the app version, the operating system, and your IP address. Signing in sends your email, password, and two-step code. LoxCloud keeps a list of recent sign-ins, which you can see under account security.\n\nLoxCloud provides your plan\'s profile, so it knows your plans, their nodes, and the traffic they use. When you connect through a LoxCloud node, LoxCloud also records the domain names you visit, with the time, the node, and your plan. The request trend is counted from these records. Traffic through nodes you import yourself does not pass through LoxCloud.\n\nBuying, renewing, upgrading, or resetting a plan sends the plan or order concerned. You top up on a web page; the Software does not handle your payment details.\n\nA ticket sends the subject and text you write. The diagnostic report is attached only while its switch in the form is on, and the form shows it in full before you send it. It holds the app and system versions, the order number, the connection state, and the check results, and no account, subscription link, or node.\n\nFor questions about your data, write to support@loxcloud.com.'**
+  /// **'Every request to LoxCloud carries the app version, the operating system, and your IP address. Signing in sends your email, password, and two-step code. LoxCloud keeps a list of recent sign-ins, which you can see under account security.\n\nLoxCloud provides your plan\'s profile, so it knows your plans, their nodes, and the traffic they use. When you connect through a LoxCloud node, LoxCloud also records the domain names you visit, with the time, the node, and your plan. The request trend is counted from these records. Traffic through nodes you import yourself does not pass through LoxCloud.\n\nBuying, renewing, upgrading, or resetting a plan sends the plan or order concerned. Topping up sends the amount and the payment method you choose. You pay on the payment provider\'s page or in its app; the Software does not handle your payment details.\n\nA ticket sends the subject and text you write. The diagnostic report is attached only while its switch in the form is on, and the form shows it in full before you send it. It holds the app and system versions, the order number, the connection state, and the check results, and no account, subscription link, or node.\n\nFor questions about your data, write to support@loxcloud.com.'**
   String get disclaimerServiceDataContent;
 }
 
